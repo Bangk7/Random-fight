@@ -2,7 +2,14 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="screen-orientation" content="landscape" />
+  <meta name="x5-orientation" content="landscape" />
+  <meta name="theme-color" content="#0c1020" />
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Random-Fight%20Slotbound%22%2C%22short_name%22%3A%22RandomFight%22%2C%22display%22%3A%22fullscreen%22%2C%22orientation%22%3A%22landscape%22%2C%22background_color%22%3A%22%230c1020%22%2C%22theme_color%22%3A%22%230c1020%22%7D" />
   <title>RANDOM-FIGHT! • SLOTBOUND EDITION</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230f172a' stroke='%23facc15' stroke-width='4'/%3E%3Ctext x='50%25' y='56%25' text-anchor='middle' font-size='34'%3E%E2%9A%94%EF%B8%8F%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -717,27 +724,309 @@
     }
     #btnSpin { font-size: 19px !important; letter-spacing: 1px; padding: 6px !important; }
     #btnStartWave { font-size: 17px !important; padding: 5px 14px !important; }
+
+    /* ================= SLOTBOUND 100DVH LANDSCAPE FIT & MOBILE PHONE MODE ================= */
+    html, body {
+      height: 100dvh;
+      height: 100vh;
+      height: 100dvh;
+      width: 100vw;
+      overflow: hidden;
+    }
+    body {
+      padding: max(4px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) max(4px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));
+      display: flex;
+      background:
+        radial-gradient(ellipse at 62% 48%, rgba(78, 56, 30, 0.22), transparent 62%),
+        linear-gradient(rgba(75, 90, 130, 0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(75, 90, 130, 0.08) 1px, transparent 1px),
+        linear-gradient(180deg, #171525 0%, #090b14 100%);
+      background-size: 100% 100%, 16px 16px, 16px 16px, 100% 100%;
+    }
+    .app {
+      height: 100%;
+      max-height: 100%;
+      overflow: hidden;
+      gap: 4px;
+    }
+    .top-bar {
+      flex: 0 0 auto;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+      background: linear-gradient(180deg, #272032, #151220);
+      border-color: #8c6e44;
+    }
+    .top-bar::-webkit-scrollbar { display: none; }
+    .brand { flex-shrink: 0; }
+    .stats-row { flex-wrap: nowrap; gap: 4px; flex-shrink: 0; }
+
+    /* Bố cục 2 cột chuẩn Slotbound: Máy xèng gọn trái, Sàn đấu rộng phải */
+    .main-grid {
+      flex: 1 1 0;
+      min-height: 0;
+      grid-template-columns: clamp(276px, 24vw, 352px) minmax(0, 1fr);
+      gap: 6px;
+      overflow: hidden;
+    }
+    #slotCard, #arenaCard {
+      min-height: 0;
+      height: 100%;
+      overflow: hidden;
+      background: linear-gradient(180deg, #1f1b2b 0%, #12101c 100%);
+      border-color: #7c6340;
+      padding: 6px 8px;
+      gap: 4px;
+    }
+    #slotCard {
+      border-color: #b88a44;
+      box-shadow: 0 4px 0 #04060d, inset 0 2px 0 rgba(255, 224, 150, 0.16), inset 0 -2px 0 rgba(0, 0, 0, 0.55);
+    }
+    #slotCard .slot-stage {
+      flex: 1 1 0;
+      min-height: 0;
+      display: flex;
+    }
+    #slotCard .slot-grid {
+      width: 100%;
+      height: 100%;
+      grid-template-rows: repeat(3, minmax(0, 1fr));
+      gap: 4px;
+      padding: 4px;
+      border-color: #a98142;
+      background: #100e17;
+    }
+    #slotCard .slot-cell {
+      min-height: 0;
+      height: 100%;
+      padding: 2px;
+      justify-content: center;
+      border-color: #4b3d2f;
+      background: radial-gradient(circle at 50% 42%, #292338 0%, #110e19 92%);
+    }
+    #slotCard .slot-cell canvas {
+      max-height: calc(100% - 14px);
+      max-width: 100%;
+      width: auto;
+      height: auto;
+      aspect-ratio: 1 / 1;
+      object-fit: contain;
+    }
+    #slotCard .slot-label {
+      margin-top: 1px;
+      font-size: 13px;
+      line-height: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+    #slotCard .slot-pop-toast {
+      min-height: 0;
+      padding: 2px 6px;
+      font-size: 13px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    #slotCard .cores-strip {
+      flex: 0 0 auto;
+      min-height: 0;
+      max-height: 36px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      flex-wrap: nowrap;
+      padding: 2px 4px;
+    }
+    #slotCard .log-box {
+      flex: 0 1 92px;
+      min-height: 44px;
+      max-height: 120px;
+    }
+
+    #arenaCard .battle-wrap {
+      flex: 1 1 0;
+      min-height: 0;
+      align-items: center;
+      border-color: #8c6e44;
+      background: #0b0e17;
+    }
+    #battleCanvas {
+      width: auto !important;
+      height: 100% !important;
+      max-width: 100% !important;
+      max-height: 100% !important;
+      aspect-ratio: 960 / 480;
+    }
+    #arenaCard .wave-summary-banner {
+      padding: 2px 8px;
+      font-size: 12px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 0 0 auto;
+    }
+    #arenaCard .battle-actions {
+      flex: 0 0 auto;
+      flex-wrap: nowrap;
+      gap: 6px;
+    }
+    #arenaCard .wall-gear-strip {
+      flex: 0 0 auto;
+      padding: 4px;
+      gap: 4px;
+      border-color: #6e5838;
+      background: #0e0c16;
+    }
+    #arenaCard .wall-slot {
+      min-height: 34px;
+      padding: 2px 4px;
+      font-size: 12px;
+      border-color: #6e5838;
+    }
+    #arenaCard .wall-slot.empty { min-height: 30px; }
+
+    /* Nút Log nổi chỉ ưu tiên hiện trên màn thấp (điện thoại ngang) */
+    #btnLogToggle { display: none; }
+    .arena-syn-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 0 0 auto;
+      min-width: 0;
+    }
+    .arena-syn-head .synergy-bar { flex: 1 1 0; min-width: 0; }
+    .arena-relic-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex: 0 0 auto;
+    }
+
+    /* Overlay bắt buộc xoay ngang khi cầm dọc điện thoại */
+    #rotateOverlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: radial-gradient(circle at 50% 45%, #241c38 0%, #090b14 85%);
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 24px;
+      text-align: center;
+      color: #f8fafc;
+    }
+    #rotateOverlay .rot-icon {
+      font-size: 58px;
+      animation: rotHint 1.8s ease-in-out infinite;
+    }
+    @keyframes rotHint {
+      0%, 100% { transform: rotate(0deg); }
+      35%, 65% { transform: rotate(-90deg); }
+    }
+    @media (orientation: portrait) and (max-width: 900px) {
+      #rotateOverlay { display: flex; }
+      #appRoot { display: none; }
+    }
+
+    /* Điện thoại ngang / màn hình thấp (844x390, 915x412, 740x360, 667x375...) */
+    @media (max-height: 560px) and (orientation: landscape), (max-width: 980px) and (orientation: landscape) {
+      body {
+        font-size: 13px;
+        padding: max(2px, env(safe-area-inset-top)) max(4px, env(safe-area-inset-right)) max(2px, env(safe-area-inset-bottom)) max(4px, env(safe-area-inset-left));
+      }
+      .hide-phone, .brand-sub, #slotLogHeader, #slotCard .log-box, #arenaCard .battle-hint, .relic-hint {
+        display: none !important;
+      }
+      #btnLogToggle { display: inline-flex; }
+      #brandIcon { width: 22px !important; height: 22px !important; }
+      .brand-title { font-size: 14px; letter-spacing: 0.4px; }
+      .top-bar { padding: 1px 6px; gap: 4px; }
+      .stat-pill { font-size: 12px; padding: 1px 4px; gap: 2px; border-width: 1px; box-shadow: none; }
+      .top-bar .btn { font-size: 12px; padding: 1px 5px; border-width: 1px; box-shadow: 0 2px 0 #05070f; }
+      .app { gap: 2px; }
+      .main-grid {
+        grid-template-columns: clamp(190px, 27vw, 250px) minmax(0, 1fr) !important;
+        gap: 4px;
+      }
+      #slotCard, #arenaCard { padding: 3px 5px; gap: 2px; border-width: 2px; outline-width: 1px; }
+      .card-header { gap: 3px; flex-wrap: nowrap; }
+      .card-title { font-size: 12px !important; letter-spacing: 0.2px; white-space: nowrap; }
+      #btnMachineBadge { font-size: 10px !important; padding: 1px 4px !important; }
+      .core-scroll-banner { padding: 1px 5px; font-size: 10px; border-width: 1px; box-shadow: none; flex-wrap: nowrap; gap: 4px; }
+      #coreScrollText { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1 1 0; }
+      #guaranteeTag { font-size: 10px !important; padding: 0 3px; white-space: nowrap; flex-shrink: 0; }
+      #slotCard .slot-grid { gap: 2px; padding: 2px; border-width: 2px; outline-width: 1px; }
+      #slotCard .slot-cell { padding: 1px; border-width: 1px; }
+      #slotCard .slot-cell canvas { max-height: calc(100% - 11px); }
+      #slotCard .slot-label { font-size: 10px; }
+      #slotCard .slot-pop-toast { font-size: 11px; padding: 1px 4px; border-width: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .slot-meta-row { font-size: 11px !important; gap: 2px; flex-wrap: nowrap; }
+      #btnSpin { font-size: 14px !important; padding: 3px !important; letter-spacing: 0.4px; box-shadow: 0 2px 0 #573700; }
+      .nudge-row { gap: 3px; }
+      .nudge-row .btn, .blast-row .btn { font-size: 11px !important; padding: 2px 2px !important; box-shadow: 0 2px 0 #05070f; }
+      #slotCard .cores-strip { max-height: 22px; min-height: 20px; padding: 1px 4px; border-width: 1px; white-space: nowrap; overflow-x: auto; overflow-y: hidden; align-items: center; scrollbar-width: none; }
+      #slotCard .cores-strip::-webkit-scrollbar { display: none; }
+      #slotCard .cores-strip > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: inline-block; max-width: 100%; font-size: 10px; line-height: 16px; }
+      .core-chip { font-size: 10px; padding: 0 4px; border-width: 1px; box-shadow: none; }
+      .core-header-row { display: none !important; }
+
+      .synergy-bar { scrollbar-width: none; -ms-overflow-style: none; }
+      .synergy-bar::-webkit-scrollbar { display: none; }
+      .syn-badge { font-size: 10px; padding: 0 4px; border-width: 1px; box-shadow: none; }
+      #waveMilestoneTag { font-size: 10px !important; white-space: nowrap; }
+      .wave-track { gap: 2px; }
+      .wave-node { font-size: 10px; padding: 0 2px; border-width: 1px; min-height: 16px; }
+      .battle-hud { top: 3px; left: 4px; right: 4px; }
+      .hud-tag { font-size: 10px !important; padding: 1px 4px !important; border-width: 1px !important; box-shadow: none !important; }
+      #arenaCard .wave-summary-banner { font-size: 10px; padding: 1px 4px; border-width: 1px; }
+      #btnStartWave { font-size: 13px !important; padding: 2px 10px !important; box-shadow: 0 2px 0 #053e28; }
+      #arenaCard .battle-actions .btn { font-size: 11px !important; padding: 2px 6px !important; box-shadow: 0 2px 0 #05070f; }
+      .arena-relic-bar { display: none !important; }
+      #arenaCard .wall-gear-strip { padding: 2px; gap: 2px; border-width: 1px; }
+      #arenaCard .wall-slot { min-height: 22px !important; padding: 1px 3px !important; font-size: 9px !important; border-width: 1px; box-shadow: none; }
+      #arenaCard .wall-slot.empty { min-height: 22px !important; font-size: 9px !important; }
+      .modal-card { max-height: 94dvh; padding: 8px; gap: 6px; }
+      #rfModal > div { max-height: 92dvh; overflow-y: auto; }
+    }
+    /* Đảm bảo màn hình <= 980px ở landscape vẫn giữ 2 cột (override rule 1 cột cũ) */
+    @media (orientation: landscape) and (max-width: 980px) {
+      .main-grid { grid-template-columns: clamp(190px, 27vw, 250px) minmax(0, 1fr) !important; }
+    }
   </style>
 </head>
 <body>
+<div id="rotateOverlay">
+  <div class="rot-icon">📱</div>
+  <div style="font-size: 24px; font-weight: 900; color: #ffe66d; letter-spacing: 1px;">XOAY NGANG ĐỂ CHƠI</div>
+  <div style="font-size: 15px; color: #cbd5e1; max-width: 300px; line-height: 1.4;">
+    Giao diện chuẩn <b>Slotbound</b> được tối ưu cho màn hình ngang toàn khung hình.
+  </div>
+  <button class="btn btn-gold" id="btnForceLandscape" style="padding: 10px 18px; font-size: 16px;">🔒 KHÓA MÀN NGANG &amp; TOÀN MÀN HÌNH</button>
+</div>
 <div class="app" id="appRoot">
   <div class="top-bar">
     <div class="brand">
       <canvas id="brandIcon" width="46" height="46" class="pixel-canvas"></canvas>
       <div>
-        <div class="brand-title">RANDOM-FIGHT! • SLOTBOUND EDITION</div>
+        <div class="brand-title">RANDOM-FIGHT!<span class="hide-phone"> • SLOTBOUND EDITION</span></div>
         <div class="brand-sub">LÕI MÁY XÈNG • Ô VÀNG &amp; JACKPOT • THĂNG HẠNG PHÂN NHÁNH • ĐỢT PHÁN XÉT 5/15/25 • BOSS 10/20/30</div>
       </div>
     </div>
     <div class="stats-row">
-      <div class="stat-pill" style="color: var(--rose)">❤️ <span id="statLife">3</span>/<span id="statMaxLife">3</span> Mạng</div>
-      <div class="stat-pill" style="color: var(--gold-bright)">🪙 <span id="statGold">250</span> <small id="interestTag" style="color:#fde68a;font-size:10px;">(+20 lãi)</small></div>
-      <div class="stat-pill" style="color: var(--purple)">✦ Tinh Tú <span id="statEssence">0</span></div>
+      <div class="stat-pill" style="color: var(--rose)">❤️ <span id="statLife">3</span>/<span id="statMaxLife">3</span><span class="hide-phone"> Mạng</span></div>
+      <div class="stat-pill" style="color: var(--gold-bright)">🪙 <span id="statGold">250</span> <small id="interestTag" class="hide-phone" style="color:#fde68a;font-size:10px;">(+20 lãi)</small></div>
+      <div class="stat-pill" style="color: var(--purple)">✦<span class="hide-phone"> Tinh Tú</span> <span id="statEssence">0</span></div>
       <div class="stat-pill" style="color: var(--cyan)">⚔️ <span id="statCount">0</span>/<span id="statCap">5</span></div>
-      <div class="stat-pill" style="color: var(--emerald)">🏰 Vòng <span id="statWave">1</span></div>
-      <button class="btn" id="btnBackpack" style="background:linear-gradient(180deg,#0284c7,#0369a1);color:#fff;border-color:#7dd3fc;">🎒 BALO (<span id="bagCount">0</span>)</button>
-      <button class="btn btn-gold" id="btnRates">📊 TỶ LỆ</button>
-      <button class="btn btn-emerald" id="btnShop">🛒 SHOP TINH TÚ</button>
+      <div class="stat-pill" style="color: var(--emerald)">🏰 <span class="hide-phone">Vòng </span><span id="statWave">1</span></div>
+      <button class="btn" id="btnBackpack" style="background:linear-gradient(180deg,#0284c7,#0369a1);color:#fff;border-color:#7dd3fc;">🎒<span class="hide-phone"> BALO</span> (<span id="bagCount">0</span>)</button>
+      <button class="btn btn-gold" id="btnRates">📊<span class="hide-phone"> TỶ LỆ</span></button>
+      <button class="btn btn-emerald" id="btnShop">🛒<span class="hide-phone"> SHOP TINH TÚ</span></button>
+      <button class="btn" id="btnLogToggle" title="Biên Niên Sử">📜</button>
+      <button class="btn" id="btnFullscreen" title="Toàn màn hình & Khóa ngang">⛶</button>
       <button class="btn" id="btnSound">🔊</button>
     </div>
   </div>
@@ -746,7 +1035,7 @@
     <!-- CỘT TRÁI: MÁY XÈNG, LÕI & BIÊN NIÊN SỬ -->
     <div class="card" id="slotCard">
       <div class="card-header">
-        <div class="card-title">🎰 MÁY XÈNG HOÀNG GIA 3x3</div>
+        <div class="card-title">🎰 <span class="hide-phone">MÁY XÈNG HOÀNG GIA </span>3x3</div>
         <button class="btn" id="btnMachineBadge" style="padding:2px 7px;font-size:10px;border-color:#38bdf8;color:#7dd3fc;" title="Đổi chế độ máy (chỉ trước lượt quay đầu tiên hoặc khi Chơi Lại)">⇄ Chế độ: NUDGE</button>
       </div>
 
@@ -785,23 +1074,23 @@
         <button class="btn" id="btnBlastCancel" style="display:none;padding:8px;">Hủy</button>
       </div>
 
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+      <div class="core-header-row" style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
         <div class="card-title" style="font-size: 11px; color: #e9d5ff;">⚙️ LÕI MÁY XÈNG (<span id="coreCount">0</span>/8)</div>
-        <span style="font-size:10px;color:var(--muted);">Chạm vào Lõi viền vàng để kích hoạt</span>
+        <span class="hide-phone" style="font-size:10px;color:var(--muted);">Chạm vào Lõi viền vàng để kích hoạt</span>
       </div>
       <div class="cores-strip" id="coresStrip"></div>
 
-      <div class="card-title" style="font-size: 12px; color: var(--emerald); margin-top: 2px;">📜 BIÊN NIÊN SỬ</div>
+      <div id="slotLogHeader" class="card-title" style="font-size: 12px; color: var(--emerald); margin-top: 2px;">📜 BIÊN NIÊN SỬ</div>
       <div class="log-box" id="logBox"></div>
     </div>
 
     <!-- CỘT PHẢI: TỘC HỆ, TIẾN TRÌNH WAVE, CHIẾN TRƯỜNG & CỔ VẬT -->
-    <div class="card">
-      <div class="card-header">
-        <div class="card-title" style="font-size:12px; color: var(--emerald);">⚜️ CỘNG HƯỞNG QUÂN ĐOÀN</div>
-        <span id="waveMilestoneTag" style="font-size: 11px; font-weight:800; color: #fdba74;">⚔️ Đợt Phán Xét: Vòng 5</span>
+    <div class="card" id="arenaCard">
+      <div class="arena-syn-head">
+        <div class="card-title hide-phone" style="font-size:12px; color: var(--emerald); white-space:nowrap;">⚜️ QUÂN ĐOÀN</div>
+        <div class="synergy-bar" id="synergyBar"></div>
+        <span id="waveMilestoneTag" style="font-size: 11px; font-weight:800; color: #fdba74; white-space:nowrap;">⚔️ Đợt Phán Xét: Vòng 5</span>
       </div>
-      <div class="synergy-bar" id="synergyBar"></div>
 
       <div class="wave-track" id="waveTrack"></div>
 
@@ -822,24 +1111,35 @@
       <div class="wave-summary-banner" id="waveSummaryBanner"></div>
 
       <div class="battle-actions">
-        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <div style="display:flex; gap:6px; align-items:center; flex-wrap:nowrap;">
           <button class="btn btn-emerald" id="btnStartWave" style="padding: 8px 16px; font-size: 13px;">
             ⚔️ XUẤT TRẬN VÒNG
           </button>
-          <button class="btn btn-gold" id="btnPendingPromo" style="display:none;padding:8px 12px;font-size:12px;">✨ THĂNG HẠNG CHỜ</button>
+          <button class="btn btn-gold" id="btnPendingPromo" style="display:none;padding:6px 10px;font-size:12px;">✨ THĂNG HẠNG</button>
         </div>
-        <div style="display:flex; gap:6px; align-items:center;">
+        <div style="display:flex; gap:5px; align-items:center;">
           <button class="btn" id="btnSpeed">Tốc độ: x1</button>
           <button class="btn btn-purple" id="btnRestart">🔄 CHƠI LẠI</button>
         </div>
       </div>
 
-      <div class="card-header">
+      <div class="arena-relic-bar">
         <div class="card-title" style="font-size:12px; color: var(--gold-bright);">🏺 CỔ VẬT ĐANG TRANG BỊ (<span id="wallGearCount">0</span>/5)</div>
-        <span style="font-size: 11px; color: var(--muted);">Cổ Vật tăng chỉ số &amp; Joker mở khóa lá Joker</span>
+        <span class="relic-hint" style="font-size: 11px; color: var(--muted);">Cổ Vật tăng chỉ số &amp; Joker mở khóa lá Joker</span>
       </div>
       <div class="wall-gear-strip" id="wallGearStrip"></div>
     </div>
+  </div>
+</div>
+
+<!-- MODAL BIÊN NIÊN SỬ CHO ĐIỆN THOẠI MÀN NGANG -->
+<div class="modal-backdrop" id="logModal" style="z-index: 80;">
+  <div class="modal-card" style="max-width: 560px;">
+    <div class="card-header">
+      <div class="card-title" style="color: var(--emerald);">📜 BIÊN NIÊN SỬ</div>
+      <button class="btn btn-rose" onclick="closeModal('logModal')">✕</button>
+    </div>
+    <div id="logModalBody" style="max-height:60dvh;overflow-y:auto;font-size:13px;line-height:1.45;background:#080d18;border:2px solid #334155;padding:8px;"></div>
   </div>
 </div>
 
@@ -7338,7 +7638,11 @@ function login(name, pin) {
   if (LS.get('rf_save_' + name, null)) doLoad(); else { doSave(true); addLog(`👑 Lãnh Chúa ${name} lên ngôi. Vương quốc đang chờ ngài chiêu mộ quân đoàn.`, '#fde047'); }
   closeRf(); return '';
 }
-window.rfLogin = () => { const e = login(document.getElementById('rfName').value, document.getElementById('rfPin').value); if (e) document.getElementById('rfErr').textContent = e; };
+window.rfLogin = () => {
+  const e = login(document.getElementById('rfName').value, document.getElementById('rfPin').value);
+  if (e) document.getElementById('rfErr').textContent = e;
+  else enterLandscapeFullscreen(true);
+};
 function showWelcome() {
   mkModal(`<div style="text-align:center;font-size:21px;font-weight:900;color:#fde047">⚔️ RANDOM FIGHT • SLOTBOUND ⚔️</div>
   <p style="color:#cbd5e1;font-size:13px;">Phiên bản nâng cấp đậm chất <b>Slotbound</b>: bẻ cong máy xèng 3x3 bằng Lõi, Nuốt tướng để Thăng Hạng Phân Nhánh và sống sót qua Đợt Phán Xét!</p>
@@ -7362,10 +7666,54 @@ function showProfile() {
   <div style="display:flex;gap:6px"><button class="btn btn-gold" style="flex:1" onclick="if(PROFILE)doSave(true);rfLogin()">Đăng nhập</button><button class="btn" style="flex:1" onclick="closeRf()">Đóng</button></div>
   <small style="color:#94a3b8">Tự động lưu sau mỗi Vòng đấu, khi nâng cấp, chọn Lõi hoặc quay xèng.</small>`);
 }
+// Tự khóa màn hình ngang & toàn màn hình (best-effort; mobile trình duyệt cần cử chỉ người dùng cho fullscreen)
+async function enterLandscapeFullscreen(requestFs = true) {
+  try {
+    const el = document.documentElement;
+    if (requestFs && !document.fullscreenElement && el.requestFullscreen) {
+      await el.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
+    } else if (requestFs && !document.webkitFullscreenElement && el.webkitRequestFullscreen) {
+      el.webkitRequestFullscreen();
+    }
+  } catch (e) {}
+  try {
+    if (screen.orientation && screen.orientation.lock) {
+      await screen.orientation.lock('landscape').catch(() => {});
+    }
+  } catch (e) {}
+}
+function toggleFullscreenLock() {
+  if (document.fullscreenElement || document.webkitFullscreenElement) {
+    if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+    else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+  } else {
+    enterLandscapeFullscreen(true);
+  }
+}
+function openMobileLogModal() {
+  const src = document.getElementById('logBox');
+  const dst = document.getElementById('logModalBody');
+  if (src && dst) dst.innerHTML = src.innerHTML || '<div style="color:#94a3b8;">Chưa có sự kiện nào.</div>';
+  document.getElementById('logModal').classList.add('open');
+}
 {
   const bar = document.getElementById('btnSound');
-  const b = document.createElement('button'); b.className = 'btn'; b.id = 'btnProfile'; b.textContent = '👤 Hồ Sơ / Lưu Trữ'; b.onclick = showProfile;
+  const b = document.createElement('button'); b.className = 'btn'; b.id = 'btnProfile'; b.title = 'Hồ Sơ / Lưu Trữ'; b.innerHTML = '👤<span class="hide-phone"> Hồ Sơ</span>'; b.onclick = showProfile;
   bar.parentNode.insertBefore(b, bar);
+  const btnFs = document.getElementById('btnFullscreen');
+  if (btnFs) btnFs.addEventListener('click', toggleFullscreenLock);
+  const btnForce = document.getElementById('btnForceLandscape');
+  if (btnForce) btnForce.addEventListener('click', () => enterLandscapeFullscreen(true));
+  const btnLog = document.getElementById('btnLogToggle');
+  if (btnLog) btnLog.addEventListener('click', openMobileLogModal);
+  // Khi người dùng chạm lần đầu trên thiết bị di động/cảm ứng → tự kích hoạt fullscreen & khóa ngang
+  const isTouchDevice = () => window.matchMedia && (window.matchMedia('(pointer: coarse)').matches || Math.min(window.innerWidth, window.innerHeight) <= 900);
+  if (isTouchDevice()) {
+    const firstTouchLock = () => { enterLandscapeFullscreen(true); };
+    window.addEventListener('pointerdown', firstTouchLock, { once: true, passive: true });
+  }
+  enterLandscapeFullscreen(false);
+
   let last = '';
   setInterval(() => { if (!PROFILE || state.inCombat) return; const sig = [state.wave, state.life, state.gold, state.essence, state.spinCountInWave, state.machineMode, state.cores.length, state.units.length, state.inventory.length, JSON.stringify(state.units.map(u => [u.absorbLv, u.star, u.subClassId]))].join('|'); if (sig !== last) { last = sig; doSave(true); } }, 2500);
   if (!PROFILE || !LS.get('rf_save_' + PROFILE, null) && !LS.get('rf_profiles', {})[PROFILE]) { PROFILE = null; showWelcome(); }
