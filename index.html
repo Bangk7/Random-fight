@@ -1544,17 +1544,80 @@ function renderSpriteToCanvas(canvas, key, targetSize = 56) {
 }
 
 // ================= GAME DATA, 6 TRAIT TIERS, BALANCED GEAR & 20 BALANCED RELICS =================
-const SKILL_HIT_THRESHOLD = 15;
+// Chuẩn cơ chế Slotbound: Kỹ năng chủ động hồi chiêu theo thời gian thực (giây), độc lập tốc đánh!
+const SKILL_HIT_THRESHOLD = 5; // giữ biến tương thích ngược
 
 const CLASS_SKILLS = {
-  paladin: { name: 'Búa Trời Giáng Thế', hitsRequired: 4, color: '#fde047', desc: 'Sau 4 đòn: giáng búa vào cụm địch đông nhất (120px), gây 195% Công và làm choáng 1.3s. Hào quang hộ thể giúp bản thân và đồng minh lân cận giảm 20% sát thương nhận vào trong 3s.', basic: 'Vung búa tạ nện thẳng vào kẻ địch trước mặt.' },
-  warrior: { name: 'Thiên Phách Kiếm Khí', hitsRequired: 5, color: '#38bdf8', desc: 'Sau 5 đòn: phóng kiếm khí bán nguyệt xuyên hàng địch (280px), gây 175% Công, phá khiên ảo của kẻ thù và khoác giáp ảo bằng 15% HP tối đa trong 3s.', basic: 'Chém kiếm cận chiến, sát thương theo Công Vật Lý.' },
-  archer: { name: 'Mưa Tên Bão Tố', hitsRequired: 7, color: '#34d399', desc: 'Sau 7 đòn: trút mưa tên xuống cụm địch đông nhất (110px) trong 4 đợt, mỗi đợt 60% Công, làm chậm 35% tốc độ trong 2.5s.', basic: 'Bắn tên từ xa, sát thương theo Công Vật Lý.' },
-  mage: { name: 'Tinh Vân Hắc Động', hitsRequired: 5, color: '#c084fc', desc: 'Sau 5 đòn: triệu hồi Hắc Động tại cụm địch đông nhất; sau 1.5s nó hút kẻ địch về tâm rồi nổ tung, gây 165% Công diện rộng.', basic: 'Phóng phép thuật từ xa, sát thương theo Công Phép.' },
-  lancer: { name: 'Thiết Kỵ Xung Phong', hitsRequired: 6, color: '#7dd3fc', desc: 'Sau 6 đòn: phi ngựa xuyên đội hình địch (160px), gây 185% Công, đẩy lùi kẻ áp sát 35px và tăng 45% tốc đánh trong 3s.', basic: 'Đâm thương nhanh nhẹn, sát thương theo Công Vật Lý.' },
-  summoner: { name: 'Thánh Quang Cứu Rỗi', hitsRequired: 5, color: '#4ade80', desc: 'Sau 5 đòn: giáng cột sáng hoàng kim (135px) lên đội hình, hồi 160% Công + 15% HP đã mất cho đồng minh, giải độc, giải làm chậm và đẩy lùi kẻ địch áp sát.', basic: 'Bắn cầu thánh quang gây 85% Công và hồi cho đồng minh ít máu nhất 65% Công + 4% HP tối đa của mục tiêu.' },
-  jester: { name: 'Tung Bài Định Mệnh', hitsRequired: 4, color: '#f472b6', desc: 'Sau 4 đòn: phóng 4 lá bài ma thuật vào địch (115% Công Phép/lá), ngẫu nhiên gây Choáng 0.9s / Trúng Độc / Làm Chậm 2.5s và buff toàn đội +18% tốc đánh trong 2.5s!', basic: 'Ném lá bài ma thuật tầm xa gây sát thương theo Công Phép.' }
+  paladin:  { name: 'Búa Trời Giáng Thế',  cooldown: 5.5, type: 'active', color: '#fde047', chainCast: 0,    effectKey: 'hammer_aoe',    desc: 'Hồi chiêu 5.5s: giáng búa vào cụm địch đông nhất (120px), gây 195% ST kỹ năng và choáng 1.3s. Tạo hào quang giảm 20% ST nhận trong 3s cho đồng minh lân cận.', basic: 'Vung búa tạ nện thẳng vào kẻ địch trước mặt.' },
+  warrior:  { name: 'Thiên Phách Kiếm Khí', cooldown: 4.5, type: 'active', color: '#38bdf8', chainCast: 0,    effectKey: 'blade_wave',    desc: 'Hồi chiêu 4.5s: phóng kiếm khí bán nguyệt xuyên hàng địch (280px), gây 175% ST kỹ năng, phá khiên ảo và tạo giáp 15% HP tối đa trong 3s.', basic: 'Chém kiếm cận chiến, sát thương theo Công Vật Lý.' },
+  archer:   { name: 'Mưa Tên Bão Tố',      cooldown: 6.0, type: 'active', color: '#34d399', chainCast: 0.25, effectKey: 'arrow_rain',    desc: 'Hồi chiêu 6.0s: trút 4 đợt mưa tên (110px), mỗi đợt 60% ST kỹ năng và làm chậm 35% trong 2.5s. Liên Kích Chiêu: hạ địch bằng kỹ năng hoàn 25% hồi chiêu còn lại.', basic: 'Bắn tên từ xa, sát thương theo Công Vật Lý.' },
+  mage:     { name: 'Tinh Vân Hắc Động',   cooldown: 6.8, type: 'active', color: '#c084fc', chainCast: 0.25, effectKey: 'black_hole',    desc: 'Hồi chiêu 6.8s: triệu hồi Hắc Động tại cụm địch đông nhất; sau 1.5s hút địch vào tâm rồi nổ tung gây 175% ST phép diện rộng.', basic: 'Phóng phép thuật từ xa, sát thương theo Công Phép.' },
+  lancer:   { name: 'Thiết Kỵ Xung Phong', cooldown: 5.0, type: 'active', color: '#7dd3fc', chainCast: 0,    effectKey: 'cavalry_dash',  desc: 'Hồi chiêu 5.0s: phi ngựa xuyên đội hình địch (160px), gây 185% ST kỹ năng, đẩy lùi kẻ áp sát 35px và tăng 45% tốc đánh trong 3s.', basic: 'Đâm thương nhanh nhẹn, sát thương theo Công Vật Lý.' },
+  summoner: { name: 'Thánh Quang Cứu Rỗi', cooldown: 6.0, type: 'active', color: '#4ade80', chainCast: 0,    effectKey: 'sanctuary',     desc: 'Hồi chiêu 6.0s: giáng cột sáng hoàng kim (135px), hồi 160% Công Phép + 15% HP đã mất cho đồng minh, giải độc/làm chậm và đẩy lùi địch áp sát.', basic: 'Bắn cầu thánh quang gây 85% Công và hồi cho đồng minh ít máu nhất.' },
+  jester:   { name: 'Tung Bài Định Mệnh',  cooldown: 5.0, type: 'active', color: '#f472b6', chainCast: 0.20, effectKey: 'fate_cards',    desc: 'Hồi chiêu 5.0s: phóng 4 lá bài ma thuật (115% ST phép/lá), ngẫu nhiên gây Choáng 0.9s / Độc / Chậm 2.5s và buff toàn đội +18% tốc đánh trong 2.5s!', basic: 'Ném lá bài ma thuật tầm xa gây sát thương theo Công Phép.' }
 };
+
+// Tiến hóa kỹ năng theo nhánh 2★ & 3★ chuẩn Slotbound (Cooldown riêng & hiệu ứng riêng)
+const PROMO_SKILL_DEFS = {
+  // Chiến Binh
+  soldier:      { name: 'Thế Thủ Khiên Thép',   cooldown: 4.5, effectKey: 'guard_stance',  color: '#60a5fa', chainCast: 0,    desc: 'Hồi chiêu 4.5s: dựng khiên chặn sát thương = 20% HP tối đa (3.5s) và giảm 20% ST nhận trong 2.5s.' },
+  knight:       { name: 'Phản Kích Thánh Kỵ',   cooldown: 4.0, effectKey: 'counter_stance',color: '#93c5fd', chainCast: 0,    desc: 'Hồi chiêu 4.0s: giáp 28% HP tối đa (4s), giảm 25% ST nhận và sóng khiên gây 140% ST + choáng 0.8s lên địch gần.' },
+  pirate:       { name: 'Kiếm Khí Hải Tặc',     cooldown: 4.2, effectKey: 'blade_wave',    color: '#38bdf8', chainCast: 0.20, desc: 'Hồi chiêu 4.2s: phóng sóng kiếm xuyên hàng (290px), gây 195% ST kỹ năng & phá khiên. Hạ địch hoàn 20% hồi chiêu.' },
+  pirate_king:  { name: 'Bão Kiếm Bá Chủ',      cooldown: 3.8, effectKey: 'storm_blade',   color: '#0ea5e9', chainCast: 0.25, desc: 'Hồi chiêu 3.8s: phóng bão kiếm cực đại (330px), gây 245% ST kỹ năng, phá khiên & hạ địch hoàn 25% hồi chiêu.' },
+  // Cung Thủ
+  crossbow:     { name: 'Mưa Tên Liên Hoàn',    cooldown: 5.5, effectKey: 'arrow_rain',    color: '#34d399', chainCast: 0.25, desc: 'Hồi chiêu 5.5s: 4 đợt mưa tên (68% ST/đợt) + làm chậm 35%. Hạ địch hoàn 25% hồi chiêu.' },
+  longbow:      { name: 'Thiên Vũ Bão Tên',     cooldown: 5.0, effectKey: 'arrow_rain_t3', color: '#10b981', chainCast: 0.30, desc: 'Hồi chiêu 5.0s: 5 đợt mưa tên (78% ST/đợt) + làm chậm 45%. Hạ địch hoàn 30% hồi chiêu.' },
+  patroller:    { name: 'Phát Bắn Xuyên Tâm',   cooldown: 5.0, effectKey: 'snipe_shot',    color: '#a7f3d0', chainCast: 0.25, desc: 'Hồi chiêu 5.0s: ngắm kẻ địch nhiều máu nhất, bắn 1 mũi tên chí mạng gây 265% ST kỹ năng (bỏ qua khiên).' },
+  deadeye:      { name: 'Tuyệt Sát Thiện Xạ',   cooldown: 4.6, effectKey: 'deadeye_shot',  color: '#fde047', chainCast: 0.35, desc: 'Hồi chiêu 4.6s: bắn phát đạn hủy diệt vào kẻ HP cao nhất gây 345% ST kỹ năng (bỏ qua khiên). Hạ địch hoàn 35% hồi chiêu!' },
+  // Pháp Sư
+  shaman:       { name: 'Tinh Vân Hắc Động',    cooldown: 6.5, effectKey: 'black_hole',    color: '#c084fc', chainCast: 0.25, desc: 'Hồi chiêu 6.5s: Hắc Động hút cụm địch rồi nổ gây 185% ST phép diện rộng. Hạ địch hoàn 25% hồi chiêu.' },
+  arch_shaman:  { name: 'Hố Đen Ngân Hà',       cooldown: 6.0, effectKey: 'black_hole_t3', color: '#e879f9', chainCast: 0.30, desc: 'Hồi chiêu 6.0s: Hố Đen cực đại hút mạnh & nổ gây 245% ST phép diện rộng. Hạ địch hoàn 30% hồi chiêu.' },
+  frost_sage:   { name: 'Bão Băng Tê Cóng',     cooldown: 5.2, effectKey: 'frost_nova',    color: '#67e8f9', chainCast: 0.20, desc: 'Hồi chiêu 5.2s: nổ băng diện rộng (135px), gây 140% ST phép & đóng băng/làm chậm mạnh 45% trong 3.2s.' },
+  undine:       { name: 'Cực Hàn Vĩnh Cửu',     cooldown: 4.8, effectKey: 'frost_nova_t3', color: '#22d3ee', chainCast: 0.25, desc: 'Hồi chiêu 4.8s: đại địa băng giá (155px), gây 185% ST phép, choáng 0.8s & làm chậm 50% trong 3.8s.' },
+  // Kỵ Sĩ
+  charger:      { name: 'Địa Chấn Thiết Kỵ',    cooldown: 4.8, effectKey: 'cavalry_slam',  color: '#7dd3fc', chainCast: 0,    desc: 'Hồi chiêu 4.8s: xung kích gây 170% ST + choáng 0.9s & đẩy lùi kẻ áp sát + giáp 14% HP.' },
+  heavy_cav:    { name: 'Nghiền Nát Hoàng Đế',  cooldown: 4.4, effectKey: 'cavalry_slam_t3',color: '#38bdf8',chainCast: 0,    desc: 'Hồi chiêu 4.4s: chấn động lớn gây 215% ST + choáng 1.3s, đẩy lùi & giáp 22% HP.' },
+  axe_cav:      { name: 'Huyết Chiến Xung Phong',cooldown: 4.4,effectKey: 'blood_charge',  color: '#fb7185', chainCast: 0.25, desc: 'Hồi chiêu 4.4s: trả 8% HP hiện tại để lướt xuyên địch gây 230% ST kỹ năng & +45% tốc đánh (3s).' },
+  raging_cav:   { name: 'Huyết Lôi Cuồng Bạo',  cooldown: 4.0, effectKey: 'blood_charge_t3',color: '#f43f5e',chainCast: 0.30, desc: 'Hồi chiêu 4.0s: trả 10% HP hiện tại để lướt xuyên địch gây 295% ST kỹ năng, +55% tốc đánh & hạ địch hoàn 30% CD.' },
+  // Thiết Chùy
+  templar:      { name: 'Thánh Lệnh Hộ Thể',    cooldown: 5.8, effectKey: 'guardian_oath', color: '#fde047', chainCast: 0,    desc: 'Hồi chiêu 5.8s: tạo khiên = 22% HP tối đa cho bản thân & 2 đồng minh thấp máu nhất + giảm 20% ST nhận (3.2s).' },
+  citadel_pal:  { name: 'Pháo Đài Bất Tử',      cooldown: 5.2, effectKey: 'guardian_oath_t3',color:'#facc15',chainCast: 0,    desc: 'Hồi chiêu 5.2s: tạo khiên = 32% HP tối đa cho bản thân & 3 đồng minh thấp máu nhất + giảm 25% ST nhận (3.8s).' },
+  inquisitor:   { name: 'Búa Trời Trừng Phạt',  cooldown: 5.2, effectKey: 'hammer_aoe',    color: '#fbbf24', chainCast: 0.20, desc: 'Hồi chiêu 5.2s: giáng búa (130px) gây 220% ST kỹ năng + choáng 1.4s. Hạ địch hoàn 20% hồi chiêu.' },
+  judicator:    { name: 'Thiên Phạt Phán Quyết',cooldown: 4.6, effectKey: 'hammer_aoe_t3', color: '#fef08a', chainCast: 0.25, desc: 'Hồi chiêu 4.6s: đại thiên phạt (150px) gây 285% ST kỹ năng + choáng 1.6s. Hạ địch hoàn 25% hồi chiêu.' },
+  // Tư Tế
+  healer:       { name: 'Thánh Quang Cứu Rỗi',  cooldown: 5.6, effectKey: 'sanctuary',     color: '#4ade80', chainCast: 0,    desc: 'Hồi chiêu 5.6s: cột sáng (145px) hồi 185% Công Phép + 18% HP đã mất, giải độc/chậm & đẩy lùi địch.' },
+  high_priest:  { name: 'Đại Thánh Quang',      cooldown: 5.0, effectKey: 'sanctuary_t3',  color: '#86efac', chainCast: 0,    desc: 'Hồi chiêu 5.0s: cột sáng toàn đội (175px) hồi 230% Công Phép + 22% HP đã mất, giải độc/chậm & tạo giáp nhẹ!' },
+  oracle:       { name: 'Rừng Cổ Thụ',          cooldown: 5.2, effectKey: 'elderwood',     color: '#22c55e', chainCast: 0.20, desc: 'Hồi chiêu 5.2s: hồi 120% Công Phép cho đồng minh gần nhất & triệu hồi dây leo gây 135% ST phép + độc 3s.' },
+  druid_king:   { name: 'Sinh Mệnh Cổ Thụ',     cooldown: 4.8, effectKey: 'elderwood_t3',  color: '#16a34a', chainCast: 0.25, desc: 'Hồi chiêu 4.8s: hồi 165% Công Phép cho cả nhóm & dây leo gây 180% ST phép + độc mạnh 3.5s.' },
+  // Hề Vương
+  trickster:    { name: 'Vũ Điệu Bài Ma',       cooldown: 4.6, effectKey: 'fate_cards',    color: '#f472b6', chainCast: 0.25, desc: 'Hồi chiêu 4.6s: phóng 4 lá bài định mệnh (135% ST phép/lá) gây khống chế + buff tốc đánh toàn đội.' },
+  illusionist:  { name: 'Ảo Ảnh Định Mệnh',     cooldown: 4.2, effectKey: 'fate_cards_t3', color: '#e879f9', chainCast: 0.30, desc: 'Hồi chiêu 4.2s: phóng 5 lá bài (160% ST phép/lá) gây khống chế mạnh + buff tốc đánh toàn đội 3.2s!' },
+  tamer:        { name: 'Hiệu Lệnh Rạp Xiếc',   cooldown: 5.5, effectKey: 'circus_rally',  color: '#fb7185', chainCast: 0,    desc: 'Hồi chiêu 5.5s: toàn đội +25% tốc đánh (3s), hồi nhẹ 95% Công Phép & giáp 10% HP cho đồng minh thấp máu.' },
+  ringmaster:   { name: 'Màn Diễn Hoàng Kim',   cooldown: 5.0, effectKey: 'circus_rally_t3',color:'#fde047',chainCast: 0,    desc: 'Hồi chiêu 5.0s: toàn đội +35% tốc đánh (3.5s), hồi 130% Công Phép & giáp 16% HP toàn đội!' }
+};
+
+function getUnitSkillSpec(u) {
+  const base = CLASS_SKILLS[u.defId] || CLASS_SKILLS.warrior;
+  const branchKey = u.star >= 3 ? u.tier3Id : (u.star >= 2 ? u.subClassId : null);
+  const ov = (branchKey && PROMO_SKILL_DEFS[branchKey]) ? PROMO_SKILL_DEFS[branchKey] : null;
+  const st = (typeof getUnitStats === 'function') ? getUnitStats(u) : { cdReduce: 0, skillDmgMult: 1 };
+  const baseCd = ov ? ov.cooldown : base.cooldown;
+  const cdr = Math.min(0.45, st.cdReduce || 0);
+  const effCd = Math.max(1.8, Number((baseCd * (1 - cdr)).toFixed(2)));
+  return {
+    name: ov ? ov.name : base.name,
+    desc: ov ? ov.desc : base.desc,
+    basic: base.basic,
+    color: ov ? ov.color : base.color,
+    type: base.type || 'active',
+    effectKey: ov ? ov.effectKey : base.effectKey,
+    chainCast: ov ? (ov.chainCast || 0) : (base.chainCast || 0),
+    baseCd,
+    cdr,
+    effCd,
+    skillDmgMult: st.skillDmgMult || 1
+  };
+}
 
 const SYMBOL_DEFS = [
   { id: 'warrior', name: 'Chiến Binh', faction: 'Thiết Giáp', kind: 'hero', weight: 22, hp: 180, atk: 18, spd: 1.0,  range: 54,  color: '#f3c677' },
@@ -1605,8 +1668,8 @@ const JOKER_SYMBOL_DEF = {
 const FACTION_DEFS = {
   'Thiết Giáp': { name: 'Thiết Giáp', desc: '2+ tướng: +18% Công Vật Lý & +45 HP tối đa cho toàn bộ tướng Thiết Giáp.' },
   'Rừng Sâu':   { name: 'Rừng Sâu',   desc: '2+ tướng: +0.20 Tốc đánh cho toàn bộ tướng Rừng Sâu.' },
-  'Tinh Tú':    { name: 'Tinh Tú',    desc: '2+ tướng: Đòn đánh gây thêm +25% sát thương phép/bổ sung.' },
-  'Tự Do':      { name: 'Tự Do',      desc: 'Tướng đặc biệt (Hề Vương): luôn tự kích hoạt +10% Tốc đánh & +10% Bạo kích.' }
+  'Tinh Tú':    { name: 'Tinh Tú',    desc: '2+ tướng: +12% ST kỹ năng & -10% Hồi chiêu (3+: +22% ST kỹ năng & -16% Hồi chiêu).' },
+  'Tự Do':      { name: 'Tự Do',      desc: 'Tướng đặc biệt (Hề Vương): luôn tự kích hoạt +10% Tốc đánh, +10% Bạo kích & -10% Hồi chiêu.' }
 };
 
 // ================= THĂNG HẠNG PHÂN NHÁNH KIỂU SLOTBOUND =================
@@ -2314,8 +2377,9 @@ function createUnit(defId, star = 1, opts = {}) {
     homeX: pos.x,
     homeY: pos.y,
     atkCooldown: 0.35,
-    skillHits: 0,
-    skillMaxHits: sk.hitsRequired || SKILL_HIT_THRESHOLD,
+    skillCd: Number(((sk.cooldown || 5.0) * 0.5).toFixed(2)),
+    skillCdMax: sk.cooldown || 5.0,
+    skillRefundUsed: false,
     weaponAnimTimer: 0,
     weaponAnimMax: 0.32,
     bowPullTimer: 0,
@@ -2359,6 +2423,8 @@ function getUnitStats(u) {
   let dmgMult = buffBon.dmgMult + (promo && promo.bonusDmg ? promo.bonusDmg : 0);
   let bonusCrit = (promo && promo.bonusCrit ? promo.bonusCrit : 0);
   let dmgReduce = (promo && promo.dmgReduce ? promo.dmgReduce : 0);
+  let cdReduce = (promo && promo.cdReduce ? promo.cdReduce : 0);
+  let skillDmgMult = 1 + (promo && promo.bonusSkillDmg ? promo.bonusSkillDmg : 0);
 
   if (u.faction === 'Thiết Giáp' && fCounts['Thiết Giáp'] >= 2) {
     bonusHp += 45;
@@ -2367,9 +2433,19 @@ function getUnitStats(u) {
   if (u.faction === 'Rừng Sâu' && fCounts['Rừng Sâu'] >= 2) {
     bonusSpd += 0.20;
   }
+  if (u.faction === 'Tinh Tú') {
+    if (fCounts['Tinh Tú'] >= 3) {
+      skillDmgMult += 0.22;
+      cdReduce += 0.16;
+    } else if (fCounts['Tinh Tú'] >= 2) {
+      skillDmgMult += 0.12;
+      cdReduce += 0.10;
+    }
+  }
   if (u.faction === 'Tự Do') {
     bonusSpd += Number((u.baseSpd * 0.10).toFixed(2));
     bonusCrit += 10;
+    cdReduce += 0.10;
   }
 
   for (const g of u.gears) {
@@ -2395,6 +2471,8 @@ function getUnitStats(u) {
   return {
     maxHp, atk, spd, range: u.range || def.range || 54, dmgMult,
     bonusCrit, dmgReduce,
+    cdReduce: Math.min(0.45, Number(cdReduce.toFixed(2))),
+    skillDmgMult: Number(skillDmgMult.toFixed(2)),
     atkType,
     physAtk: atkType === 'phys' ? atk : gearPhys,
     magicAtk: atkType === 'magic' ? atk : gearMagic
@@ -2420,14 +2498,15 @@ function reviveAllUnitsToStartPos() {
     u.x = u.homeX;
     u.y = u.homeY;
     const st = getUnitStats(u);
-    const sk = CLASS_SKILLS[u.defId] || CLASS_SKILLS.warrior;
+    const spec = getUnitSkillSpec(u);
     u.maxHp = st.maxHp;
     u.hp = st.maxHp;
     u.stunTimer = 0; u.poisonTimer = 0; u.poisonDps = 0; u.slowTimer = 0;
     u.flashTimer = 0;
     u.atkCooldown = 0.35;
-    u.skillMaxHits = sk.hitsRequired || SKILL_HIT_THRESHOLD;
-    u.skillHits = Math.floor(u.skillMaxHits / 2);
+    u.skillCdMax = spec.effCd;
+    u.skillCd = Number((spec.effCd * 0.5).toFixed(2));
+    u.skillRefundUsed = false;
     u.armor = 0; u.armorTimer = 0; u.dmgReduceTimer = 0; u.aspdTimer = 0;
     u.weaponAnimTimer = 0;
     u.bowPullTimer = 0;
@@ -2603,6 +2682,7 @@ function processNextPromotionPrompt() {
       <div style="font-size:11px;color:#a7f3d0;background:rgba(16,185,129,0.12);border:1px solid #34d399;border-radius:6px;padding:6px;">
         ✦ <b>${opt.traitName}:</b> ${opt.traitDesc}
       </div>
+      ${PROMO_SKILL_DEFS[opt.id] ? `<div style="font-size:11px;color:#bae6fd;background:rgba(14,165,233,0.12);border:1px solid #38bdf8;border-radius:6px;padding:6px;">⏱️ <b>${PROMO_SKILL_DEFS[opt.id].name} (${PROMO_SKILL_DEFS[opt.id].cooldown.toFixed(1)}s):</b> ${PROMO_SKILL_DEFS[opt.id].desc}</div>` : ''}
     `;
     const btn = document.createElement('button');
     btn.className = 'btn btn-gold';
@@ -3700,15 +3780,15 @@ function getWaveScaling(waveNum) {
 }
 
 const ENEMY_TYPES = {
-  bandit:          { name: 'Cướp Rừng',          hp: 1.12, atk: 1.10, spd: 56, range: 52,  skillHits: 5, unlock: 1 },
-  blackguard:      { name: 'Hắc Kỵ Sĩ',          hp: 1.55, atk: 1.20, spd: 45, range: 54,  skillHits: 4, unlock: 2 },
-  warlock:         { name: 'Tà Pháp Sư',         hp: 1.05, atk: 1.35, spd: 48, range: 235, skillHits: 4, unlock: 3, ranged: true },
-  skeleton_archer: { name: 'Xạ Thủ Xương Khô',   hp: 0.85, atk: 1.15, spd: 50, range: 250, skillHits: 4, unlock: 2, ranged: true },
-  shadow_assassin: { name: 'Sát Thủ Bóng Đêm',   hp: 0.80, atk: 1.25, spd: 92, range: 46,  skillHits: 6, unlock: 3, atkInt: 0.85 },
-  plague_priest:   { name: 'Tế Tư Dịch Bệnh',    hp: 1.20, atk: 0.80, spd: 42, range: 220, unlock: 4, ranged: true, skillCd: 4.0 },
-  siege_golem:     { name: 'Khôi Lỗi Công Thành', hp: 3.40, atk: 1.30, spd: 32, range: 56,  skillHits: 5, unlock: 6 },
-  boss:            { name: 'Boss',               hp: 3.80, atk: 1.55, spd: 40, range: 62 },
-  mythic_boss:     { name: 'Boss Huyền Thoại',   hp: 6.20, atk: 2.05, spd: 38, range: 68 }
+  bandit:          { name: 'Cướp Rừng',          hp: 1.12, atk: 1.10, spd: 56, range: 52,  skillCd: 5.5, unlock: 1 },
+  blackguard:      { name: 'Hắc Kỵ Sĩ',          hp: 1.55, atk: 1.20, spd: 45, range: 54,  skillCd: 5.0, unlock: 2 },
+  warlock:         { name: 'Tà Pháp Sư',         hp: 1.05, atk: 1.35, spd: 48, range: 235, skillCd: 5.0, unlock: 3, ranged: true },
+  skeleton_archer: { name: 'Xạ Thủ Xương Khô',   hp: 0.85, atk: 1.15, spd: 50, range: 250, skillCd: 5.0, unlock: 2, ranged: true },
+  shadow_assassin: { name: 'Sát Thủ Bóng Đêm',   hp: 0.80, atk: 1.25, spd: 92, range: 46,  skillCd: 4.5, unlock: 3, atkInt: 0.85 },
+  plague_priest:   { name: 'Tế Tư Dịch Bệnh',    hp: 1.20, atk: 0.80, spd: 42, range: 220, skillCd: 4.0, unlock: 4, ranged: true },
+  siege_golem:     { name: 'Khôi Lỗi Công Thành', hp: 3.40, atk: 1.30, spd: 32, range: 56,  skillCd: 6.0, unlock: 6 },
+  boss:            { name: 'Boss',               hp: 3.80, atk: 1.55, spd: 40, range: 62,  skillCd: 4.5 },
+  mythic_boss:     { name: 'Boss Huyền Thoại',   hp: 6.20, atk: 2.05, spd: 38, range: 68,  skillCd: 3.8 }
 };
 
 function makeEnemy(type, waveNum, x, y, label) {
@@ -3716,20 +3796,21 @@ function makeEnemy(type, waveNum, x, y, label) {
   const sc = getWaveScaling(waveNum);
   const isBoss = type === 'boss' || type === 'mythic_boss';
   const hp = Math.round(92 * d.hp * sc.hpMult);
+  const cdMax = d.skillCd || 5.0;
   const e = {
     id: uid('en'), name: label || d.name, spriteKey: type,
     isBoss, isMythicBoss: type === 'mythic_boss',
     isRanged: !!d.ranged, range: d.range, x, y, hp, maxHp: hp,
     atk: Math.round(11 * d.atk * sc.atkMult),
     spd: Number((d.spd * sc.spdMult).toFixed(1)),
-    atkCd: type === 'shadow_assassin' ? 0.4 : 1.05, atkInt: d.atkInt || 1.05, bossCd: 3.1,
+    atkCd: type === 'shadow_assassin' ? 0.4 : 1.05, atkInt: d.atkInt || 1.05, bossCd: cdMax,
     weaponAnimTimer: 0, weaponAnimMax: 0.3,
     stunTimer: 0, poisonTimer: 0, poisonDps: 0, flashTimer: 0,
-    skillHits: d.skillHits || 0, hitCount: type === 'shadow_assassin' ? d.skillHits : 0,
-    skillCd: d.skillCd || 0, skillCdMax: d.skillCd || 0,
+    skillCd: type === 'shadow_assassin' ? 1.2 : Number((cdMax * 0.65).toFixed(2)),
+    skillCdMax: cdMax,
+    skillReady: false,
     shield: 0, shieldTimer: 0, ghosts: [], isMoving: false, faceRight: false
   };
-  if (type === 'mythic_boss') e.bossCd = 2.5;
   return e;
 }
 
@@ -4020,7 +4101,6 @@ function healUnitByMissingHpRatio(healer, recipient, ratio = 0.15) {
 function castClassSkill(u, nearestEnemy, aliveEnemies) {
   const sk = CLASS_SKILLS[u.defId] || CLASS_SKILLS.warrior;
   const st = getUnitStats(u);
-  u.skillHits = 0;
   triggerHeroWeaponAnim(u, u.defId === 'archer');
   AudioFX.skill();
 
@@ -4141,11 +4221,8 @@ function castClassSkill(u, nearestEnemy, aliveEnemies) {
 let lastTime = performance.now();
 
 function recordHeroBasicHitAndMaybeCast(u, nearestEnemy, aliveEnemies) {
-  u.skillHits = (u.skillHits || 0) + 1;
-  const threshold = u.skillMaxHits || SKILL_HIT_THRESHOLD;
-  if (u.skillHits >= threshold && aliveEnemies.length > 0) {
-    castClassSkill(u, nearestEnemy, aliveEnemies);
-  }
+  // Chuẩn Slotbound: kỹ năng chủ động hồi chiêu theo thời gian thực (giây), không phụ thuộc số đòn đánh thường
+  return;
 }
 
 function applySummonerGreenOrbAttack(u, targetEnemy) {
@@ -4186,11 +4263,7 @@ function applyHeroAttack(u, target, forcedDmg = null, skipHitCount = false) {
   const critLv = getEffectiveImprintLv(u, 'crit');
   const critChance = 0.1 + critLv * 0.06 + (st.bonusCrit || 0) / 100;
   const isCrit = Math.random() < Math.min(0.90, critChance);
-  let dmg = forcedDmg !== null ? forcedDmg : Math.round(st.atk * (isCrit ? 1.75 : 1) * st.dmgMult);
-  if (forcedDmg === null && u.faction === 'Tinh Tú' && fCounts['Tinh Tú'] >= 2) {
-    dmg = Math.round(dmg * 1.25);
-  }
-  dmg = damageEnemy(target, dmg);
+  const dmg = damageEnemy(target, forcedDmg !== null ? forcedDmg : Math.round(st.atk * (isCrit ? 1.75 : 1) * st.dmgMult));
   state.combatStats.dmgDealt += dmg;
   target.flashTimer = 0.1;
   AudioFX.hit();
@@ -4283,9 +4356,11 @@ function enemyShoot(e, target, dmg, color, kind, isArrow) {
 
 function enemyAttack(e, t, alive) {
   const k = e.spriteKey;
-  e.hitCount = (e.hitCount || 0) + 1;
-  const skill = !!e.skillHits && e.hitCount >= e.skillHits && k !== 'shadow_assassin';
-  if (skill) e.hitCount = 0;
+  const skill = !!e.skillReady && k !== 'shadow_assassin' && k !== 'plague_priest' && !e.isBoss;
+  if (skill) {
+    e.skillReady = false;
+    e.skillCd = e.skillCdMax || 5.0;
+  }
   if (k === 'bandit' && skill) {
     hurtHero(t, e.atk * 1.35, '#f97316', '🪓');
     t.slowTimer = 2.0;
@@ -4352,7 +4427,8 @@ function assassinStrike(e, alive) {
   e.weaponAnimMax = 0.3; e.weaponAnimTimer = 0.3;
   hurtHero(t, e.atk * 1.65, '#c084fc', '🗡️!');
   spawnParticles(t.x + 22, t.y + 22, '#c084fc', 14, 90);
-  e.hitCount = 0;
+  e.skillReady = false;
+  e.skillCd = e.skillCdMax || 4.5;
 }
 
 function priestHeal(e) {
@@ -4446,6 +4522,17 @@ function updateSimulation(rawDt) {
     const st = getUnitStats(u);
 
     u.atkCooldown -= dt * ((u.slowTimer || 0) > 0 ? 0.8 : 1);
+
+    // Chuẩn Slotbound: đồng hồ hồi chiêu kỹ năng chủ động chạy độc lập theo giây & tự kích hoạt khi <= 0
+    const skSpec = getUnitSkillSpec(u);
+    u.skillCdMax = skSpec.effCd;
+    if (typeof u.skillCd !== 'number' || Number.isNaN(u.skillCd)) u.skillCd = skSpec.effCd * 0.5;
+    if (u.skillCd > 0) u.skillCd = Math.max(0, u.skillCd - dt);
+    if (u.skillCd <= 0 && aliveEnemies.length > 0) {
+      castClassSkill(u, nearestEnemy, aliveEnemies);
+      u.atkCooldown = Math.max(u.atkCooldown, 0.28);
+      continue;
+    }
 
     if (u.defId === 'summoner') {
       const healTarget = selectSummonerInjuredAlly(u);
@@ -4552,10 +4639,18 @@ function updateSimulation(rawDt) {
     if (e.shieldTimer > 0) { e.shieldTimer -= dt; if (e.shieldTimer <= 0) e.shield = 0; }
     if (e.stunTimer > 0) continue;
 
+    // Chuẩn Slotbound: mọi kẻ địch & boss dùng đồng hồ hồi chiêu theo giây
+    if (!e.isBoss && e.spriteKey !== 'plague_priest' && e.skillCdMax > 0) {
+      if (e.skillCd > 0) e.skillCd = Math.max(0, e.skillCd - dt);
+      e.skillReady = e.skillCd <= 0;
+    }
+
     if (e.isBoss) {
-      e.bossCd -= dt;
+      e.bossCd = Math.max(0, (e.bossCd ?? e.skillCdMax) - dt);
+      e.skillCd = e.bossCd;
       if (e.bossCd <= 0 && aliveUnits.length > 0) {
-        e.bossCd = e.isMythicBoss ? 2.5 : 3.1;
+        e.bossCd = e.skillCdMax || (e.isMythicBoss ? 3.8 : 4.5);
+        e.skillCd = e.bossCd;
         e.weaponAnimMax = 0.34;
         e.weaponAnimTimer = 0.34;
         const crowdHero = findCrowdedAoeCenter(aliveUnits, e.isMythicBoss ? 140 : 115);
@@ -4579,7 +4674,7 @@ function updateSimulation(rawDt) {
       const targetU = findNearestEntity(e, aliveUnits);
       e.faceRight = targetU.x > e.x + 6;
       const bestD = Math.hypot(targetU.x - e.x, targetU.y - e.y);
-      const assassinReady = e.spriteKey === 'shadow_assassin' && e.hitCount >= e.skillHits;
+      const assassinReady = e.spriteKey === 'shadow_assassin' && e.skillReady;
       if (assassinReady) {
         e.atkCd -= dt;
         if (e.atkCd <= 0) { e.atkCd = e.atkInt; assassinStrike(e, aliveUnits); }
@@ -5343,9 +5438,8 @@ function drawPoisonDrop(ctx, x, y) {
 }
 
 function enemySkillProgress(e) {
-  if (e.isBoss) return 1 - Math.max(0, e.bossCd) / (e.isMythicBoss ? 2.5 : 3.1);
-  if (e.spriteKey === 'plague_priest') return 1 - Math.max(0, e.skillCd) / (e.skillCdMax || 4);
-  if (e.skillHits) return Math.min(1, (e.hitCount || 0) / e.skillHits);
+  if (e.isBoss) return Math.max(0, Math.min(1, 1 - Math.max(0, e.bossCd) / (e.skillCdMax || (e.isMythicBoss ? 3.8 : 4.5))));
+  if (e.skillCdMax > 0) return Math.max(0, Math.min(1, 1 - Math.max(0, e.skillCd) / e.skillCdMax));
   return 0;
 }
 
@@ -5515,16 +5609,19 @@ function renderBattleCanvas() {
       const ratio = Math.max(0, Math.min(1, u.hp / u.maxHp));
       PX.bar(ctx, bx, drawY - 10, bw, 5, ratio, ratio < 0.3 ? '#fb7185' : '#34d399');
 
-      const maxHits = u.skillMaxHits || SKILL_HIT_THRESHOLD;
-      const hitRatio = Math.max(0, Math.min(1, (u.skillHits || 0) / maxHits));
-      PX.bar(ctx, bx, drawY - 4, bw, 3, hitRatio, hitRatio >= 0.8 ? '#fde047' : '#38bdf8');
+      const cdSpec = getUnitSkillSpec(u);
+      const cdMax = u.skillCdMax || cdSpec.effCd || 5.0;
+      const cdRem = Math.max(0, typeof u.skillCd === 'number' ? u.skillCd : cdMax * 0.5);
+      const cdRatio = Math.max(0, Math.min(1, 1 - cdRem / cdMax));
+      PX.bar(ctx, bx, drawY - 4, bw, 3, cdRatio, cdRatio >= 0.85 ? '#fde047' : '#c084fc');
       if ((u.poisonTimer || 0) > 0) drawPoisonDrop(ctx, bx + bw + 4, drawY - 11);
 
       const [lv2m, lv3m] = getPromoMilestones(u.defId);
       const promoLabel = u.star >= 3 ? `L${u.absorbLv} MAX` : `L${u.absorbLv}/${u.star === 1 ? lv2m : lv3m}`;
       const canPromoNow = (u.star === 1 && u.absorbLv >= lv2m) || (u.star === 2 && u.absorbLv >= lv3m);
       const labelCol = canPromoNow ? '#fde047' : (u.defId === 'jester' ? '#f9a8d4' : '#ffe66d');
-      PX.text(ctx, `${'★'.repeat(u.star)} ${promoLabel}${canPromoNow ? '✨' : ''} (${u.skillHits || 0}/${maxHits})`, cx, drawY - 13, labelCol, 13, 'center');
+      const cdText = cdRem <= 0.12 ? '⚡' : `${cdRem.toFixed(1)}s`;
+      PX.text(ctx, `${'★'.repeat(u.star)} ${promoLabel}${canPromoNow ? '✨' : ''} · ${cdText}`, cx, drawY - 13, labelCol, 13, 'center');
     } else {
       const e = item.data;
       const sizePx = e.isMythicBoss ? 92 : (e.isBoss ? 82 : (e.spriteKey === 'siege_golem' ? 74 : 62));
@@ -5713,7 +5810,7 @@ function renderSynergies() {
       el.style.borderColor = '#f472b6';
       el.style.color = '#fbcfe8';
       el.title = fDef.desc;
-      el.textContent = `🃏 ${fName} (${cnt}) — +10% Tốc & +10% Bạo kích`;
+      el.textContent = `🃏 ${fName} (${cnt}) — +10% Tốc, +10% Bạo & -10% CD`;
       bar.appendChild(el);
       return;
     }
@@ -5721,7 +5818,8 @@ function renderSynergies() {
     const el = document.createElement('div');
     el.className = 'syn-badge' + (isActive ? ' active' : '');
     el.title = fDef.desc;
-    el.textContent = `${isActive ? '⚜️' : '○'} ${fName} (${cnt}/2+) — ${isActive ? 'KÍCH HOẠT' : fDef.desc.split(':')[1]}`;
+    const shortDesc = fDef.desc.split(':').slice(1).join(':').trim();
+    el.textContent = `${isActive ? '⚜️' : '○'} ${fName} (${cnt}/2+) — ${isActive ? (fName === 'Tinh Tú' && cnt >= 3 ? 'BẬC 2 KÍCH HOẠT' : 'KÍCH HOẠT') : shortDesc}`;
     bar.appendChild(el);
   });
 }
@@ -5847,7 +5945,7 @@ function openHeroDetailModal(unitId) {
   if (!u) return;
   state.selectedUnitId = u.id;
   const st = getUnitStats(u);
-  const sk = CLASS_SKILLS[u.defId] || CLASS_SKILLS.warrior;
+  const sk = getUnitSkillSpec(u);
   const tr = TRAIT_POOL.find(t => t.id === u.traitId);
   const fDef = FACTION_DEFS[u.faction];
   const fCounts = getFactionCounts();
@@ -5857,6 +5955,7 @@ function openHeroDetailModal(unitId) {
   const promoText = u.star >= 3
     ? 'MAX 3★'
     : `LV ${u.absorbLv}/${u.star === 1 ? lv2m : lv3m} → ${u.star + 1}★`;
+  const cdrNote = sk.cdr > 0 ? ` (gốc ${sk.baseCd.toFixed(1)}s, -${Math.round(sk.cdr * 100)}% CD)` : '';
 
   const content = document.getElementById('heroDetailContent');
   content.innerHTML = `
@@ -5868,11 +5967,11 @@ function openHeroDetailModal(unitId) {
           <span class="trait-pill">⚜️ Quân đoàn: ${u.faction} ${isFactionActive ? '(ĐÃ KÍCH HOẠT)' : '(Chưa kích hoạt)'}</span>
           <span class="trait-pill" style="border-color:${tr ? tr.color : '#facc15'}; color:${tr ? tr.color : '#fde047'};">✦ Tư chất: ${tr ? `${tr.name} (x${tr.statMult.toFixed(2)})` : ''}</span>
           <span class="trait-pill" style="border-color:#c084fc; color:#e9d5ff;">🩸 Thăng hạng: ${promoText}</span>
-          <span class="trait-pill" style="border-color:#38bdf8; color:#bae6fd;">⚡ Đòn đánh: ${u.skillHits || 0}/${u.skillMaxHits || SKILL_HIT_THRESHOLD}</span>
+          <span class="trait-pill" style="border-color:#38bdf8; color:#bae6fd;">⏱️ Hồi chiêu: ${sk.effCd.toFixed(1)}s${sk.chainCast ? ` · Hoàn ${Math.round(sk.chainCast * 100)}% khi hạ` : ''}</span>
         </div>
         ${u.promoPassive ? `<div style="font-size:12px; color:#6ee7b7;"><b>🌟 Nội tại phân nhánh (${u.promoPassive.traitName}):</b> ${u.promoPassive.traitDesc}</div>` : ''}
         <div style="font-size:12px; color:var(--muted);">${fDef ? fDef.desc : ''}</div>
-        <div style="font-size:12px; color:#bae6fd;"><b>⚡ Kỹ năng (${sk.name} — ${sk.hitsRequired} đòn):</b> ${sk.desc}</div>
+        <div style="font-size:12px; color:#bae6fd;"><b>⚡ Kỹ năng chủ động (${sk.name} — CD ${sk.effCd.toFixed(1)}s${cdrNote}):</b> ${sk.desc}</div>
         <div style="font-size:12px; color:#e9d5ff;"><b>🎯 Đánh thường:</b> ${sk.basic || ''}</div>
       </div>
       <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:8px; min-width:230px;">
@@ -6509,37 +6608,79 @@ applySummonerGreenOrbAttack = function (u, t) { const st = getUnitStats(u); cons
 let _inSB = false;
 { const f = summonerBasic; summonerBasic = function (u, ally) { _inSB = true; try { f(u, ally); } finally { _inSB = false; } }; }
 
-// ---- Kỹ năng mới ----
-function hitE(u, e, dmg, col, tag) {
+// ---- Kỹ năng chủ động & phân nhánh chuẩn Slotbound (Cooldown + Skill DMG + Liên Kích Chiêu) ----
+function hitE(u, e, dmg, col, tag, skSpec = null) {
+  const wasAlive = e.hp > 0;
   CUR_ATK = u; const d = damageEnemy(e, dmg); CUR_ATK = null;
   state.combatStats.dmgDealt += d; e.flashTimer = 0.14;
   state.effects.push({ x: e.x + 14, y: e.y + 4, text: `-${d}${tag || ''}`, color: col || '#fde047', life: 0.7 });
+  // Liên Kích Chiêu (Chain Casting): hạ gục địch bằng kỹ năng chủ động hoàn % hồi chiêu còn lại (1 lần mỗi lượt tung chiêu)
+  if (wasAlive && e.hp <= 0 && skSpec && skSpec.chainCast > 0 && !u.skillRefundUsed) {
+    u.skillRefundUsed = true;
+    const refund = Math.max(0.4, Number((u.skillCd * skSpec.chainCast).toFixed(2)));
+    u.skillCd = Math.max(0, Number((u.skillCd - refund).toFixed(2)));
+    state.effects.push({ x: u.x - 4, y: u.y - 38, text: `↺ -${refund.toFixed(1)}s CD!`, color: '#67e8f9', life: 0.9 });
+  }
 }
 function near(list, x, y, r) { return list.filter(e => e.hp > 0 && Math.hypot(e.x + 24 - x, e.y + 24 - y) <= r); }
 function knock(e, px) { e.x = clampX(e.x + px); }
 const _cast = castClassSkill;
 castClassSkill = function (u, nearestEnemy, alive) {
-  const sk = CLASS_SKILLS[u.defId], st = getUnitStats(u), id = u.defId, cx0 = u.x + 24, cy0 = u.y + 24;
-  const dm = st.dmgMult || 1;
-  if (!['paladin', 'warrior', 'lancer', 'archer', 'mage', 'summoner'].includes(id)) {
-    triggerScreenShake(3, 0.14);
-    return _cast(u, nearestEnemy, alive);
-  }
-  u.skillHits = 0; triggerHeroWeaponAnim(u, id === 'archer'); AudioFX.skill();
-  triggerScreenShake(4, 0.16);
+  const sk = getUnitSkillSpec(u), st = getUnitStats(u), id = u.defId, cx0 = u.x + 24, cy0 = u.y + 24;
+  const dm = (st.dmgMult || 1) * (sk.skillDmgMult || 1);
+  const ek = sk.effectKey || 'blade_wave';
+  // Reset hồi chiêu ngay theo đúng thông số đã áp dụng CDR
+  u.skillCdMax = sk.effCd;
+  u.skillCd = sk.effCd;
+  u.skillRefundUsed = false;
+  triggerHeroWeaponAnim(u, id === 'archer'); AudioFX.skill();
+  triggerScreenShake(ek.includes('_t3') ? 5 : 4, 0.16);
   state.effects.push({ x: u.x + 4, y: u.y - 26, text: `✦ ${sk.name}!`, color: sk.color, life: 0.95 });
-  const crowd = findCrowdedAoeCenter(alive, id === 'archer' ? 110 : id === 'mage' ? 100 : 120);
-  if (id === 'paladin') {
-    const R = 120, dmg = Math.round(st.atk * 1.95 * dm);
+
+  const crowd = findCrowdedAoeCenter(alive, 120);
+
+  if (ek === 'guard_stance' || ek === 'counter_stance') {
+    const t3 = ek === 'counter_stance';
+    u.armor = Math.round(u.maxHp * (t3 ? 0.28 : 0.20));
+    u.armorTimer = t3 ? 4.0 : 3.5;
+    u.dmgReduceTimer = Math.max(u.dmgReduceTimer || 0, t3 ? 3.2 : 2.5);
+    addVfx(0.6, (c, p) => {
+      c.save(); c.globalAlpha = Math.max(0, 1 - p);
+      PX.ellipseRing(c, cx0, cy0 + 8, 36 + p * (t3 ? 74 : 44), 22 + p * 26, 4, sk.color, 2);
+      c.restore();
+    });
+    spawnParticles(cx0, cy0, sk.color, 18, 90);
+    if (t3) {
+      near(state.enemies, cx0, cy0, 115).forEach(e => {
+        hitE(u, e, Math.round(st.atk * 1.40 * dm), '#93c5fd', '🛡️', sk);
+        e.stunTimer = Math.max(e.stunTimer, 0.8);
+      });
+    }
+  } else if (ek === 'guardian_oath' || ek === 'guardian_oath_t3') {
+    const t3 = ek === 'guardian_oath_t3';
+    const count = t3 ? 4 : 3;
+    const shieldPct = t3 ? 0.32 : 0.22;
+    const allies = state.units.filter(a => !a.deadInCombat && a.hp > 0)
+      .sort((a, b) => (a.hp / a.maxHp) - (b.hp / b.maxHp)).slice(0, count);
+    if (!allies.includes(u)) allies[allies.length - 1] = u;
+    const amt = Math.round(u.maxHp * shieldPct);
+    allies.forEach(a => {
+      a.armor = Math.max(a.armor || 0, amt);
+      a.armorTimer = Math.max(a.armorTimer || 0, t3 ? 3.8 : 3.2);
+      a.dmgReduceTimer = Math.max(a.dmgReduceTimer || 0, t3 ? 3.8 : 3.2);
+      spawnParticles(a.x + 24, a.y + 24, '#fde047', 12, 70);
+      state.effects.push({ x: a.x + 6, y: a.y - 10, text: `🛡️+${amt}`, color: '#fde047', life: 0.85 });
+    });
+  } else if (ek === 'hammer_aoe' || ek === 'hammer_aoe_t3') {
+    const t3 = ek === 'hammer_aoe_t3';
+    const R = t3 ? 150 : 125, dmg = Math.round(st.atk * (t3 ? 2.85 : (u.subClassId === 'inquisitor' ? 2.20 : 1.95)) * dm);
     addVfx(0.7, (c, p) => {
       const k = Math.min(1, p / 0.28);
       const beamH = Math.round(crowd.y * k);
-      c.save();
-      c.globalAlpha = Math.max(0, 1 - p);
+      c.save(); c.globalAlpha = Math.max(0, 1 - p);
       PX.raw(c, crowd.x - 14, 0, 28, beamH, '#b45309');
       PX.raw(c, crowd.x - 8, 0, 16, beamH, '#fde047');
       PX.raw(c, crowd.x - 4, 0, 8, beamH, '#ffffff');
-      // Nứt đất pixel
       for (let i = 0; i < 8; i++) {
         const a = i * 0.785 + 0.3;
         PX.line(c, crowd.x, crowd.y + 20, crowd.x + Math.cos(a) * R * 0.72 * k, crowd.y + 20 + Math.sin(a) * R * 0.32 * k, 2, '#f59e0b');
@@ -6547,57 +6688,78 @@ castClassSkill = function (u, nearestEnemy, alive) {
       PX.ellipseRing(c, crowd.x, crowd.y + 20, R * k * 0.85, R * k * 0.34, 4, '#fde047', 2);
       c.restore();
     });
-    spawnParticles(crowd.x, crowd.y, '#fde047', 22, 110);
-    near(state.enemies, crowd.x, crowd.y, R).forEach(e => { hitE(u, e, dmg, '#fde047', '🔨'); e.stunTimer = Math.max(e.stunTimer, 1.3); });
-    state.units.forEach(a => { if (!a.deadInCombat && a.hp > 0 && Math.hypot(a.x - u.x, a.y - u.y) <= 150) a.dmgReduceTimer = 3; });
-  } else if (id === 'warrior') {
-    const tgt = nearestEnemy || alive[0]; const ang = Math.atan2(tgt.y - u.y, tgt.x - u.x), L = 280;
+    spawnParticles(crowd.x, crowd.y, '#fde047', 24, 115);
+    near(state.enemies, crowd.x, crowd.y, R).forEach(e => { hitE(u, e, dmg, '#fde047', '🔨', sk); e.stunTimer = Math.max(e.stunTimer, t3 ? 1.6 : 1.35); });
+    state.units.forEach(a => { if (!a.deadInCombat && a.hp > 0 && Math.hypot(a.x - u.x, a.y - u.y) <= 160) a.dmgReduceTimer = Math.max(a.dmgReduceTimer || 0, 3); });
+  } else if (ek === 'blade_wave' || ek === 'storm_blade') {
+    const t3 = ek === 'storm_blade';
+    const tgt = nearestEnemy || alive[0]; const ang = Math.atan2(tgt.y - u.y, tgt.x - u.x), L = t3 ? 330 : 285;
     const dx = Math.cos(ang), dy = Math.sin(ang);
+    const mult = t3 ? 2.45 : (u.subClassId === 'pirate' ? 1.95 : 1.75);
     addVfx(0.5, (c, p) => {
       for (let g = 0; g < 3; g++) {
         const q = Math.max(0, p - g * 0.08);
-        c.save();
-        c.globalAlpha = Math.max(0, (1 - p) * (1 - g * 0.28));
-        PX.slashArc(c, cx0 + dx * L * q, cy0 + dy * L * q, 44, ang - 1.0, ang + 1.0, g === 0 ? 6 : 4, g === 0 ? '#ffffff' : '#38bdf8');
+        c.save(); c.globalAlpha = Math.max(0, (1 - p) * (1 - g * 0.28));
+        PX.slashArc(c, cx0 + dx * L * q, cy0 + dy * L * q, t3 ? 52 : 44, ang - 1.0, ang + 1.0, g === 0 ? 6 : 4, g === 0 ? '#ffffff' : sk.color);
         c.restore();
       }
     });
-    alive.forEach(e => { const rx = e.x + 24 - cx0, ry = e.y + 24 - cy0, pr = rx * dx + ry * dy, pe = Math.abs(-rx * dy + ry * dx);
-      if (pr > 0 && pr < L && pe < 60) { e.shield = 0; e.shieldTimer = 0; hitE(u, e, Math.round(st.atk * 1.75 * dm), '#7dd3fc', '⚔️'); } });
-    u.armor = Math.round(u.maxHp * 0.15); u.armorTimer = 3;
-  } else if (id === 'lancer') {
-    const tgt = nearestEnemy || alive[0]; const ang = Math.atan2(tgt.y - u.y, tgt.x - u.x), L = 160;
+    alive.forEach(e => {
+      const rx = e.x + 24 - cx0, ry = e.y + 24 - cy0, pr = rx * dx + ry * dy, pe = Math.abs(-rx * dy + ry * dx);
+      if (pr > 0 && pr < L && pe < (t3 ? 72 : 60)) { e.shield = 0; e.shieldTimer = 0; hitE(u, e, Math.round(st.atk * mult * dm), '#7dd3fc', '⚔️', sk); }
+    });
+    u.armor = Math.max(u.armor || 0, Math.round(u.maxHp * 0.15)); u.armorTimer = Math.max(u.armorTimer || 0, 3);
+  } else if (ek === 'cavalry_dash' || ek === 'cavalry_slam' || ek === 'cavalry_slam_t3' || ek === 'blood_charge' || ek === 'blood_charge_t3') {
+    const isBlood = ek.startsWith('blood_charge');
+    const isSlam = ek.startsWith('cavalry_slam');
+    const t3 = ek.endsWith('_t3');
+    if (isBlood) {
+      const hpCost = Math.round(u.hp * (t3 ? 0.10 : 0.08));
+      u.hp = Math.max(1, u.hp - hpCost);
+      state.effects.push({ x: u.x + 4, y: u.y - 10, text: `-${hpCost}🩸`, color: '#fb7185', life: 0.7 });
+    }
+    const tgt = nearestEnemy || alive[0]; const ang = Math.atan2(tgt.y - u.y, tgt.x - u.x), L = isBlood ? 185 : 160;
     const dx = Math.cos(ang), dy = Math.sin(ang), sx = u.x, sy = u.y;
     u.x = clampX(u.x + dx * L); u.y = Math.max(ARENA.FLOOR_TOP, Math.min(ARENA.FLOOR_BOTTOM, u.y + dy * L));
     for (let g = 0; g < 3; g++) {
       const f = (g + 1) / 4;
       addVfx(0.45, (c, p) => {
         c.save(); c.globalAlpha = (1 - p) * 0.55;
-        PX.raw(c, sx + (u.x - sx) * f, sy + (u.y - sy) * f + 8, 32, 36, '#38bdf8');
-        PX.raw(c, sx + (u.x - sx) * f + 4, sy + (u.y - sy) * f + 12, 24, 28, '#e0f2fe');
+        PX.raw(c, sx + (u.x - sx) * f, sy + (u.y - sy) * f + 8, 32, 36, sk.color);
+        PX.raw(c, sx + (u.x - sx) * f + 4, sy + (u.y - sy) * f + 12, 24, 28, '#ffffff');
         c.restore();
       });
     }
     addVfx(0.4, (c, p) => {
       c.save(); c.globalAlpha = 1 - p;
-      PX.line(c, sx + 24, sy + 24, u.x + 24, u.y + 24, 4, '#7dd3fc');
+      PX.line(c, sx + 24, sy + 24, u.x + 24, u.y + 24, 4, sk.color);
       PX.line(c, sx + 24, sy + 24, u.x + 24, u.y + 24, 2, '#ffffff');
       c.restore();
     });
     spawnParticles(sx + 24, sy + 44, '#a8a29e', 14, 70);
-    alive.forEach(e => { const rx = e.x + 24 - cx0, ry = e.y + 24 - cy0, pr = rx * dx + ry * dy, pe = Math.abs(-rx * dy + ry * dx);
-      if (pr > -20 && pr < L + 40 && pe < 50) { hitE(u, e, Math.round(st.atk * 1.85 * dm), '#7dd3fc', '⚔️'); knock(e, 35); } });
-    u.aspdTimer = 3; u.atkCooldown = 0.15;
-  } else if (id === 'archer') {
-    const R = 110, dmg = Math.round(st.atk * 0.6 * dm);
-    addVfx(1.6, (c, p) => {
+    const mult = isBlood ? (t3 ? 2.95 : 2.30) : (isSlam ? (t3 ? 2.15 : 1.70) : 1.85);
+    alive.forEach(e => {
+      const rx = e.x + 24 - cx0, ry = e.y + 24 - cy0, pr = rx * dx + ry * dy, pe = Math.abs(-rx * dy + ry * dx);
+      if (pr > -20 && pr < L + 45 && pe < 56) {
+        hitE(u, e, Math.round(st.atk * mult * dm), sk.color, isBlood ? '🩸' : '⚔️', sk);
+        knock(e, 38);
+        if (isSlam) e.stunTimer = Math.max(e.stunTimer, t3 ? 1.3 : 0.9);
+      }
+    });
+    if (isSlam) { u.armor = Math.max(u.armor || 0, Math.round(u.maxHp * (t3 ? 0.22 : 0.14))); u.armorTimer = Math.max(u.armorTimer || 0, 3.0); }
+    u.aspdTimer = Math.max(u.aspdTimer || 0, isBlood && t3 ? 3.5 : 3.0); u.atkCooldown = 0.18;
+  } else if (ek === 'arrow_rain' || ek === 'arrow_rain_t3') {
+    const t3 = ek === 'arrow_rain_t3';
+    const R = t3 ? 130 : 112, waves = t3 ? 5 : 4;
+    const dmg = Math.round(st.atk * (t3 ? 0.78 : (u.subClassId === 'crossbow' ? 0.68 : 0.60)) * dm);
+    addVfx(0.4 * waves, (c, p) => {
       c.save(); c.globalAlpha = Math.max(0.25, 1 - p * 0.55);
       const pulse = (Math.floor(p * 12) % 2 === 0) ? 1 : 0.92;
-      PX.ellipseRing(c, crowd.x, crowd.y + 12, R * pulse, R * 0.42 * pulse, 2, '#34d399', 2);
+      PX.ellipseRing(c, crowd.x, crowd.y + 12, R * pulse, R * 0.42 * pulse, 2, sk.color, 2);
       PX.ellipseRing(c, crowd.x, crowd.y + 12, R * 0.48, R * 0.2, 2, '#a7f3d0', 2);
       c.restore();
     });
-    for (let w = 0; w < 4; w++) later(0.15 + w * 0.35, () => {
+    for (let w = 0; w < waves; w++) later(0.15 + w * 0.34, () => {
       for (let i = 0; i < 9; i++) {
         const ax = Math.round(crowd.x + (Math.random() - 0.5) * R * 1.5);
         const ay = Math.round(crowd.y + (Math.random() - 0.5) * R * 1.0);
@@ -6606,20 +6768,34 @@ castClassSkill = function (u, nearestEnemy, alive) {
           const curY = ay - Math.round((1 - k) * 96);
           const curX = ax - Math.round((1 - k) * 14);
           PX.line(c, curX - 2, curY - 14, curX, curY, 2, '#d1fae5');
-          PX.raw(c, curX - 1, curY - 2, 4, 4, '#34d399');
+          PX.raw(c, curX - 1, curY - 2, 4, 4, sk.color);
         });
       }
-      near(state.enemies, crowd.x, crowd.y, R).forEach(e => { hitE(u, e, dmg, '#6ee7b7', '🏹'); e.slowTimer = 2.5; });
+      near(state.enemies, crowd.x, crowd.y, R).forEach(e => { hitE(u, e, dmg, '#6ee7b7', '🏹', sk); e.slowTimer = Math.max(e.slowTimer || 0, 2.5); });
       addVfx(0.45, (c, p) => {
         c.save(); c.globalAlpha = 1 - p;
         PX.ellipseRing(c, crowd.x, crowd.y + 20, Math.max(8, R * p), Math.max(4, R * p * 0.38), 2, '#a5f3fc');
         c.restore();
       });
     });
-  } else if (id === 'mage') {
-    const R = 100, dmg = Math.round(st.atk * 1.65 * dm);
+  } else if (ek === 'snipe_shot' || ek === 'deadeye_shot') {
+    const t3 = ek === 'deadeye_shot';
+    const targetE = alive.reduce((b, e) => e.hp > b.hp ? e : b, alive[0]);
+    const dmg = Math.round(st.atk * (t3 ? 3.45 : 2.65) * dm);
+    addVfx(0.45, (c, p) => {
+      c.save(); c.globalAlpha = 1 - p;
+      PX.line(c, cx0, cy0, targetE.x + 28, targetE.y + 28, t3 ? 6 : 4, sk.color);
+      PX.line(c, cx0, cy0, targetE.x + 28, targetE.y + 28, 2, '#ffffff');
+      c.restore();
+    });
+    spawnParticles(targetE.x + 28, targetE.y + 28, sk.color, 20, 120);
+    targetE.shield = 0; targetE.shieldTimer = 0;
+    hitE(u, targetE, dmg, t3 ? '#fde047' : '#a7f3d0', '🎯!', sk);
+  } else if (ek === 'black_hole' || ek === 'black_hole_t3') {
+    const t3 = ek === 'black_hole_t3';
+    const R = t3 ? 128 : 104, dmg = Math.round(st.atk * (t3 ? 2.45 : (u.subClassId === 'shaman' ? 1.85 : 1.75)) * dm);
     addVfx(1.5, (c, p) => {
-      const coreR = Math.round(22 + 12 * p);
+      const coreR = Math.round((t3 ? 26 : 22) + 12 * p);
       PX.ellipseFill(c, crowd.x, crowd.y, coreR + 6, Math.round((coreR + 6) * 0.78), 4, '#581c87');
       PX.ellipseFill(c, crowd.x, crowd.y, coreR, Math.round(coreR * 0.75), 4, '#090612');
       PX.ellipseRing(c, crowd.x, crowd.y, coreR + 8, Math.round((coreR + 8) * 0.78), 2, (Math.floor(p * 12) % 2) ? '#e879f9' : '#c084fc');
@@ -6629,10 +6805,10 @@ castClassSkill = function (u, nearestEnemy, alive) {
         PX.raw(c, crowd.x + Math.cos(a) * rr, crowd.y + Math.sin(a) * rr * 0.68, 4, 4, i % 2 ? '#c084fc' : '#f5d0fe');
       }
     },
-    dt => { state.enemies.forEach(e => { if (e.hp > 0 && Math.hypot(e.x + 24 - crowd.x, e.y + 24 - crowd.y) < R * 1.6) { e.x += (crowd.x - 24 - e.x) * Math.min(1, dt * 0.9); e.y += (crowd.y - 24 - e.y) * Math.min(1, dt * 0.9); } }); });
+    dt => { state.enemies.forEach(e => { if (e.hp > 0 && Math.hypot(e.x + 24 - crowd.x, e.y + 24 - crowd.y) < R * 1.65) { e.x += (crowd.x - 24 - e.x) * Math.min(1, dt * (t3 ? 1.25 : 0.95)); e.y += (crowd.y - 24 - e.y) * Math.min(1, dt * (t3 ? 1.25 : 0.95)); } }); });
     later(1.5, () => {
       triggerScreenShake(6, 0.22);
-      near(state.enemies, crowd.x, crowd.y, R).forEach(e => hitE(u, e, dmg, '#e9d5ff', '✦'));
+      near(state.enemies, crowd.x, crowd.y, R).forEach(e => hitE(u, e, dmg, '#e9d5ff', '✦', sk));
       spawnParticles(crowd.x, crowd.y, '#c084fc', 30, 140);
       addVfx(0.55, (c, p) => {
         c.save(); c.globalAlpha = 1 - p;
@@ -6641,20 +6817,92 @@ castClassSkill = function (u, nearestEnemy, alive) {
         c.restore();
       });
     });
-  } else if (id === 'summoner') {
-    const al = state.units.filter(a => !a.deadInCombat && a.hp > 0); const R = 135;
+  } else if (ek === 'frost_nova' || ek === 'frost_nova_t3') {
+    const t3 = ek === 'frost_nova_t3';
+    const R = t3 ? 155 : 135, dmg = Math.round(st.atk * (t3 ? 1.85 : 1.40) * dm);
+    addVfx(0.65, (c, p) => {
+      c.save(); c.globalAlpha = Math.max(0, 1 - p);
+      PX.ellipseRing(c, crowd.x, crowd.y + 12, R * p, R * 0.55 * p, 4, '#67e8f9');
+      PX.ellipseRing(c, crowd.x, crowd.y + 12, R * 0.6 * p, R * 0.34 * p, 2, '#ecfeff');
+      c.restore();
+    });
+    spawnParticles(crowd.x, crowd.y, '#67e8f9', 26, 120);
+    near(state.enemies, crowd.x, crowd.y, R).forEach(e => {
+      hitE(u, e, dmg, '#67e8f9', '❄️', sk);
+      e.slowTimer = Math.max(e.slowTimer || 0, t3 ? 3.8 : 3.2);
+      if (t3) e.stunTimer = Math.max(e.stunTimer, 0.8);
+    });
+  } else if (ek === 'sanctuary' || ek === 'sanctuary_t3') {
+    const t3 = ek === 'sanctuary_t3';
+    const al = state.units.filter(a => !a.deadInCombat && a.hp > 0); const R = t3 ? 175 : (u.subClassId === 'healer' ? 145 : 135);
     const cx = al.reduce((s, a) => s + a.x + 24, 0) / Math.max(1, al.length), cy = al.reduce((s, a) => s + a.y + 24, 0) / Math.max(1, al.length);
     addVfx(0.9, (c, p) => {
       c.save(); c.globalAlpha = Math.max(0, 1 - p);
-      // Cột ánh sáng pixel bậc thang
       PX.raw(c, cx - R * 0.65, 0, R * 1.3, cy + 36, 'rgba(253, 224, 71, 0.22)');
       PX.raw(c, cx - R * 0.35, 0, R * 0.7, cy + 36, 'rgba(254, 249, 195, 0.45)');
       PX.raw(c, cx - 12, 0, 24, cy + 36, 'rgba(255, 255, 255, 0.65)');
       PX.ellipseRing(c, cx, cy + 28, R * (0.45 + 0.55 * p), R * 0.28, 4, '#fde047', 2);
       c.restore();
     });
-    al.forEach(a => { if (Math.hypot(a.x + 24 - cx, a.y + 24 - cy) <= R) { healUnit(u, a, st.atk * 1.6 + (a.maxHp - a.hp) * 0.15); a.poisonTimer = 0; a.poisonDps = 0; a.slowTimer = 0; } });
+    const healMult = t3 ? 2.30 : (u.subClassId === 'healer' ? 1.85 : 1.60);
+    const missRatio = t3 ? 0.22 : (u.subClassId === 'healer' ? 0.18 : 0.15);
+    al.forEach(a => {
+      if (Math.hypot(a.x + 24 - cx, a.y + 24 - cy) <= R) {
+        healUnit(u, a, st.atk * healMult + (a.maxHp - a.hp) * missRatio);
+        a.poisonTimer = 0; a.poisonDps = 0; a.slowTimer = 0;
+        if (t3) { a.armor = Math.max(a.armor || 0, Math.round(a.maxHp * 0.10)); a.armorTimer = Math.max(a.armorTimer || 0, 3); }
+      }
+    });
     near(state.enemies, cx, cy, R + 40).forEach(e => knock(e, 45));
+  } else if (ek === 'elderwood' || ek === 'elderwood_t3') {
+    const t3 = ek === 'elderwood_t3';
+    const al = state.units.filter(a => !a.deadInCombat && a.hp > 0);
+    const healTargets = t3 ? al : [al.sort((a, b) => (a.hp / a.maxHp) - (b.hp / b.maxHp))[0]].filter(Boolean);
+    healTargets.forEach(a => healUnit(u, a, st.atk * (t3 ? 1.65 : 1.20)));
+    const R = t3 ? 150 : 125;
+    addVfx(0.7, (c, p) => {
+      c.save(); c.globalAlpha = Math.max(0, 1 - p);
+      PX.ellipseRing(c, crowd.x, crowd.y + 18, R * p, R * 0.45 * p, 4, '#22c55e', 2);
+      c.restore();
+    });
+    near(state.enemies, crowd.x, crowd.y, R).forEach(e => {
+      hitE(u, e, Math.round(st.atk * (t3 ? 1.80 : 1.35) * dm), '#4ade80', '🌿', sk);
+      e.poisonTimer = Math.max(e.poisonTimer || 0, t3 ? 3.5 : 3.0);
+      e.poisonDps = Math.max(e.poisonDps || 0, Math.round(st.atk * (t3 ? 0.35 : 0.25)));
+    });
+  } else if (ek === 'fate_cards' || ek === 'fate_cards_t3') {
+    const t3 = ek === 'fate_cards_t3';
+    const count = t3 ? 5 : 4;
+    const dmg = Math.round(st.atk * (t3 ? 1.60 : (u.subClassId === 'trickster' ? 1.35 : 1.15)) * dm);
+    const shuffled = [...alive].sort(() => Math.random() - 0.5);
+    for (let i = 0; i < count; i++) {
+      const targetE = shuffled[i % shuffled.length];
+      if (!targetE) break;
+      const rollFx = i % 3;
+      let tag = '🃏';
+      if (rollFx === 0) { targetE.stunTimer = Math.max(targetE.stunTimer, t3 ? 1.2 : 0.9); tag = '🃏💫'; }
+      else if (rollFx === 1) { targetE.poisonTimer = Math.max(targetE.poisonTimer, 3.0); targetE.poisonDps = Math.max(targetE.poisonDps || 0, Math.round(st.atk * 0.28)); tag = '🃏☠️'; }
+      else { targetE.slowTimer = Math.max(targetE.slowTimer || 0, 2.5); tag = '🃏❄️'; }
+      spawnParticles(targetE.x + 24, targetE.y + 24, sk.color, 10, 80);
+      hitE(u, targetE, dmg, '#f9a8d4', tag, sk);
+    }
+    state.units.forEach(a => { if (!a.deadInCombat && a.hp > 0) a.aspdTimer = Math.max(a.aspdTimer || 0, t3 ? 3.2 : 2.5); });
+    state.effects.push({ x: u.x - 4, y: u.y - 36, text: '⚡ Toàn đội +Tốc đánh!', color: '#f472b6', life: 0.95 });
+  } else if (ek === 'circus_rally' || ek === 'circus_rally_t3') {
+    const t3 = ek === 'circus_rally_t3';
+    const al = state.units.filter(a => !a.deadInCombat && a.hp > 0);
+    al.forEach(a => {
+      a.aspdTimer = Math.max(a.aspdTimer || 0, t3 ? 3.5 : 3.0);
+      if (t3 || a.hp < a.maxHp) healUnit(u, a, st.atk * (t3 ? 1.30 : 0.95));
+      if (t3) { a.armor = Math.max(a.armor || 0, Math.round(a.maxHp * 0.16)); a.armorTimer = Math.max(a.armorTimer || 0, 3.5); }
+    });
+    if (!t3 && al.length) {
+      const low = al.sort((a, b) => (a.hp / a.maxHp) - (b.hp / b.maxHp))[0];
+      low.armor = Math.max(low.armor || 0, Math.round(low.maxHp * 0.10)); low.armorTimer = Math.max(low.armorTimer || 0, 3.0);
+    }
+    state.effects.push({ x: u.x - 4, y: u.y - 36, text: t3 ? '🎪 Màn Diễn Hoàng Kim!' : '🎪 +Tốc đánh toàn đội!', color: sk.color, life: 1.0 });
+  } else {
+    _cast(u, nearestEnemy, alive);
   }
 };
 
