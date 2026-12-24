@@ -1545,7 +1545,6 @@ function renderSpriteToCanvas(canvas, key, targetSize = 56) {
 
 // ================= GAME DATA, 6 TRAIT TIERS, BALANCED GEAR & 20 BALANCED RELICS =================
 // Chuẩn cơ chế Slotbound: Kỹ năng chủ động hồi chiêu theo thời gian thực (giây), độc lập tốc đánh!
-const SKILL_HIT_THRESHOLD = 5; // giữ biến tương thích ngược
 
 const CLASS_SKILLS = {
   paladin:  { name: 'Búa Trời Giáng Thế',  cooldown: 5.5, type: 'active', color: '#fde047', chainCast: 0,    effectKey: 'hammer_aoe',    desc: 'Hồi chiêu 5.5s: giáng búa vào cụm địch đông nhất (120px), gây 195% ST kỹ năng và choáng 1.3s. Tạo hào quang giảm 20% ST nhận trong 3s cho đồng minh lân cận.', basic: 'Vung búa tạ nện thẳng vào kẻ địch trước mặt.' },
@@ -1596,11 +1595,11 @@ const PROMO_SKILL_DEFS = {
   ringmaster:   { name: 'Màn Diễn Hoàng Kim',   cooldown: 5.0, effectKey: 'circus_rally_t3',color:'#fde047',chainCast: 0,    desc: 'Hồi chiêu 5.0s: toàn đội +35% tốc đánh (3.5s), hồi 130% Công Phép & giáp 16% HP toàn đội!' }
 };
 
-function getUnitSkillSpec(u) {
+function getUnitSkillSpec(u, cachedStats = null) {
   const base = CLASS_SKILLS[u.defId] || CLASS_SKILLS.warrior;
   const branchKey = u.star >= 3 ? u.tier3Id : (u.star >= 2 ? u.subClassId : null);
   const ov = (branchKey && PROMO_SKILL_DEFS[branchKey]) ? PROMO_SKILL_DEFS[branchKey] : null;
-  const st = (typeof getUnitStats === 'function') ? getUnitStats(u) : { cdReduce: 0, skillDmgMult: 1 };
+  const st = cachedStats || ((typeof getUnitStats === 'function') ? getUnitStats(u) : { cdReduce: 0, skillDmgMult: 1 });
   const baseCd = ov ? ov.cooldown : base.cooldown;
   const cdr = Math.min(0.45, st.cdReduce || 0);
   const effCd = Math.max(1.8, Number((baseCd * (1 - cdr)).toFixed(2)));
@@ -1780,7 +1779,7 @@ const PROMOTION_PATHS = {
   ]
 };
 
-// ================= 12 LÕI MÁY XÈNG (SLOTBOUND CORES) =================
+// ================= 16 LÕI MÁY XÈNG (SLOTBOUND CORES) =================
 const MAX_CORES = 8;
 const CORE_DEFS = [
   { id: 'old_crown',      icon: '👑', name: 'Vương Miện Cũ',    tag: 'Tương tác', interactive: true,  desc: 'Chọn 1 hệ tướng để tăng mạnh tỉ lệ xuất hiện (+24 trọng số).' },
@@ -1969,6 +1968,7 @@ const state = {
   firstAbsorbInWaveDone: false,
   lastWinSym: null,
   twistedBellUsed: false,
+  twinCherriesUsed: false,
   combatTime: 0,
   overtimeActive: false,
   overtimeMult: 1,
@@ -2603,7 +2603,7 @@ function reviveAllUnitsToStartPos() {
     } else {
       u.armor = 0; u.armorTimer = 0;
     }
-    u.dmgReduceTimer = 0; u.aspdTimer = 0;
+    u.dmgReduceTimer = 0; u.aspdTimer = 0; u.aspdBonus = 0;
     u.weaponAnimTimer = 0;
     u.bowPullTimer = 0;
   });
@@ -3080,6 +3080,9 @@ async function resolveMatchesAndCascade(fromSpin = false) {
   let totalWins = 0;
   let torchUsedThisSpin = false;
   let lastSummary = [];
+  const prevSpinWinSym = state.lastWinSym;
+  let currentSpinWinSym = null;
+  let echoLanternUsed = false;
 
   while (true) {
     const matchedCells = new Set();
@@ -3165,12 +3168,13 @@ async function resolveMatchesAndCascade(fromSpin = false) {
           const tr = TRAIT_POOL.find(t => t.id === summoned.traitId);
           lastSummary.push(`${summoned.name}${isLastJackpotLine ? ' (HUYỀN THOẠI)' : (tr && tr.id !== 'common' ? ` [${tr.name}]` : '')}`);
         }
-        // Lõi Đèn Vang Vọng (Echo Lantern): thắng liên tiếp cùng hệ tướng triệu hồi thêm +1 tướng
-        if (hasCore('echo_lantern') && state.lastWinSym === def.id) {
-          summonHero(def.id, { traitBoost: w.goldenCount > 0 ? 1 : 0 });
-          addLog(`🏮 Đèn Vang Vọng: Thắng liên tiếp [${def.name}] → Triệu hồi thêm +1 tướng!`, '#fde047');
+        if (!currentSpinWinSym) currentSpinWinSym = def.id;
+        // Lõi Đèn Vang Vọng (Echo Lantern): thắng liên tiếp cùng hệ tướng với lượt thắng TRƯỚC sẽ triệu hồi thêm +1 tướng
+        if (hasCore('echo_lantern') && !echoLanternUsed && prevSpinWinSym && prevSpinWinSym === def.id) {
+          echoLanternUsed = true;
+          const bonus = summonHero(def.id, { traitBoost: w.goldenCount > 0 ? 1 : 0, fromWildcard: true });
+          if (bonus) addLog(`🏮 Đèn Vang Vọng: Thắng liên tiếp [${def.name}] → Triệu hồi thêm +1 tướng!`, '#fde047');
         }
-        state.lastWinSym = def.id;
         // Lõi Ngoại Lệ (Wildcard): mỗi line thắng có Joker triệu hồi thêm +1 tướng
         if (hasCore('wildcard') && w.usedJoker && !w.allJoker) {
           const extra = summonHero(def.id, { traitBoost: w.goldenCount > 0 ? 1 : 0, fromWildcard: true });
@@ -3211,6 +3215,11 @@ async function resolveMatchesAndCascade(fromSpin = false) {
     await sleep(240);
   }
 
+  // Cập nhật hệ tướng thắng gần nhất (cho Đèn Vang Vọng ở lượt kế tiếp)
+  if (currentSpinWinSym) {
+    state.lastWinSym = currentSpinWinSym;
+  }
+
   // Vỏ Ốc Vang (Echo Shell): lượt thắng đầu tiên mỗi vòng cho lượt quay kế miễn phí
   if (totalWins > 0) {
     state.missStreak = 0;
@@ -3223,15 +3232,9 @@ async function resolveMatchesAndCascade(fromSpin = false) {
       }
     }
   } else if (fromSpin) {
-    state.missStreak = (state.missStreak || 0) + 1;
-    // Chuông Xoắn (Twisted Bell): lượt đầu vòng trượt → miễn phí lượt quay kế!
-    if (state.spinCountInWave === 1 && hasCore('twisted_bell') && !state.twistedBellUsed) {
-      state.twistedBellUsed = true;
-      state.nextSpinFree = true;
-      addLog('🔔 Chuông Xoắn: Lượt đầu trượt → Tặng ngay 1 lượt quay lại MIỄN PHÍ!', '#fde047');
-    }
-    // Anh Đào Đôi (Twin Cherries): lượt đầu vòng trượt → cột 3 sao chép cột 1!
-    if (state.spinCountInWave === 1 && hasCore('twin_cherries')) {
+    // Anh Đào Đôi (Twin Cherries): thử cứu lưới TRƯỚC khi tính trượt / Chuông Xoắn!
+    if (state.spinCountInWave === 1 && hasCore('twin_cherries') && !state.twinCherriesUsed) {
+      state.twinCherriesUsed = true;
       for (let r = 0; r < 3; r++) {
         state.grid[r * 3 + 2] = state.grid[r * 3];
         state.goldenCells[r * 3 + 2] = state.goldenCells[r * 3];
@@ -3239,7 +3242,25 @@ async function resolveMatchesAndCascade(fromSpin = false) {
       renderSlotGrid(new Set(), new Set(), new Set([2, 5, 8]));
       addLog('🍒 Anh Đào Đôi: Cột 3 đã sao chép toàn bộ cột 1!', '#f472b6');
       const bonusWins = await resolveMatchesAndCascade(false);
-      if (bonusWins > 0) return bonusWins;
+      if (bonusWins > 0) {
+        state.missStreak = 0;
+        state.comeBackGuarantee = false;
+        if (!state.firstWinInWaveDone) {
+          state.firstWinInWaveDone = true;
+          if (hasCore('echo_shell')) {
+            state.nextSpinFree = true;
+            addLog('🐚 Vỏ Ốc Vang ngân lên: Lượt quay kế tiếp MIỄN PHÍ (0 🪙, không tốn lượt)!', '#7dd3fc');
+          }
+        }
+        return bonusWins;
+      }
+    }
+    state.missStreak = (state.missStreak || 0) + 1;
+    // Chuông Xoắn (Twisted Bell): lượt đầu vòng trượt → miễn phí lượt quay kế!
+    if (state.spinCountInWave === 1 && hasCore('twisted_bell') && !state.twistedBellUsed) {
+      state.twistedBellUsed = true;
+      state.nextSpinFree = true;
+      addLog('🔔 Chuông Xoắn: Lượt đầu trượt → Tặng ngay 1 lượt quay lại MIỄN PHÍ!', '#fde047');
     }
     setSlotToast(`😢 Trượt rồi! Bảo hiểm xui: ${state.missStreak}/3 (dùng ${state.machineMode === 'blast' ? 'BLAST' : 'NUDGE'} để cứu!)`);
   }
@@ -4036,6 +4057,8 @@ function startWave() {
   state.projectiles = [];
   state.particles = [];
   state.effects = [];
+  if (typeof TASKS !== 'undefined') TASKS.length = 0;
+  if (typeof VFX !== 'undefined') VFX.length = 0;
   reviveAllUnitsToStartPos();
   if (isJudgmentWave(state.wave)) {
     addLog(`🚨 ĐỢT PHÁN XÉT VÒNG ${state.wave}! (${state.enemies.length} quái tràn vào — THUA LÀ GAME OVER NGAY!)`, '#fb7185');
@@ -4051,6 +4074,8 @@ function startWave() {
 function triggerGameOver(reason) {
   if (state.gameOver) return;
   state.inCombat = false;
+  if (typeof TASKS !== 'undefined') TASKS.length = 0;
+  if (typeof VFX !== 'undefined') VFX.length = 0;
 
   // Thua ở Đợt Phán Xét (5/15/25) hoặc Boss (10/20/30) → Game Over ngay lập tức!
   if (isCriticalWave(state.wave) || state.life <= 1) {
@@ -4081,6 +4106,8 @@ function triggerGameOver(reason) {
 }
 
 function resetGame() {
+  if (typeof TASKS !== 'undefined') TASKS.length = 0;
+  if (typeof VFX !== 'undefined') VFX.length = 0;
   state.life = 3;
   state.maxLife = 3;
   state.gold = 250;
@@ -4099,6 +4126,7 @@ function resetGame() {
   state.firstAbsorbInWaveDone = false;
   state.lastWinSym = null;
   state.twistedBellUsed = false;
+  state.twinCherriesUsed = false;
   state.combatTime = 0;
   state.overtimeActive = false;
   state.overtimeMult = 1;
@@ -4359,9 +4387,16 @@ function castClassSkill(u, nearestEnemy, aliveEnemies) {
 // ================= SIMULATION LOOP =================
 let lastTime = performance.now();
 
-function recordHeroBasicHitAndMaybeCast(u, nearestEnemy, aliveEnemies) {
-  // Chuẩn Slotbound: kỹ năng chủ động hồi chiêu theo thời gian thực (giây), không phụ thuộc số đòn đánh thường
-  return;
+function onHeroKillEnemy(u, target) {
+  if (!u || !target) return;
+  const odLv = getEffectiveImprintLv(u, 'overdrive');
+  if (odLv > 0) u.overdriveReady = true;
+  const uts = Array.isArray(u.unitTraits) ? u.unitTraits : [];
+  if (uts.includes('kill_haste')) u.killHasteTimer = 4.0;
+  if (uts.includes('bounty')) {
+    state.gold += 7;
+    state.effects.push({ x: target.x + 6, y: target.y - 18, text: '+7🪙', color: '#fde047', life: 0.8 });
+  }
 }
 
 function applySummonerGreenOrbAttack(u, targetEnemy) {
@@ -4381,19 +4416,9 @@ function applySummonerGreenOrbAttack(u, targetEnemy) {
   });
 }
 
-// Còn đồng minh: đánh thường vào đồng minh, không gây sát thương, hồi 15% máu đã mất khi cầu xanh chạm
 function applySummonerHealAttack(u, ally) {
   triggerHeroWeaponAnim(u, false);
-  state.projectiles.push({
-    x: u.faceRight === false ? u.x + 12 : u.x + 36,
-    y: u.y + 20,
-    targetAllyId: ally.id,
-    unitId: u.id,
-    color: '#22c55e',
-    isGreenOrb: true,
-    isHealOrb: true,
-    speed: 350
-  });
+  summonerBasic(u, ally);
 }
 
 function applyHeroAttack(u, target, forcedDmg = null, skipHitCount = false) {
@@ -4466,7 +4491,7 @@ function applyHeroAttack(u, target, forcedDmg = null, skipHitCount = false) {
     if (actual > 0) spawnHealPlusBurst(u.x + 26, u.y + 22, 6);
   }
   const psLv = getEffectiveImprintLv(u, 'poison');
-  if (psLv > 0) { target.poisonTimer = 3.0; target.poisonDps = 8 * psLv; }
+  if (psLv > 0) { target.poisonTimer = 3.0; target.poisonDps = 8 * psLv; target.poisonOwner = u; }
   const qkLv = getEffectiveImprintLv(u, 'quake');
   if (qkLv > 0 && Math.random() < Math.min(0.65, 0.18 * qkLv)) target.stunTimer = Math.max(target.stunTimer || 0, 1.0);
   // Hàn Băng (Chill): làm chậm địch
@@ -4477,12 +4502,14 @@ function applyHeroAttack(u, target, forcedDmg = null, skipHitCount = false) {
   if (chLv > 0 && state.enemies.length > 1) {
     const other = state.enemies.find(e => e.id !== target.id && e.hp > 0);
     if (other) {
+      const otherWasAlive = other.hp > 0;
       const chainDmg = Math.round(dmg * Math.min(1.2, 0.35 + 0.15 * chLv));
-      damageEnemy(other, chainDmg);
-      state.combatStats.dmgDealt += chainDmg;
+      const realChain = damageEnemy(other, chainDmg);
+      state.combatStats.dmgDealt += realChain;
       other.flashTimer = 0.1;
       spawnHitImpactEffect(other.x + 24, other.y + 24, 'chain', '#38bdf8');
       state.effects.push({ kind: 'beam', x1: target.x + 22, y1: target.y + 22, x2: other.x + 22, y2: other.y + 22, color: '#38bdf8', life: 0.22, maxLife: 0.22 });
+      if (otherWasAlive && other.hp <= 0) onHeroKillEnemy(u, other);
     }
   }
   // Truyền Lực (Transfer): lan ST sang 1 địch gần mục tiêu
@@ -4490,37 +4517,28 @@ function applyHeroAttack(u, target, forcedDmg = null, skipHitCount = false) {
   if (!skipHitCount && trLv > 0) {
     const nb = state.enemies.find(e => e.id !== target.id && e.hp > 0 && Math.hypot(e.x - target.x, e.y - target.y) <= 120);
     if (nb) {
+      const nbWasAlive = nb.hp > 0;
       const td = Math.max(1, Math.round(dmg * (0.28 + (Math.min(5, trLv) - 1) * 0.06)));
-      damageEnemy(nb, td);
-      state.combatStats.dmgDealt += td;
+      const realTd = damageEnemy(nb, td);
+      state.combatStats.dmgDealt += realTd;
       nb.flashTimer = 0.08;
-      state.effects.push({ x: nb.x + 14, y: nb.y + 4, text: `-${td}`, color: '#c084fc', life: 0.55 });
+      state.effects.push({ x: nb.x + 14, y: nb.y + 4, text: `-${realTd}`, color: '#c084fc', life: 0.55 });
+      if (nbWasAlive && nb.hp <= 0) onHeroKillEnemy(u, nb);
     }
   }
-  // Liên Xạ (Volley): mỗi đòn thứ 3 bồi thêm 1 đòn phụ!
+  // Liên Xạ (Volley): mỗi đòn thứ 3 bồi thêm 1 đòn phụ (dùng later() để đồng bộ tốc độ x2/x3 và tự hủy khi kết thúc trận!)
   const vlLv = getEffectiveImprintLv(u, 'volley');
   if (!skipHitCount && vlLv > 0 && u.basicHitCounter % 3 === 0 && target.hp > 0) {
     const extraDmg = Math.max(1, Math.round(st.atk * (0.40 + (Math.min(5, vlLv) - 1) * 0.22) * st.dmgMult));
-    setTimeout(() => {
-      if (state.inCombat && target.hp > 0 && !u.deadInCombat) {
+    later(0.095, () => {
+      if (state.inCombat && target.hp > 0 && !u.deadInCombat && u.hp > 0) {
         applyHeroAttack(u, target, extraDmg, true);
       }
-    }, 95);
+    });
   }
   // Khi hạ gục kẻ địch: Săn Thưởng (Bounty), Tốc Sát (Kill Haste), Quá Tải (Overdrive)
   if (wasAlive && target.hp <= 0) {
-    if (odLv > 0) u.overdriveReady = true;
-    if (uts.includes('kill_haste')) u.killHasteTimer = 4.0;
-    if (uts.includes('bounty')) {
-      state.gold += 7;
-      state.effects.push({ x: target.x + 6, y: target.y - 18, text: '+7🪙', color: '#fde047', life: 0.8 });
-    }
-  }
-
-  if (!skipHitCount) {
-    const aliveEnemies = state.enemies.filter(e => e.hp > 0);
-    const nearestE = findNearestEntity(u, aliveEnemies) || target;
-    recordHeroBasicHitAndMaybeCast(u, nearestE, aliveEnemies);
+    onHeroKillEnemy(u, target);
   }
 }
 
@@ -4541,19 +4559,31 @@ function hurtHero(u, dmg, color = '#fb7185', tag = '') {
     state.effects.push({ x: u.x + 12, y: u.y - 4, text: 'BẤT TỬ!', color: '#fde047', life: 0.45 });
     return;
   }
-  // Đỡ Đòn (Block) imprint
+  dmg = Math.max(1, Math.round(dmg * (state.overtimeMult || 1)));
+  if (u.dmgReduceTimer > 0) dmg = Math.max(1, Math.round(dmg * 0.8));
+  if (u.promoPassive && u.promoPassive.dmgReduce > 0) {
+    dmg = Math.max(1, Math.round(dmg * (1 - u.promoPassive.dmgReduce)));
+  }
+  // Đỡ Đòn (Block) imprint — chặn hoàn toàn trước khi trừ giáp / HP
   const blkLv = getEffectiveImprintLv(u, 'block');
   if (blkLv > 0 && Math.random() < Math.min(0.35, 0.12 + blkLv * 0.04)) {
     state.effects.push({ x: u.x + 12, y: u.y - 4, text: '🛡️ ĐỠ!', color: '#bae6fd', life: 0.5 });
     return;
   }
-  dmg = Math.max(1, Math.round(dmg * (state.overtimeMult || 1)));
+  if (typeof statAdd === 'function') statAdd('tank', u, dmg);
+  if (u.armor > 0) {
+    const ab = Math.min(u.armor, dmg);
+    u.armor -= ab;
+    dmg -= ab;
+    state.effects.push({ x: u.x + 14, y: u.y + 6, text: `🛡️-${ab}`, color: '#5eead4', life: 0.6 });
+    if (dmg <= 0) { u.flashTimer = 0.06; return; }
+  }
   u.hp -= dmg;
   u.flashTimer = 0.1;
   spawnHitImpactEffect(u.x + 22, u.y + 22, 'enemy', color);
   state.effects.push({ x: u.x + 14, y: u.y + 6, text: `-${dmg}${tag}`, color, life: 0.65 });
 
-  // Rừng Sâu (Forest — Regeneration): lần đầu xuống ≤50% HP hồi 16%/28% HP tối đa
+  // Rừng Sâu (Forest — Regeneration): lần đầu xuống ≤50% HP hồi 16%/28% HP tối đa (giảm 50% khi Hiệp Phụ)
   const fCounts = getFactionCounts();
   if (u.hp > 0 && u.faction === 'Rừng Sâu' && fCounts['Rừng Sâu'] >= 2 && !u.forestRegenDone && u.hp / u.maxHp <= 0.5) {
     u.forestRegenDone = true;
@@ -4629,7 +4659,8 @@ function onEnemyProjectileHit(p, u) {
   if (p.kind === 'curse') {
     const owner = state.enemies.find(en => en.id === p.ownerId && en.hp > 0);
     if (owner) {
-      const heal = Math.round(p.dmg * 0.5);
+      const otHeal = state.overtimeActive ? 0.5 : 1;
+      const heal = Math.round(p.dmg * 0.5 * otHeal);
       owner.hp = Math.min(owner.maxHp, owner.hp + heal);
       state.effects.push({ kind: 'drain', x1: u.x + 24, y1: u.y + 26, x2: owner.x + 24, y2: owner.y + 26, life: 0.7, maxLife: 0.7 });
       state.effects.push({ x: owner.x + 10, y: owner.y - 8, text: `+${heal}`, color: '#86efac', life: 0.7 });
@@ -4659,7 +4690,8 @@ function priestHeal(e) {
   const hurt = state.enemies.filter(x => x.hp > 0 && x.hp < x.maxHp);
   if (!hurt.length) return false;
   const w = hurt.reduce((b, x) => (x.hp / x.maxHp) < (b.hp / b.maxHp) ? x : b, hurt[0]);
-  const heal = Math.max(1, Math.round((w.maxHp - w.hp) * 0.12));
+  const otHeal = state.overtimeActive ? 0.5 : 1;
+  const heal = Math.max(1, Math.round((w.maxHp - w.hp) * 0.12 * otHeal));
   w.hp = Math.min(w.maxHp, w.hp + heal);
   e.weaponAnimMax = 0.3; e.weaponAnimTimer = 0.3;
   state.effects.push({ kind: 'ring', x: e.x + 26, y: e.y + 36, radius: 14, maxRadius: 80, color: '#a3e635', life: 0.55, maxLife: 0.55 });
@@ -4686,7 +4718,28 @@ function updateSimulation(rawDt) {
   state.units.forEach(u => {
     if (u.stunTimer > 0) u.stunTimer -= dt;
     if (u.slowTimer > 0) u.slowTimer -= dt;
-    if (u.poisonTimer > 0 && state.inCombat && !u.deadInCombat && u.hp > 0) { u.poisonTimer -= dt; u.hp -= (u.poisonDps || 0) * dt; }
+    if (u.poisonTimer > 0 && state.inCombat && !u.deadInCombat && u.hp > 0) {
+      u.poisonTimer -= dt;
+      u.hp -= (u.poisonDps || 0) * dt;
+      // Độc cũng có thể kích hoạt Rừng Sâu (regen) hoặc Bất Tử (undying)
+      const fCounts = getFactionCounts();
+      if (u.hp > 0 && u.faction === 'Rừng Sâu' && fCounts['Rừng Sâu'] >= 2 && !u.forestRegenDone && u.hp / u.maxHp <= 0.5) {
+        u.forestRegenDone = true;
+        const pct = fCounts['Rừng Sâu'] >= 4 ? 0.28 : 0.16;
+        const amt = Math.round(u.maxHp * pct * (state.overtimeActive ? 0.5 : 1));
+        u.hp = Math.min(u.maxHp, u.hp + amt);
+        state.combatStats.healed += amt;
+        spawnHealPlusBurst(u.x + 26, u.y + 22, 10);
+        state.effects.push({ x: u.x + 4, y: u.y - 16, text: `🌿 +${amt} HP!`, color: '#4ade80', life: 0.9 });
+      }
+      if (u.hp <= 0 && Array.isArray(u.unitTraits) && u.unitTraits.includes('undying') && !u.undyingUsed) {
+        u.undyingUsed = true;
+        u.hp = 1;
+        u.invulnTimer = 1.2;
+        spawnParticles(u.x + 24, u.y + 24, '#fca5a5', 14, 80);
+        state.effects.push({ x: u.x + 4, y: u.y - 22, text: '❤️ BẤT TỬ 1.2s!', color: '#fca5a5', life: 0.95 });
+      }
+    }
     if (u.flashTimer > 0) u.flashTimer -= dt;
     if (u.weaponAnimTimer > 0) u.weaponAnimTimer = Math.max(0, u.weaponAnimTimer - dt);
     if (u.bowPullTimer > 0) u.bowPullTimer = Math.max(0, u.bowPullTimer - dt);
@@ -4703,6 +4756,7 @@ function updateSimulation(rawDt) {
       e.poisonTimer -= dt;
       e.hp -= pDmg;
       state.combatStats.dmgDealt += pDmg;
+      if (e.poisonOwner && typeof statAdd === 'function') statAdd('dmg', e.poisonOwner, pDmg);
     }
   });
 
@@ -4762,7 +4816,7 @@ function updateSimulation(rawDt) {
     u.atkCooldown -= dt * ((u.slowTimer || 0) > 0 ? 0.8 : 1);
 
     // Chuẩn Slotbound: đồng hồ hồi chiêu kỹ năng chủ động chạy độc lập theo giây & tự kích hoạt khi <= 0
-    const skSpec = getUnitSkillSpec(u);
+    const skSpec = getUnitSkillSpec(u, st);
     u.skillCdMax = skSpec.effCd;
     if (typeof u.skillCd !== 'number' || Number.isNaN(u.skillCd)) u.skillCd = skSpec.effCd * 0.5;
     if (u.skillCd > 0) u.skillCd = Math.max(0, u.skillCd - dt);
@@ -4774,18 +4828,19 @@ function updateSimulation(rawDt) {
 
     if (u.defId === 'summoner') {
       const healTarget = selectSummonerInjuredAlly(u);
-      if (healTarget) {
-        u.faceRight = healTarget.x >= u.x - 4;
+      // Chỉ chạy theo đồng minh khi đồng minh THẬT SỰ bị thương (tránh bỏ đánh quái khi cả đội đầy máu!)
+      if (healTarget && healTarget.hp < healTarget.maxHp) {
         const hDist = Math.hypot(healTarget.x - u.x, healTarget.y - u.y);
         if (hDist > st.range) {
+          u.faceRight = healTarget.x >= u.x - 4;
           const speedPxH = 70 * st.spd;
           u.x += ((healTarget.x - u.x) / (hDist || 1)) * speedPxH * dt;
           u.y += ((healTarget.y - u.y) / (hDist || 1)) * speedPxH * dt;
           u.isMoving = true;
         } else if (u.atkCooldown <= 0) {
           u.atkCooldown = 1 / st.spd;
+          if (nearestEnemy) u.faceRight = nearestEnemy.x >= u.x - 4;
           applySummonerHealAttack(u, healTarget);
-          recordHeroBasicHitAndMaybeCast(u, nearestEnemy, aliveEnemies);
         }
         continue;
       }
@@ -4798,7 +4853,6 @@ function updateSimulation(rawDt) {
       } else if (u.atkCooldown <= 0) {
         u.atkCooldown = 1 / st.spd;
         applySummonerGreenOrbAttack(u, nearestEnemy);
-        recordHeroBasicHitAndMaybeCast(u, nearestEnemy, aliveEnemies);
       }
       continue;
     }
@@ -4836,24 +4890,6 @@ function updateSimulation(rawDt) {
 
   for (const p of state.projectiles) {
     if (p.fromEnemy) continue;
-    if (p.isHealOrb) {
-      const allyT = state.units.find(a => a.id === p.targetAllyId && !a.deadInCombat && a.hp > 0);
-      const healer = state.units.find(a => a.id === p.unitId);
-      if (!allyT || !healer) { p.done = true; continue; }
-      const hx = allyT.x + 22;
-      const hy = allyT.y + 22;
-      const hdx = hx - p.x;
-      const hdy = hy - p.y;
-      const hd = Math.hypot(hdx, hdy);
-      if (hd < 14) {
-        healUnitByMissingHpRatio(healer, allyT, 0.15);
-        p.done = true;
-      } else {
-        p.x += (hdx / hd) * p.speed * dt;
-        p.y += (hdy / hd) * p.speed * dt;
-      }
-      continue;
-    }
     const target = state.enemies.find(e => e.id === p.targetId && e.hp > 0);
     const shooter = state.units.find(u => u.id === p.unitId);
     if (!target || !shooter) { p.done = true; continue; }
@@ -4971,19 +5007,23 @@ function updateSimulation(rawDt) {
       // Tự Bạo (Self-Destruct): phát nổ khi ngã xuống gây ST diện rộng theo HP tối đa & choáng 1s!
       const sdLv = getEffectiveImprintLv(u, 'self_destruct');
       if (sdLv > 0) {
-        const blastDmg = Math.round(u.maxHp * Math.min(1.0, 0.55 + sdLv * 0.09));
+        const blastDmg = Math.round(u.maxHp * Math.min(1.0, 0.55 + sdLv * 0.09) * (state.overtimeMult || 1));
         const R = 135;
         triggerScreenShake(6, 0.24);
         spawnParticles(u.x + 24, u.y + 24, '#fb923c', 26, 130);
         state.effects.push({ kind: 'ring', x: u.x + 24, y: u.y + 24, radius: 14, maxRadius: R, color: '#f97316', life: 0.45, maxLife: 0.45 });
         state.effects.push({ x: u.x, y: u.y - 20, text: `💥 TỰ BẠO!`, color: '#fb923c', life: 0.9 });
         state.enemies.forEach(e => {
-          if (e.hp > 0 && Math.hypot(e.x - u.x, e.y - u.y) <= R) {
-            damageEnemy(e, blastDmg);
-            state.combatStats.dmgDealt += blastDmg;
+          if (e.hp > 0 && Math.hypot((e.x + 24) - (u.x + 24), (e.y + 24) - (u.y + 24)) <= R) {
+            const wasAlive = e.hp > 0;
+            CUR_ATK = u;
+            const realBlast = damageEnemy(e, blastDmg);
+            CUR_ATK = null;
+            state.combatStats.dmgDealt += realBlast;
             e.stunTimer = Math.max(e.stunTimer || 0, 1.0);
             e.flashTimer = 0.14;
-            state.effects.push({ x: e.x + 12, y: e.y, text: `-${blastDmg}💥`, color: '#fde047', life: 0.7 });
+            state.effects.push({ x: e.x + 12, y: e.y, text: `-${realBlast}💥`, color: '#fde047', life: 0.7 });
+            if (wasAlive && e.hp <= 0) onHeroKillEnemy(u, e);
           }
         });
       }
@@ -5014,6 +5054,8 @@ function updateSimulation(rawDt) {
 
   if (state.enemies.length === 0) {
     state.inCombat = false;
+    if (typeof TASKS !== 'undefined') TASKS.length = 0;
+    if (typeof VFX !== 'undefined') VFX.length = 0;
     const clearedWave = state.wave;
     const interest = getInterestGold();
     const judgClear = isJudgmentWave(clearedWave);
@@ -5042,6 +5084,7 @@ function updateSimulation(rawDt) {
     state.firstWinInWaveDone = false;
     state.firstAbsorbInWaveDone = false;
     state.twistedBellUsed = false;
+    state.twinCherriesUsed = false;
     state.nextSpinFree = false;
     state.nextSpinDiscount = 0;
     state.blastMode = false;
@@ -6767,7 +6810,14 @@ function updateUI() {
     : (state.inCombat
       ? `${isJudgmentWave(state.wave) ? '🚨 PHÁN XÉT' : (isBossWave(state.wave) ? '👑 BOSS' : '⚔️ GIAO CHIẾN')} — VÒNG ${state.wave}`
       : (isJudgmentWave(state.wave) ? `🚨 CHUẨN BỊ ĐỢT PHÁN XÉT ${state.wave}` : (isBossWave(state.wave) ? `👑 CHUẨN BỊ BOSS ${state.wave}` : '🛡️ GIAI ĐOẠN DÀN TRẬN')));
-  document.getElementById('enemyTag').textContent = `Quân Địch: ${state.wave === 1 && !state.inCombat ? 1 : (state.inCombat ? state.enemies.length : (isJudgmentWave(state.wave) ? 'Đông' : (isBossWave(state.wave) ? 'Boss' : state.enemies.length)))}`;
+  const startBtn = document.getElementById('btnStartWave');
+  if (startBtn) startBtn.textContent = `⚔️ XUẤT TRẬN VÒNG ${state.wave}`;
+  const expectedEnemies = state.wave === 1
+    ? 1
+    : (isJudgmentWave(state.wave)
+      ? Math.min(11, 5 + Math.floor(state.wave * 0.3))
+      : (isBossWave(state.wave) ? `${Math.min(5, 2 + Math.floor(state.wave / 10))}+Boss` : Math.min(9, 2 + Math.floor(state.wave * 0.72))));
+  document.getElementById('enemyTag').textContent = `Quân Địch: ${state.inCombat ? state.enemies.length : expectedEnemies}`;
   document.getElementById('battleHint').style.display = state.inCombat ? 'none' : 'block';
   const bagEl = document.getElementById('bagCount');
   if (bagEl) bagEl.textContent = state.inventory.length;
@@ -6857,22 +6907,8 @@ damageEnemy = function (e, dmg) {
 };
 const _applyHeroAttack = applyHeroAttack;
 applyHeroAttack = function (u, t, f, s) { CUR_ATK = u; try { return _applyHeroAttack(u, t, f, s); } finally { CUR_ATK = null; } };
-const _hurtHero = hurtHero;
-hurtHero = function (u, dmg, color, tag) {
-  dmg = Math.max(1, Math.round(dmg));
-  if (u.dmgReduceTimer > 0) dmg = Math.max(1, Math.round(dmg * 0.8));
-  if (u.promoPassive && u.promoPassive.dmgReduce > 0) {
-    dmg = Math.max(1, Math.round(dmg * (1 - u.promoPassive.dmgReduce)));
-  }
-  statAdd('tank', u, dmg);
-  if (u.armor > 0) {
-    const ab = Math.min(u.armor, dmg); u.armor -= ab; dmg -= ab;
-    state.effects.push({ x: u.x + 14, y: u.y + 6, text: `🛡️-${ab}`, color: '#5eead4', life: 0.6 });
-    if (dmg <= 0) { u.flashTimer = 0.06; return; }
-  }
-  return _hurtHero(u, dmg, color, tag);
-};
 function healUnit(healer, tgt, amt) {
+  if (!tgt || tgt.deadInCombat || tgt.hp <= 0) return 0;
   const miss = Math.max(0, tgt.maxHp - tgt.hp);
   const otMult = state.overtimeActive ? 0.5 : 1;
   const real = Math.min(miss, Math.round(amt * otMult));
@@ -6890,7 +6926,7 @@ healUnitByMissingHpRatio = function (healer, r, ratio) { healUnit(healer, r, Mat
 function summonerBasic(u, ally) {
   const st = getUnitStats(u);
   const alive = state.enemies.filter(e => e.hp > 0);
-  if (ally) healUnit(u, ally, st.atk * 0.65 + ally.maxHp * 0.04);
+  if (ally && ally.hp < ally.maxHp) healUnit(u, ally, st.atk * 0.65 + ally.maxHp * 0.04);
   if (alive.length) applySummonerGreenOrbAttack(u, findNearestEntity(u, alive) || alive[0]);
   else triggerHeroWeaponAnim(u, false);
 }
@@ -6900,25 +6936,30 @@ applySummonerGreenOrbAttack = function (u, t) { const st = getUnitStats(u); cons
 let _inSB = false;
 { const f = summonerBasic; summonerBasic = function (u, ally) { _inSB = true; try { f(u, ally); } finally { _inSB = false; } }; }
 
-// ---- Kỹ năng chủ động & phân nhánh chuẩn Slotbound (Cooldown + Skill DMG + Liên Kích Chiêu) ----
+// ---- Kỹ năng chủ động & phân nhánh chuẩn Slotbound (Cooldown + Skill DMG + Liên Kích Chiêu + Overtime) ----
 function hitE(u, e, dmg, col, tag, skSpec = null) {
+  if (!e || e.hp <= 0) return;
   const wasAlive = e.hp > 0;
-  CUR_ATK = u; const d = damageEnemy(e, dmg); CUR_ATK = null;
+  const scaledDmg = Math.max(1, Math.round(dmg * (state.overtimeMult || 1)));
+  CUR_ATK = u; const d = damageEnemy(e, scaledDmg); CUR_ATK = null;
   state.combatStats.dmgDealt += d; e.flashTimer = 0.14;
   state.effects.push({ x: e.x + 14, y: e.y + 4, text: `-${d}${tag || ''}`, color: col || '#fde047', life: 0.7 });
-  // Liên Kích Chiêu (Chain Casting): hạ gục địch bằng kỹ năng chủ động hoàn % hồi chiêu còn lại (1 lần mỗi lượt tung chiêu)
-  if (wasAlive && e.hp <= 0 && skSpec && skSpec.chainCast > 0 && !u.skillRefundUsed) {
-    u.skillRefundUsed = true;
-    const refund = Math.max(0.4, Number((u.skillCd * skSpec.chainCast).toFixed(2)));
-    u.skillCd = Math.max(0, Number((u.skillCd - refund).toFixed(2)));
-    state.effects.push({ x: u.x - 4, y: u.y - 38, text: `↺ -${refund.toFixed(1)}s CD!`, color: '#67e8f9', life: 0.9 });
+  if (wasAlive && e.hp <= 0) {
+    onHeroKillEnemy(u, e);
+    // Liên Kích Chiêu (Chain Casting): hạ gục địch bằng kỹ năng chủ động hoàn % hồi chiêu còn lại (1 lần mỗi lượt tung chiêu)
+    if (skSpec && skSpec.chainCast > 0 && !u.skillRefundUsed && !u.deadInCombat && u.hp > 0) {
+      u.skillRefundUsed = true;
+      const refund = Math.max(0.4, Number((u.skillCd * skSpec.chainCast).toFixed(2)));
+      u.skillCd = Math.max(0, Number((u.skillCd - refund).toFixed(2)));
+      state.effects.push({ x: u.x - 4, y: u.y - 38, text: `↺ -${refund.toFixed(1)}s CD!`, color: '#67e8f9', life: 0.9 });
+    }
   }
 }
 function near(list, x, y, r) { return list.filter(e => e.hp > 0 && Math.hypot(e.x + 24 - x, e.y + 24 - y) <= r); }
 function knock(e, px) { e.x = clampX(e.x + px); }
 const _cast = castClassSkill;
 castClassSkill = function (u, nearestEnemy, alive) {
-  const sk = getUnitSkillSpec(u), st = getUnitStats(u), id = u.defId, cx0 = u.x + 24, cy0 = u.y + 24;
+  const st = getUnitStats(u), sk = getUnitSkillSpec(u, st), id = u.defId, cx0 = u.x + 24, cy0 = u.y + 24;
   const dm = (st.dmgMult || 1) * (sk.skillDmgMult || 1);
   const ek = sk.effectKey || 'blade_wave';
   // Reset hồi chiêu ngay theo đúng thông số đã áp dụng CDR
@@ -6954,7 +6995,8 @@ castClassSkill = function (u, nearestEnemy, alive) {
     const shieldPct = t3 ? 0.32 : 0.22;
     const allies = state.units.filter(a => !a.deadInCombat && a.hp > 0)
       .sort((a, b) => (a.hp / a.maxHp) - (b.hp / b.maxHp)).slice(0, count);
-    if (!allies.includes(u)) allies[allies.length - 1] = u;
+    if (allies.length === 0) allies.push(u);
+    else if (!allies.includes(u)) allies[allies.length - 1] = u;
     const amt = Math.round(u.maxHp * shieldPct);
     allies.forEach(a => {
       a.armor = Math.max(a.armor || 0, amt);
@@ -7030,16 +7072,19 @@ castClassSkill = function (u, nearestEnemy, alive) {
     });
     spawnParticles(sx + 24, sy + 44, '#a8a29e', 14, 70);
     const mult = isBlood ? (t3 ? 2.95 : 2.30) : (isSlam ? (t3 ? 2.15 : 1.70) : 1.85);
+    const knockDir = dx >= 0 ? 1 : -1;
     alive.forEach(e => {
       const rx = e.x + 24 - cx0, ry = e.y + 24 - cy0, pr = rx * dx + ry * dy, pe = Math.abs(-rx * dy + ry * dx);
       if (pr > -20 && pr < L + 45 && pe < 56) {
         hitE(u, e, Math.round(st.atk * mult * dm), sk.color, isBlood ? '🩸' : '⚔️', sk);
-        knock(e, 38);
+        knock(e, knockDir * 38);
         if (isSlam) e.stunTimer = Math.max(e.stunTimer, t3 ? 1.3 : 0.9);
       }
     });
     if (isSlam) { u.armor = Math.max(u.armor || 0, Math.round(u.maxHp * (t3 ? 0.22 : 0.14))); u.armorTimer = Math.max(u.armorTimer || 0, 3.0); }
-    u.aspdTimer = Math.max(u.aspdTimer || 0, isBlood && t3 ? 3.5 : 3.0); u.atkCooldown = 0.18;
+    u.aspdTimer = Math.max(u.aspdTimer || 0, isBlood && t3 ? 3.5 : 3.0);
+    u.aspdBonus = Math.max(u.aspdBonus || 0, isBlood && t3 ? 0.55 : 0.45);
+    u.atkCooldown = 0.18;
   } else if (ek === 'arrow_rain' || ek === 'arrow_rain_t3') {
     const t3 = ek === 'arrow_rain_t3';
     const R = t3 ? 130 : 112, waves = t3 ? 5 : 4;
@@ -7052,6 +7097,7 @@ castClassSkill = function (u, nearestEnemy, alive) {
       c.restore();
     });
     for (let w = 0; w < waves; w++) later(0.15 + w * 0.34, () => {
+      if (!state.inCombat) return;
       for (let i = 0; i < 9; i++) {
         const ax = Math.round(crowd.x + (Math.random() - 0.5) * R * 1.5);
         const ay = Math.round(crowd.y + (Math.random() - 0.5) * R * 1.0);
@@ -7073,16 +7119,18 @@ castClassSkill = function (u, nearestEnemy, alive) {
   } else if (ek === 'snipe_shot' || ek === 'deadeye_shot') {
     const t3 = ek === 'deadeye_shot';
     const targetE = alive.reduce((b, e) => e.hp > b.hp ? e : b, alive[0]);
-    const dmg = Math.round(st.atk * (t3 ? 3.45 : 2.65) * dm);
+    const critChance = Math.min(0.95, (t3 ? 0.55 : 0.35) + getEffectiveImprintLv(u, 'crit') * 0.06 + (st.bonusCrit || 0) / 100);
+    const isSnipeCrit = Math.random() < critChance;
+    const dmg = Math.round(st.atk * (t3 ? 3.45 : 2.65) * dm * (isSnipeCrit ? 1.35 : 1));
     addVfx(0.45, (c, p) => {
       c.save(); c.globalAlpha = 1 - p;
       PX.line(c, cx0, cy0, targetE.x + 28, targetE.y + 28, t3 ? 6 : 4, sk.color);
       PX.line(c, cx0, cy0, targetE.x + 28, targetE.y + 28, 2, '#ffffff');
       c.restore();
     });
-    spawnParticles(targetE.x + 28, targetE.y + 28, sk.color, 20, 120);
+    spawnParticles(targetE.x + 28, targetE.y + 28, isSnipeCrit ? '#fde047' : sk.color, isSnipeCrit ? 26 : 20, 120);
     targetE.shield = 0; targetE.shieldTimer = 0;
-    hitE(u, targetE, dmg, t3 ? '#fde047' : '#a7f3d0', '🎯!', sk);
+    hitE(u, targetE, dmg, isSnipeCrit ? '#fde047' : '#a7f3d0', isSnipeCrit ? '🎯💥!' : '🎯', sk);
   } else if (ek === 'black_hole' || ek === 'black_hole_t3') {
     const t3 = ek === 'black_hole_t3';
     const R = t3 ? 128 : 104, dmg = Math.round(st.atk * (t3 ? 2.45 : (u.subClassId === 'shaman' ? 1.85 : 1.75)) * dm);
@@ -7097,8 +7145,17 @@ castClassSkill = function (u, nearestEnemy, alive) {
         PX.raw(c, crowd.x + Math.cos(a) * rr, crowd.y + Math.sin(a) * rr * 0.68, 4, 4, i % 2 ? '#c084fc' : '#f5d0fe');
       }
     },
-    dt => { state.enemies.forEach(e => { if (e.hp > 0 && Math.hypot(e.x + 24 - crowd.x, e.y + 24 - crowd.y) < R * 1.65) { e.x += (crowd.x - 24 - e.x) * Math.min(1, dt * (t3 ? 1.25 : 0.95)); e.y += (crowd.y - 24 - e.y) * Math.min(1, dt * (t3 ? 1.25 : 0.95)); } }); });
+    dt => {
+      state.enemies.forEach(e => {
+        if (e.hp > 0 && Math.hypot(e.x + 24 - crowd.x, e.y + 24 - crowd.y) < R * 1.65) {
+          const pull = Math.min(1, dt * (t3 ? 1.25 : 0.95));
+          e.x = clampX(e.x + (crowd.x - 24 - e.x) * pull);
+          e.y = Math.max(ARENA.FLOOR_TOP, Math.min(ARENA.FLOOR_BOTTOM, e.y + (crowd.y - 24 - e.y) * pull));
+        }
+      });
+    });
     later(1.5, () => {
+      if (!state.inCombat) return;
       triggerScreenShake(6, 0.22);
       near(state.enemies, crowd.x, crowd.y, R).forEach(e => hitE(u, e, dmg, '#e9d5ff', '✦', sk));
       spawnParticles(crowd.x, crowd.y, '#c084fc', 30, 140);
@@ -7149,7 +7206,7 @@ castClassSkill = function (u, nearestEnemy, alive) {
   } else if (ek === 'elderwood' || ek === 'elderwood_t3') {
     const t3 = ek === 'elderwood_t3';
     const al = state.units.filter(a => !a.deadInCombat && a.hp > 0);
-    const healTargets = t3 ? al : [al.sort((a, b) => (a.hp / a.maxHp) - (b.hp / b.maxHp))[0]].filter(Boolean);
+    const healTargets = t3 ? al : [al.slice().sort((a, b) => (a.hp / a.maxHp) - (b.hp / b.maxHp))[0]].filter(Boolean);
     healTargets.forEach(a => healUnit(u, a, st.atk * (t3 ? 1.65 : 1.20)));
     const R = t3 ? 150 : 125;
     addVfx(0.7, (c, p) => {
@@ -7161,6 +7218,7 @@ castClassSkill = function (u, nearestEnemy, alive) {
       hitE(u, e, Math.round(st.atk * (t3 ? 1.80 : 1.35) * dm), '#4ade80', '🌿', sk);
       e.poisonTimer = Math.max(e.poisonTimer || 0, t3 ? 3.5 : 3.0);
       e.poisonDps = Math.max(e.poisonDps || 0, Math.round(st.atk * (t3 ? 0.35 : 0.25)));
+      e.poisonOwner = u;
     });
   } else if (ek === 'fate_cards' || ek === 'fate_cards_t3') {
     const t3 = ek === 'fate_cards_t3';
@@ -7173,26 +7231,32 @@ castClassSkill = function (u, nearestEnemy, alive) {
       const rollFx = i % 3;
       let tag = '🃏';
       if (rollFx === 0) { targetE.stunTimer = Math.max(targetE.stunTimer, t3 ? 1.2 : 0.9); tag = '🃏💫'; }
-      else if (rollFx === 1) { targetE.poisonTimer = Math.max(targetE.poisonTimer, 3.0); targetE.poisonDps = Math.max(targetE.poisonDps || 0, Math.round(st.atk * 0.28)); tag = '🃏☠️'; }
+      else if (rollFx === 1) { targetE.poisonTimer = Math.max(targetE.poisonTimer, 3.0); targetE.poisonDps = Math.max(targetE.poisonDps || 0, Math.round(st.atk * 0.28)); targetE.poisonOwner = u; tag = '🃏☠️'; }
       else { targetE.slowTimer = Math.max(targetE.slowTimer || 0, 2.5); tag = '🃏❄️'; }
       spawnParticles(targetE.x + 24, targetE.y + 24, sk.color, 10, 80);
       hitE(u, targetE, dmg, '#f9a8d4', tag, sk);
     }
-    state.units.forEach(a => { if (!a.deadInCombat && a.hp > 0) a.aspdTimer = Math.max(a.aspdTimer || 0, t3 ? 3.2 : 2.5); });
-    state.effects.push({ x: u.x - 4, y: u.y - 36, text: '⚡ Toàn đội +Tốc đánh!', color: '#f472b6', life: 0.95 });
+    state.units.forEach(a => {
+      if (!a.deadInCombat && a.hp > 0) {
+        a.aspdTimer = Math.max(a.aspdTimer || 0, t3 ? 3.2 : 2.5);
+        a.aspdBonus = Math.max(a.aspdBonus || 0, t3 ? 0.25 : 0.18);
+      }
+    });
+    state.effects.push({ x: u.x - 4, y: u.y - 36, text: `⚡ Toàn đội +${t3 ? 25 : 18}% Tốc đánh!`, color: '#f472b6', life: 0.95 });
   } else if (ek === 'circus_rally' || ek === 'circus_rally_t3') {
     const t3 = ek === 'circus_rally_t3';
     const al = state.units.filter(a => !a.deadInCombat && a.hp > 0);
     al.forEach(a => {
       a.aspdTimer = Math.max(a.aspdTimer || 0, t3 ? 3.5 : 3.0);
+      a.aspdBonus = Math.max(a.aspdBonus || 0, t3 ? 0.35 : 0.25);
       if (t3 || a.hp < a.maxHp) healUnit(u, a, st.atk * (t3 ? 1.30 : 0.95));
       if (t3) { a.armor = Math.max(a.armor || 0, Math.round(a.maxHp * 0.16)); a.armorTimer = Math.max(a.armorTimer || 0, 3.5); }
     });
     if (!t3 && al.length) {
-      const low = al.sort((a, b) => (a.hp / a.maxHp) - (b.hp / b.maxHp))[0];
+      const low = al.slice().sort((a, b) => (a.hp / a.maxHp) - (b.hp / b.maxHp))[0];
       low.armor = Math.max(low.armor || 0, Math.round(low.maxHp * 0.10)); low.armorTimer = Math.max(low.armorTimer || 0, 3.0);
     }
-    state.effects.push({ x: u.x - 4, y: u.y - 36, text: t3 ? '🎪 Màn Diễn Hoàng Kim!' : '🎪 +Tốc đánh toàn đội!', color: sk.color, life: 1.0 });
+    state.effects.push({ x: u.x - 4, y: u.y - 36, text: t3 ? '🎪 Màn Diễn Hoàng Kim!' : '🎪 +25% Tốc đánh toàn đội!', color: sk.color, life: 1.0 });
   } else {
     _cast(u, nearestEnemy, alive);
   }
@@ -7203,15 +7267,23 @@ const _upd = updateSimulation;
 updateSimulation = function (raw) {
   const dt = Math.min(0.05, raw) * state.speedMult;
   if (screenShakeTimer > 0) screenShakeTimer = Math.max(0, screenShakeTimer - raw);
-  state.units.forEach(u => {
-    if (u.dmgReduceTimer > 0) u.dmgReduceTimer -= dt;
-    if (u.armorTimer > 0) { u.armorTimer -= dt; if (u.armorTimer <= 0) u.armor = 0; }
-    if (u.aspdTimer > 0) { u.aspdTimer -= dt; if (u.atkCooldown > 0) u.atkCooldown -= dt * 0.45; }
-  });
-  state.enemies.forEach(e => { if (e.baseSpd == null) e.baseSpd = e.spd; if (e.slowTimer > 0) e.slowTimer -= dt; e.spd = e.baseSpd * (e.slowTimer > 0 ? 0.65 : 1); });
-  for (let i = TASKS.length - 1; i >= 0; i--) { TASKS[i].t -= dt; if (TASKS[i].t <= 0) { const f = TASKS[i].fn; TASKS.splice(i, 1); f(); } }
-  for (let i = VFX.length - 1; i >= 0; i--) { const v = VFX[i]; v.t += dt; if (v.tick) v.tick(dt); if (v.t >= v.max) VFX.splice(i, 1); }
-  if (!state.inCombat && state.enemies.length === 0) { TASKS.length = 0; }
+  if (state.inCombat) {
+    state.units.forEach(u => {
+      if (u.dmgReduceTimer > 0) u.dmgReduceTimer = Math.max(0, u.dmgReduceTimer - dt);
+      if (u.armorTimer > 0) { u.armorTimer -= dt; if (u.armorTimer <= 0) u.armor = 0; }
+      if (u.aspdTimer > 0) {
+        u.aspdTimer -= dt;
+        if (u.atkCooldown > 0) u.atkCooldown -= dt * (u.aspdBonus || 0.45);
+        if (u.aspdTimer <= 0) u.aspdBonus = 0;
+      }
+    });
+    state.enemies.forEach(e => { if (e.baseSpd == null) e.baseSpd = e.spd; if (e.slowTimer > 0) e.slowTimer = Math.max(0, e.slowTimer - dt); e.spd = e.baseSpd * (e.slowTimer > 0 ? 0.65 : 1); });
+    for (let i = TASKS.length - 1; i >= 0; i--) { TASKS[i].t -= dt; if (TASKS[i].t <= 0) { const f = TASKS[i].fn; TASKS.splice(i, 1); f(); } }
+    for (let i = VFX.length - 1; i >= 0; i--) { const v = VFX[i]; v.t += dt; if (v.tick) v.tick(dt); if (v.t >= v.max) VFX.splice(i, 1); }
+  } else if (state.enemies.length === 0) {
+    TASKS.length = 0;
+    VFX.length = 0;
+  }
   return _upd(raw);
 };
 
@@ -7281,7 +7353,7 @@ const SAVE_KEYS = [
   'machineMode', 'maxSpinsPerWave', 'spinCountInWave', 'totalSpins', 'missStreak',
   'comeBackGuarantee', 'nextSpinFree', 'nextSpinDiscount',
   'firstSpinDone', 'firstWinInWaveDone', 'firstAbsorbInWaveDone',
-  'lastWinSym', 'twistedBellUsed',
+  'lastWinSym', 'twistedBellUsed', 'twinCherriesUsed',
   'unlockedReplaceSlots', 'nudges', 'blastCharges',
   'grid', 'goldenCells', 'slotAnimOffsets',
   'cores', 'coreCountdown', 'coreChoicesPicked', 'coreState',
