@@ -45,7 +45,7 @@
       -webkit-font-smoothing: none;
     }
     canvas, .pixel-canvas { image-rendering: pixelated; image-rendering: crisp-edges; }
-    .app { max-width: 1220px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+    .app { max-width: 1720px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 8px; }
 
     .top-bar {
       background: var(--panel);
@@ -56,59 +56,61 @@
         inset 0 2px 0 rgba(255,255,255,0.12),
         inset 0 -2px 0 rgba(0,0,0,0.45);
       border-radius: 0;
-      padding: 9px 12px;
+      padding: 5px 10px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 6px 10px;
     }
-    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 8px; }
     .brand-title {
       font-weight: 700;
-      letter-spacing: 1.2px;
+      letter-spacing: 1px;
       color: var(--gold-bright);
-      font-size: 24px;
+      font-size: 20px;
       line-height: 1;
       text-shadow: 2px 2px 0 #05070e, 0 0 0 #000;
     }
-    .brand-sub { font-size: 14px; color: var(--muted); font-weight: 400; text-shadow: 1px 1px 0 #05070e; }
-    .stats-row { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+    .brand-sub { font-size: 12px; color: var(--muted); font-weight: 400; text-shadow: 1px 1px 0 #05070e; }
+    .stats-row { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
     .stat-pill {
       background: #0b0f1e;
       border: 2px solid #3c4a6e;
       border-radius: 0;
-      padding: 3px 9px;
-      font-size: 16px;
+      padding: 2px 7px;
+      font-size: 14px;
       font-weight: 700;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       box-shadow: inset 2px 2px 0 rgba(0,0,0,0.6), 0 2px 0 #04060d;
       text-shadow: 1px 1px 0 #000;
+      white-space: nowrap;
     }
 
     .btn {
       font-family: var(--px-font);
       border: 2px solid #6b7aa3;
       border-radius: 0;
-      padding: 5px 10px;
+      padding: 3px 8px;
       font-weight: 700;
-      font-size: 16px;
-      letter-spacing: 0.5px;
+      font-size: 14px;
+      letter-spacing: 0.3px;
       color: var(--text);
       background: #2b3556;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 5px;
+      gap: 4px;
       box-shadow:
         0 3px 0 #05070f,
         inset 0 2px 0 rgba(255,255,255,0.22),
         inset 0 -2px 0 rgba(0,0,0,0.35);
       text-shadow: 1px 1px 0 rgba(0,0,0,0.7);
       transition: transform 0.05s steps(2);
+      white-space: nowrap;
     }
     .btn:hover:not(:disabled) { filter: brightness(1.16); }
     .btn:active:not(:disabled) {
@@ -122,8 +124,9 @@
     .btn-rose { background: #e11d48; color: #fff; border-color: #fecdd3; box-shadow: 0 3px 0 #58071a, inset 0 2px 0 #fda4af, inset 0 -2px 0 #9f1239; }
     .btn-purple { background: #9333ea; color: #fff; border-color: #e9d5ff; box-shadow: 0 3px 0 #3b0d66, inset 0 2px 0 #d8b4fe, inset 0 -2px 0 #6b21a8; }
 
-    .main-grid { display: grid; grid-template-columns: 396px 1fr; gap: 12px; align-items: start; }
-    @media (max-width: 940px) { .main-grid { grid-template-columns: 1fr; } }
+    /* Tỷ lệ màn ngang chuẩn Slotbound: Máy xèng gọn bên trái, Sàn đấu rộng làm trung tâm */
+    .main-grid { display: grid; grid-template-columns: clamp(316px, 24vw, 372px) minmax(0, 1fr); gap: 10px; align-items: stretch; }
+    @media (max-width: 980px) { .main-grid { grid-template-columns: 1fr; } }
 
     .card {
       background: var(--panel);
@@ -134,13 +137,14 @@
         inset 0 2px 0 rgba(255,255,255,0.10),
         inset 0 -2px 0 rgba(0,0,0,0.45);
       border-radius: 0;
-      padding: 11px;
+      padding: 9px 10px;
       display: flex;
       flex-direction: column;
-      gap: 9px;
+      gap: 7px;
+      min-width: 0;
     }
-    .card-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-    .card-title { font-size: 19px; font-weight: 700; letter-spacing: 0.8px; color: var(--gold-bright); text-transform: uppercase; text-shadow: 2px 2px 0 #05070e; }
+    .card-header { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+    .card-title { font-size: 18px; font-weight: 700; letter-spacing: 0.7px; color: var(--gold-bright); text-transform: uppercase; text-shadow: 2px 2px 0 #05070e; }
 
     .slot-stage {
       position: relative;
@@ -150,12 +154,12 @@
     .slot-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+      gap: 6px;
       background: linear-gradient(180deg, #070b14, #111a2e);
       border: 2px solid #475569;
       box-shadow: inset 0 4px 14px rgba(0,0,0,0.75);
       border-radius: 10px;
-      padding: 8px;
+      padding: 6px;
       overflow: hidden;
       position: relative;
     }
@@ -184,12 +188,12 @@
       background: radial-gradient(circle at 50% 35%, #273754 0%, #0d1424 85%);
       border: 2px solid #334155;
       border-radius: 8px;
-      padding: 6px 4px;
+      padding: 4px 2px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      min-height: 96px;
+      min-height: 82px;
       position: relative;
       overflow: hidden;
       transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.16s ease, opacity 0.2s ease;
@@ -303,7 +307,8 @@
       color: #a7f3d0;
     }
     .slot-controls { display: grid; grid-template-columns: 1fr; gap: 8px; }
-    .nudge-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .nudge-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+    .nudge-row .btn { padding: 4px 2px; font-size: 13px; white-space: nowrap; }
     .blast-row { display: grid; grid-template-columns: 1fr auto; gap: 6px; }
     .cores-strip {
       display: flex;
@@ -340,25 +345,25 @@
     .wave-track {
       display: grid;
       grid-template-columns: repeat(10, 1fr);
-      gap: 4px;
+      gap: 3px;
       background: #080d19;
       border: 1.5px solid #334155;
       border-radius: 8px;
-      padding: 6px;
+      padding: 4px;
     }
     .wave-node {
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 3px 2px;
+      padding: 2px 1px;
       border-radius: 6px;
       font-size: 10px;
       font-weight: 900;
       background: #111a2e;
       border: 1px solid #334155;
       color: #94a3b8;
-      line-height: 1.1;
+      line-height: 1.05;
     }
     .wave-node.cleared {
       background: rgba(16, 185, 129, 0.16);
@@ -417,15 +422,16 @@
       75% { transform: translateX(3px); }
     }
 
-    .synergy-bar { display: flex; flex-wrap: wrap; gap: 6px; }
+    .synergy-bar { display: flex; flex-wrap: wrap; gap: 5px; }
     .syn-badge {
       background: #0d1526;
       border: 1px solid #334155;
       border-radius: 6px;
-      padding: 4px 8px;
+      padding: 2px 6px;
       font-size: 11px;
       font-weight: 800;
       color: var(--muted);
+      line-height: 1.15;
     }
     .syn-badge.active {
       background: rgba(52, 211, 153, 0.14);
@@ -442,8 +448,15 @@
       box-shadow: 0 8px 24px rgba(0,0,0,0.6);
       background: #09121e;
       touch-action: none;
+      width: 100%;
     }
-    #battleCanvas { width: 100%; height: 350px; display: block; cursor: pointer; }
+    #battleCanvas {
+      width: 100%;
+      height: auto;
+      aspect-ratio: 960 / 480;
+      display: block;
+      cursor: pointer;
+    }
     #battleCanvas:active { cursor: grabbing; }
     .battle-hud {
       position: absolute;
@@ -453,28 +466,28 @@
     }
     .battle-hint {
       position: absolute;
-      bottom: 6px; left: 214px; right: 10px;
+      bottom: 6px; left: 132px; right: 10px;
       text-align: right;
       pointer-events: none;
-      font-size: 10.5px;
+      font-size: 13px;
       font-weight: 700;
-      color: #e2e8f0;
-      text-shadow: 0 1px 4px #000, 0 0 6px #000;
-      line-height: 1.25;
+      color: #f1f5f9;
+      text-shadow: 1px 1px 0 #000, -1px 1px 0 #000, 1px -1px 0 #000, -1px -1px 0 #000;
+      line-height: 1.2;
     }
     @media (max-width: 680px) {
-      .battle-hint { left: 8px; text-align: center; font-size: 10px; }
+      .battle-hint { left: 8px; bottom: 32px; text-align: center; font-size: 11px; }
     }
     .wave-summary-banner {
       display: none;
       background: rgba(16, 185, 129, 0.14);
       border: 1.5px solid rgba(52, 211, 153, 0.55);
       border-radius: 8px;
-      padding: 7px 10px;
+      padding: 6px 10px;
       font-size: 12px;
       font-weight: 700;
       color: #d1fae5;
-      line-height: 1.4;
+      line-height: 1.35;
     }
     .wave-summary-banner.visible { display: block; }
 
@@ -495,19 +508,19 @@
       background: #0b1222;
       border: 1.5px solid #334155;
       border-radius: 9px;
-      padding: 8px;
+      padding: 6px;
     }
     @media (max-width: 680px) { .wall-gear-strip { grid-template-columns: repeat(2, 1fr); } }
     .wall-slot {
       background: linear-gradient(180deg, #1e293b, #0f172a);
       border: 1.5px solid #475569;
       border-radius: 7px;
-      padding: 6px;
+      padding: 5px 6px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 4px;
-      min-height: 74px;
+      gap: 3px;
+      min-height: 58px;
     }
     .wall-slot.joker-relic {
       border-color: #f472b6;
@@ -532,11 +545,13 @@
       background: #080d18;
       border: 1px solid #1e293b;
       border-radius: 8px;
-      padding: 8px;
-      max-height: 150px;
+      padding: 6px 8px;
+      flex: 1 1 92px;
+      min-height: 92px;
+      max-height: 190px;
       overflow-y: auto;
       font-size: 11px;
-      line-height: 1.45;
+      line-height: 1.38;
       color: #cbd5e1;
     }
 
@@ -663,19 +678,19 @@
     }
     .core-chip { font-size: 14px; border: 2px solid #a855f7; box-shadow: 0 2px 0 #000; }
     .core-chip.ready { border-color: #ffe66d; }
-    .syn-badge { font-size: 14px; border: 2px solid #3c4a6e; box-shadow: 0 2px 0 #000; }
-    .wave-node { font-size: 14px; border: 2px solid #3c4a6e; box-shadow: inset 0 -2px 0 rgba(0,0,0,0.45); }
-    .hud-tag { font-size: 15px; border: 2px solid #64748b; box-shadow: 2px 2px 0 #000; background: rgba(9, 13, 26, 0.94); }
+    .syn-badge { font-size: 13px; padding: 2px 6px; border: 2px solid #3c4a6e; box-shadow: 0 2px 0 #000; }
+    .wave-node { font-size: 13px; border: 2px solid #3c4a6e; box-shadow: inset 0 -2px 0 rgba(0,0,0,0.45); }
+    .hud-tag { font-size: 14px; border: 2px solid #64748b; box-shadow: 2px 2px 0 #000; background: rgba(9, 13, 26, 0.94); }
     .battle-wrap {
       border: 3px solid #6b7aa3;
       outline: 2px solid #04060d;
       box-shadow: 0 4px 0 #04060d;
     }
-    .battle-hint { font-size: 14px; }
-    .wall-slot { border: 2px solid #4b5a82; box-shadow: inset 0 2px 0 rgba(255,255,255,0.08), 0 2px 0 #000; font-size: 14px; }
-    .wall-slot.empty { border-style: dashed; border-color: #3c4a6e; font-size: 14px; }
-    .trait-pill { font-size: 14px; border: 2px solid rgba(243,198,119,0.7); }
-    .log-box { font-size: 15px; border: 2px solid #334155; box-shadow: inset 2px 2px 0 #000; }
+    .battle-hint { font-size: 13px; }
+    .wall-slot { border: 2px solid #4b5a82; box-shadow: inset 0 2px 0 rgba(255,255,255,0.08), 0 2px 0 #000; font-size: 13px; min-height: 44px; padding: 4px 5px; }
+    .wall-slot.empty { border-style: dashed; border-color: #3c4a6e; font-size: 13px; }
+    .trait-pill { font-size: 13px; border: 2px solid rgba(243,198,119,0.7); }
+    .log-box { font-size: 14px; border: 2px solid #334155; box-shadow: inset 2px 2px 0 #000; }
     .modal-backdrop { backdrop-filter: none; background: rgba(3, 5, 12, 0.88); }
     .modal-card {
       border: 3px solid var(--gold);
@@ -688,8 +703,8 @@
       box-shadow: 3px 3px 0 #000;
       background: #0d1224;
     }
-    #btnSpin { font-size: 20px !important; letter-spacing: 1px; padding: 9px !important; }
-    #btnStartWave { font-size: 18px !important; }
+    #btnSpin { font-size: 19px !important; letter-spacing: 1px; padding: 6px !important; }
+    #btnStartWave { font-size: 17px !important; padding: 5px 14px !important; }
   </style>
 </head>
 <body>
@@ -779,7 +794,7 @@
       <div class="wave-track" id="waveTrack"></div>
 
       <div class="battle-wrap">
-        <canvas id="battleCanvas" width="760" height="350" class="pixel-canvas"></canvas>
+        <canvas id="battleCanvas" width="960" height="480" class="pixel-canvas"></canvas>
         <div class="battle-hud">
           <div class="hud-tag" id="phaseTag">GIAI ĐOẠN DÀN TRẬN</div>
           <div style="display:flex;gap:6px;align-items:center;">
@@ -2147,9 +2162,21 @@ function getRelicBonusesForClass(classId) {
 }
 
 // ================= COLLISION & NON-OVERLAP ENGINE =================
-const MIN_ENTITY_DIST = 44;
+const ARENA = {
+  W: 960,
+  H: 480,
+  WALL_LEFT: 44,
+  FLOOR_TOP: 122,
+  FLOOR_BOTTOM: 386,
+  DEPLOY_MAX_X: 468,
+  MIN_X: 48,
+  MAX_X: 882,
+  ENEMY_SPAWN_X: 736,
+  BOSS_SPAWN_X: 808
+};
+const MIN_ENTITY_DIST = 54;
 
-function findNonOverlappingPos(targetX, targetY, ignoreId = null, minX = 34, maxX = 355, minY = 44, maxY = 278) {
+function findNonOverlappingPos(targetX, targetY, ignoreId = null, minX = ARENA.MIN_X, maxX = ARENA.DEPLOY_MAX_X - 24, minY = ARENA.FLOOR_TOP, maxY = ARENA.FLOOR_BOTTOM) {
   let cx = Math.max(minX, Math.min(maxX, targetX));
   let cy = Math.max(minY, Math.min(maxY, targetY));
   const others = [
@@ -2170,7 +2197,7 @@ function findNonOverlappingPos(targetX, targetY, ignoreId = null, minX = 34, max
     return { x: cx, y: cy };
   }
 
-  for (let radius = 12; radius <= 240; radius += 12) {
+  for (let radius = 14; radius <= 280; radius += 14) {
     for (let deg = 0; deg < 360; deg += 24) {
       const rad = (deg * Math.PI) / 180;
       const nx = Math.max(minX, Math.min(maxX, cx + Math.cos(rad) * radius));
@@ -2192,15 +2219,15 @@ function resolveEntityCollisions() {
       let dx = b.x - a.x;
       let dy = b.y - a.y;
       let dist = Math.hypot(dx, dy);
-      const minDist = 42;
+      const minDist = 52;
       if (dist < minDist) {
         if (dist < 0.01) { dx = 0.8; dy = (i % 2 === 0 ? 0.6 : -0.6); dist = 1; }
         const push = (minDist - dist) * 0.45;
         const nx = dx / dist, ny = dy / dist;
-        a.x = Math.max(30, Math.min(710, a.x - nx * push));
-        a.y = Math.max(40, Math.min(282, a.y - ny * push));
-        b.x = Math.max(30, Math.min(710, b.x + nx * push));
-        b.y = Math.max(40, Math.min(282, b.y + ny * push));
+        a.x = Math.max(ARENA.MIN_X, Math.min(ARENA.MAX_X, a.x - nx * push));
+        a.y = Math.max(ARENA.FLOOR_TOP, Math.min(ARENA.FLOOR_BOTTOM, a.y - ny * push));
+        b.x = Math.max(ARENA.MIN_X, Math.min(ARENA.MAX_X, b.x + nx * push));
+        b.y = Math.max(ARENA.FLOOR_TOP, Math.min(ARENA.FLOOR_BOTTOM, b.y + ny * push));
       }
     }
   }
@@ -2213,15 +2240,15 @@ function resolveEntityCollisions() {
       let dx = b.x - a.x;
       let dy = b.y - a.y;
       let dist = Math.hypot(dx, dy);
-      const minDist = (a.isBoss || b.isBoss) ? 48 : 40;
+      const minDist = (a.isBoss || b.isBoss) ? 62 : 48;
       if (dist < minDist) {
         if (dist < 0.01) { dx = -0.8; dy = (i % 2 === 0 ? 0.6 : -0.6); dist = 1; }
         const push = (minDist - dist) * 0.45;
         const nx = dx / dist, ny = dy / dist;
-        a.x = Math.max(30, Math.min(710, a.x - nx * push));
-        a.y = Math.max(40, Math.min(282, a.y - ny * push));
-        b.x = Math.max(30, Math.min(710, b.x + nx * push));
-        b.y = Math.max(40, Math.min(282, b.y + ny * push));
+        a.x = Math.max(ARENA.MIN_X, Math.min(ARENA.MAX_X, a.x - nx * push));
+        a.y = Math.max(ARENA.FLOOR_TOP, Math.min(ARENA.FLOOR_BOTTOM, a.y - ny * push));
+        b.x = Math.max(ARENA.MIN_X, Math.min(ARENA.MAX_X, b.x + nx * push));
+        b.y = Math.max(ARENA.FLOOR_TOP, Math.min(ARENA.FLOOR_BOTTOM, b.y + ny * push));
       }
     }
   }
@@ -2231,9 +2258,9 @@ function resolveEntityCollisions() {
 function getDefaultSlotPos(idx) {
   const col = idx % 3;
   const row = Math.floor(idx / 3);
-  const rawX = 66 + col * 96;
-  const rawY = 66 + row * 94;
-  return findNonOverlappingPos(rawX, rawY, null, 34, 355, 44, 278);
+  const rawX = 108 + col * 118;
+  const rawY = 204 + row * 98;
+  return findNonOverlappingPos(rawX, rawY, null, ARENA.MIN_X, ARENA.DEPLOY_MAX_X - 24, ARENA.FLOOR_TOP, ARENA.FLOOR_BOTTOM);
 }
 
 function rollTraitWithBoost(tierBoost = 0, forceLegendary = false) {
@@ -2388,6 +2415,8 @@ function refreshAllUnitsStats() {
 function reviveAllUnitsToStartPos() {
   state.units.forEach((u) => {
     u.deadInCombat = false;
+    u.homeX = Math.max(ARENA.MIN_X, Math.min(ARENA.DEPLOY_MAX_X - 24, u.homeX));
+    u.homeY = Math.max(ARENA.FLOOR_TOP, Math.min(ARENA.FLOOR_BOTTOM, u.homeY));
     u.x = u.homeX;
     u.y = u.homeY;
     const st = getUnitStats(u);
@@ -3547,7 +3576,7 @@ function getCanvasCoords(ev) {
 }
 
 function clampHeroPosition(u, nx, ny) {
-  const validPos = findNonOverlappingPos(nx, ny, u.id, 34, 355, 44, 278);
+  const validPos = findNonOverlappingPos(nx, ny, u.id, ARENA.MIN_X, ARENA.DEPLOY_MAX_X - 24, ARENA.FLOOR_TOP, ARENA.FLOOR_BOTTOM);
   u.homeX = validPos.x;
   u.homeY = validPos.y;
   u.x = validPos.x;
@@ -3558,7 +3587,7 @@ function findHeroAtCanvasPt(px, py, excludeId = null) {
   for (let i = state.units.length - 1; i >= 0; i--) {
     const u = state.units[i];
     if (u.id === excludeId || u.deadInCombat || u.hp <= 0) continue;
-    const sz = u.star >= 3 ? 66 : (u.star === 2 ? 60 : 54);
+    const sz = u.star >= 3 ? 80 : (u.star === 2 ? 72 : 64);
     if (px >= u.x - 10 && px <= u.x + sz + 10 && py >= u.y - 16 && py <= u.y + sz + 10) {
       return u;
     }
@@ -3600,10 +3629,10 @@ function setupBattleCanvasMovement() {
     }
     const nx = pt.x - state.dragOffsetX;
     const ny = pt.y - state.dragOffsetY;
-    u.x = Math.max(30, Math.min(365, nx));
-    u.y = Math.max(40, Math.min(282, ny));
+    u.x = Math.max(ARENA.MIN_X, Math.min(ARENA.DEPLOY_MAX_X - 18, nx));
+    u.y = Math.max(ARENA.FLOOR_TOP, Math.min(ARENA.FLOOR_BOTTOM, ny));
 
-    const targetHero = findHeroAtCanvasPt(u.x + 24, u.y + 24, u.id);
+    const targetHero = findHeroAtCanvasPt(u.x + 32, u.y + 32, u.id);
     state.hoverAbsorbTargetId = targetHero ? targetHero.id : null;
     if (ev.cancelable) ev.preventDefault();
   }
@@ -3744,8 +3773,8 @@ function spawnWaveEnemies(waveNum) {
     if (waveNum >= 15) judgPool.push('warlock', 'plague_priest');
     for (let i = 0; i < count; i++) {
       const col = Math.floor(i / 4), row = i % 4;
-      const x = 555 + col * 50;
-      const y = 48 + row * 66;
+      const x = ARENA.ENEMY_SPAWN_X - 40 + col * 62;
+      const y = ARENA.FLOOR_TOP + 12 + row * 78;
       const t = judgPool[(i + waveNum) % judgPool.length];
       list.push(makeEnemy(t, waveNum, x, y));
     }
@@ -3755,19 +3784,21 @@ function spawnWaveEnemies(waveNum) {
   if (isBoss) {
     const escortCount = Math.min(5, 2 + Math.floor(waveNum / 10));
     for (let i = 0; i < escortCount; i++) {
-      const x = 560 + Math.floor(i / 3) * 52;
-      const y = 66 + (i % 3) * 86;
+      const x = ARENA.ENEMY_SPAWN_X - 30 + Math.floor(i / 3) * 66;
+      const y = ARENA.FLOOR_TOP + 26 + (i % 3) * 102;
       list.push(makeEnemy(pickEnemyType(waveNum, i === 0), waveNum, x, y));
     }
-    list.push(makeEnemy('mythic_boss', waveNum, 650, 148, `Boss Huyền Thoại Vòng ${waveNum}`));
+    list.push(makeEnemy('mythic_boss', waveNum, ARENA.BOSS_SPAWN_X, Math.round((ARENA.FLOOR_TOP + ARENA.FLOOR_BOTTOM) / 2 - 14), `Boss Huyền Thoại Vòng ${waveNum}`));
     return list;
   }
 
   const count = Math.min(9, 2 + Math.floor(waveNum * 0.72));
   for (let i = 0; i < count; i++) {
     const col = Math.floor(i / 3), row = i % 3;
-    const x = 575 + col * 52;
-    const y = 64 + row * 88;
+    const rowsInCol = Math.min(3, count - col * 3);
+    const startY = rowsInCol === 1 ? 256 : (rowsInCol === 2 ? 204 : 168);
+    const x = ARENA.ENEMY_SPAWN_X + col * 62;
+    const y = startY + row * 94;
     list.push(makeEnemy(pickEnemyType(waveNum, i === 0), waveNum, x, y));
   }
   return list;
@@ -4065,7 +4096,7 @@ function castClassSkill(u, nearestEnemy, aliveEnemies) {
     const dmg = Math.round(st.atk * 1.75 * st.dmgMult);
     const prevX = u.x;
     const prevY = u.y;
-    const dashPos = findNonOverlappingPos(targetE.x - 32, targetE.y, u.id, 34, 680, 44, 278);
+    const dashPos = findNonOverlappingPos(targetE.x - 36, targetE.y, u.id, ARENA.MIN_X, ARENA.MAX_X - 24, ARENA.FLOOR_TOP, ARENA.FLOOR_BOTTOM);
     u.x = dashPos.x;
     u.y = dashPos.y;
     spawnHitImpactEffect(targetE.x + 24, targetE.y + 24, 'lancer', '#38bdf8');
@@ -4283,8 +4314,8 @@ function enemyAttack(e, t, alive) {
     try { melee = getUnitStats(t).range <= 95; } catch (_) {}
     if (melee) {
       const dx = t.x - e.x, dy = t.y - e.y, d = Math.hypot(dx, dy) || 1;
-      t.x = Math.max(2, Math.min(700, t.x + dx / d * 40));
-      t.y = Math.max(20, Math.min(290, t.y + dy / d * 40));
+      t.x = Math.max(ARENA.MIN_X, Math.min(ARENA.MAX_X, t.x + dx / d * 48));
+      t.y = Math.max(ARENA.FLOOR_TOP, Math.min(ARENA.FLOOR_BOTTOM, t.y + dy / d * 48));
       t.stunTimer = 0.8;
     }
     state.effects.push({ kind: 'ring', x: t.x + 24, y: t.y + 30, radius: 14, maxRadius: 56, color: '#fbbf24', life: 0.35, maxLife: 0.35 });
@@ -4315,8 +4346,8 @@ function assassinStrike(e, alive) {
   const t = alive.slice().sort((a, b) => (a.hp / a.maxHp + a.x / 2400) - (b.hp / b.maxHp + b.x / 2400))[0];
   e.ghosts.push({ x: e.x, y: e.y, life: 0.5 });
   spawnParticles(e.x + 24, e.y + 28, '#8b5cf6', 12, 70);
-  e.x = Math.max(4, t.x - 30);
-  e.y = t.y;
+  e.x = Math.max(ARENA.MIN_X, t.x - 36);
+  e.y = Math.max(ARENA.FLOOR_TOP, Math.min(ARENA.FLOOR_BOTTOM, t.y));
   e.faceRight = true;
   e.weaponAnimMax = 0.3; e.weaponAnimTimer = 0.3;
   hurtHero(t, e.atk * 1.65, '#c084fc', '🗡️!');
@@ -4342,7 +4373,7 @@ function priestHeal(e) {
 function summonRandomEnemy(boss) {
   if (state.enemies.filter(x => x.hp > 0).length >= 14) return;
   const type = pickEnemyType(state.wave, false);
-  const m = makeEnemy(type, state.wave, Math.min(700, boss.x + (Math.random() * 60 - 30)), Math.max(24, Math.min(290, boss.y + (Math.random() * 120 - 60))));
+  const m = makeEnemy(type, state.wave, Math.min(ARENA.MAX_X, boss.x + (Math.random() * 80 - 40)), Math.max(ARENA.FLOOR_TOP, Math.min(ARENA.FLOOR_BOTTOM, boss.y + (Math.random() * 140 - 70))));
   state.enemies.push(m);
   state.effects.push({ kind: 'ring', x: m.x + 26, y: m.y + 36, radius: 12, maxRadius: 60, color: '#c084fc', life: 0.5, maxLife: 0.5 });
   spawnParticles(m.x + 24, m.y + 30, '#a855f7', 14, 80);
@@ -4819,10 +4850,10 @@ function spawnPixelDeathPuff(x, y, col = '#e2e8f0') {
   }
 }
 
-// Bộ đệm nền sân đấu Pixel Art (3 chủ đề: normal / judgment / boss)
+// Bộ đệm nền sân đấu Pixel Art 16-bit (3 chủ đề: normal / judgment / boss)
 const ARENA_BG_CACHE = {};
 function getArenaBgCanvas(theme, w, h) {
-  const key = `${theme}:${w}x${h}`;
+  const key = `${theme}:${w}x${h}:v2`;
   if (ARENA_BG_CACHE[key]) return ARENA_BG_CACHE[key];
 
   const cnv = document.createElement('canvas');
@@ -4831,101 +4862,377 @@ function getArenaBgCanvas(theme, w, h) {
   const ctx = cnv.getContext('2d');
   ctx.imageSmoothingEnabled = false;
 
+  const P = 2; // khóa lưới pixel 2x2 sắc nét
+  const snap = v => Math.floor(v / P) * P;
+  const rect = (x, y, rw, rh, col) => PX.raw(ctx, snap(x), snap(y), snap(rw), snap(rh), col);
+
   const palettes = {
     normal: {
-      skyTop: '#0d182b', skyMid: '#13243e', skyLow: '#1b3152',
-      tileA: '#1d3247', tileB: '#162739', mortar: '#0c1521', hi: '#2b4763',
-      wallMain: '#28364d', wallDark: '#172030', wallHi: '#3d5170',
-      accent: '#2f6a48', accent2: '#439463', gate: '#38bdf8'
+      sky: ['#101b36', '#1b2e52', '#2b4770', '#486085', '#7e637a', '#bd7a68'],
+      cloud: '#415d87', cloudHi: '#9088a1',
+      moon: '#fef3c7', moonShade: '#e6cb8a', star: '#fef9c3',
+      mtFar: '#233457', mtFarRim: '#5c6f94',
+      mtNear: '#192942', mtNearRim: '#3a5478',
+      treeDark: '#14332a', treeMid: '#1f523a', treeHi: '#347a4d',
+      castle: '#2d3b54', castleDark: '#1a2438', castleHi: '#4a6085', win: '#fde047',
+      wallMain: '#38465e', wallDark: '#1b2333', wallHi: '#5a6f91', wallTrim: '#263247',
+      grassDark: '#234a31', grassMid: '#2f6640', grassHi: '#468a52', flower: ['#fde047', '#f8fafc', '#f9a8d4'],
+      roadA: '#544e4a', roadB: '#49433f', roadMortar: '#2f2a28', roadHi: '#6b635d', roadRim: '#3e3832',
+      mosaic: '#8a7352', mosaicHi: '#c2a46f',
+      banner: '#2563eb', bannerHi: '#60a5fa', bannerGold: '#facc15',
+      gate: '#38bdf8', gateCore: '#e0f2fe', ember: '#fde047'
     },
     judgment: {
-      skyTop: '#240b14', skyMid: '#36121e', skyLow: '#4b1824',
-      tileA: '#3b1c26', tileB: '#2b131c', mortar: '#16090e', hi: '#562937',
-      wallMain: '#3e232e', wallDark: '#211118', wallHi: '#5b3443',
-      accent: '#7c2d12', accent2: '#c2410c', gate: '#fb7185'
+      sky: ['#160610', '#2b0b1d', '#4c1125', '#751824', '#a8291f', '#d95826'],
+      cloud: '#3b1020', cloudHi: '#992d2c',
+      moon: '#ef4444', moonShade: '#991b1b', star: '#fecaca',
+      mtFar: '#2b0e18', mtFarRim: '#7f1d1d',
+      mtNear: '#1d0a12', mtNearRim: '#59161b',
+      treeDark: '#1f0d14', treeMid: '#33151c', treeHi: '#4d2224',
+      castle: '#331c24', castleDark: '#1a0c12', castleHi: '#57313d', win: '#fb923c',
+      wallMain: '#3d242e', wallDark: '#1d1016', wallHi: '#613946', wallTrim: '#2b1820',
+      grassDark: '#2c1816', grassMid: '#3d221c', grassHi: '#5c3123', flower: ['#ea580c', '#fb7185', '#fde047'],
+      roadA: '#4a3234', roadB: '#3e282a', roadMortar: '#241517', roadHi: '#614245', roadRim: '#2e1b1d',
+      mosaic: '#7c2d12', mosaicHi: '#ea580c',
+      banner: '#be123c', bannerHi: '#fb7185', bannerGold: '#fde047',
+      gate: '#fb7185', gateCore: '#ffe4e6', ember: '#fb923c'
     },
     boss: {
-      skyTop: '#1b0d09', skyMid: '#2f150a', skyLow: '#451f0c',
-      tileA: '#2e1d26', tileB: '#21131b', mortar: '#10080d', hi: '#4a2d36',
-      wallMain: '#382628', wallDark: '#1e1315', wallHi: '#573c3c',
-      accent: '#854d0e', accent2: '#eab308', gate: '#fde047'
+      sky: ['#09060c', '#180c12', '#2d120f', '#521a0e', '#8c300f', '#d96b18'],
+      cloud: '#29100f', cloudHi: '#7c2d12',
+      moon: '#fde047', moonShade: '#ca8a04', star: '#fed7aa',
+      mtFar: '#1c0f14', mtFarRim: '#6e2514',
+      mtNear: '#12090d', mtNearRim: '#4a1b12',
+      treeDark: '#190f12', treeMid: '#261717', treeHi: '#3d231b',
+      castle: '#2b2024', castleDark: '#140e12', castleHi: '#4a3836', win: '#facc15',
+      wallMain: '#302429', wallDark: '#150f13', wallHi: '#523c3f', wallTrim: '#22181c',
+      grassDark: '#1f161a', grassMid: '#2e1e21', grassHi: '#4a2b25', flower: ['#f97316', '#fde047', '#ef4444'],
+      roadA: '#3f343b', roadB: '#342a30', roadMortar: '#1c151a', roadHi: '#574850', roadRim: '#292026',
+      mosaic: '#92400e', mosaicHi: '#facc15',
+      banner: '#7c2d12', bannerHi: '#f59e0b', bannerGold: '#fef08a',
+      gate: '#facc15', gateCore: '#fef9c3', ember: '#fde047'
     }
   };
   const p = palettes[theme] || palettes.normal;
 
-  // Dải trời/tường phía trên (steeped bands — không gradient mượt)
-  PX.raw(ctx, 0, 0, w, 16, p.skyTop);
-  PX.raw(ctx, 0, 16, w, 14, p.skyMid);
-  // Họa tiết dither pixel giữa band
-  for (let x = 0; x < w; x += 4) {
-    PX.raw(ctx, x, 14, 2, 2, p.skyMid);
-    PX.raw(ctx, x + 2, 28, 2, 2, p.skyLow);
-  }
-  PX.raw(ctx, 0, 30, w, 12, p.skyLow);
-  // Hàng rào/tường thành phía sau (pixel battlements)
-  PX.raw(ctx, 0, 32, w, 10, p.wallDark);
-  for (let x = 28; x < w; x += 24) {
-    PX.raw(ctx, x, 24, 14, 8, p.wallMain);
-    PX.raw(ctx, x, 24, 14, 2, p.wallHi);
-  }
-
-  // Nền gạch đá pixel 32x32
-  const ts = 32;
-  let seed = theme === 'boss' ? 99 : (theme === 'judgment' ? 55 : 17);
+  let seed = theme === 'boss' ? 991 : (theme === 'judgment' ? 557 : 173);
   const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
 
-  for (let y = 42; y < h; y += ts) {
-    for (let x = 28; x < w; x += ts) {
-      const alt = (Math.floor(x / ts) + Math.floor(y / ts)) % 2 === 0;
-      PX.raw(ctx, x, y, ts, ts, p.mortar);
-      PX.raw(ctx, x + 2, y + 2, ts - 2, ts - 2, alt ? p.tileA : p.tileB);
-      // Viền sáng top-left & tối bottom-right cho từng viên đá pixel
-      PX.raw(ctx, x + 2, y + 2, ts - 4, 2, p.hi);
-      PX.raw(ctx, x + 2, y + 2, 2, ts - 4, p.hi);
-      // Vết nứt/đốm pixel ngẫu nhiên cố định
-      const r = rand();
-      if (r < 0.25) {
-        PX.raw(ctx, x + 8, y + 10, 6, 2, p.mortar);
-        PX.raw(ctx, x + 12, y + 12, 4, 2, p.mortar);
-      } else if (r < 0.42) {
-        // Rêu / tro / rune nhỏ theo theme
-        PX.raw(ctx, x + 4, y + 4, 4, 2, p.accent);
-        PX.raw(ctx, x + 6, y + 6, 2, 2, p.accent2);
-      } else if (r > 0.88 && theme === 'boss') {
-        PX.raw(ctx, x + 14, y + 14, 4, 4, '#a16207');
-        PX.raw(ctx, x + 15, y + 15, 2, 2, '#fde047');
-      } else if (r > 0.86 && theme === 'judgment') {
-        PX.raw(ctx, x + 10, y + 12, 8, 2, '#5c1414');
+  // 1) Bầu trời bậc thang + dither chuyển màu pixel (y = 0..108)
+  const skyBands = p.sky;
+  const bandH = 18;
+  skyBands.forEach((col, i) => {
+    const by = i * bandH;
+    rect(0, by, w, bandH, col);
+    if (i > 0) {
+      for (let x = 0; x < w; x += 4) {
+        rect(x + ((i % 2) * 2), by - 2, 2, 2, col);
+        if ((x / 4) % 2 === 0) rect(x, by, 2, 2, skyBands[i - 1]);
+      }
+    }
+  });
+
+  // Sao trời pixel
+  for (let i = 0; i < 42; i++) {
+    const sx = snap(60 + rand() * (w - 80));
+    const sy = snap(6 + rand() * 52);
+    rect(sx, sy, 2, 2, p.star);
+    if (i % 7 === 0) {
+      rect(sx - 2, sy, 6, 2, 'rgba(255,255,255,0.35)');
+      rect(sx, sy - 2, 2, 6, 'rgba(255,255,255,0.35)');
+    }
+  }
+
+  // Mặt trăng / Huyết nguyệt / Nhật thực Boss
+  const mx = theme === 'normal' ? 760 : (theme === 'judgment' ? 680 : 620);
+  const my = theme === 'normal' ? 36 : 42;
+  const mr = theme === 'judgment' ? 28 : (theme === 'boss' ? 24 : 18);
+  PX.ellipseFill(ctx, mx, my, mr + 8, mr + 8, 2, theme === 'normal' ? 'rgba(254,243,199,0.12)' : 'rgba(251,146,60,0.16)');
+  PX.ellipseFill(ctx, mx, my, mr, mr, 2, p.moon);
+  if (theme === 'normal') {
+    PX.ellipseFill(ctx, mx + 6, my - 4, mr - 4, mr - 4, 2, skyBands[1]);
+  } else if (theme === 'judgment') {
+    PX.ellipseFill(ctx, mx - 8, my - 6, 6, 6, 2, p.moonShade);
+    PX.ellipseFill(ctx, mx + 10, my + 8, 8, 6, 2, p.moonShade);
+    PX.ellipseFill(ctx, mx - 2, my + 10, 4, 4, 2, p.moonShade);
+  } else {
+    PX.ellipseFill(ctx, mx, my, mr - 6, mr - 6, 2, '#1f0d0c');
+    PX.ellipseRing(ctx, mx, my, mr - 4, mr - 4, 2, '#fde047', 0);
+  }
+
+  // Mây pixel nhiều lớp
+  const drawCloud = (cx, cy, cw, ch) => {
+    rect(cx, cy + 4, cw, ch - 4, p.cloud);
+    rect(cx + 8, cy, cw - 16, ch, p.cloud);
+    rect(cx + 16, cy - 4, cw - 36, 6, p.cloud);
+    rect(cx + 8, cy + ch - 4, cw - 16, 4, p.cloudHi);
+    rect(cx + 2, cy + ch - 2, cw - 4, 2, p.cloudHi);
+  };
+  drawCloud(140, 26, 92, 14);
+  drawCloud(360, 18, 118, 16);
+  drawCloud(560, 34, 84, 12);
+  drawCloud(830, 22, 102, 14);
+
+  // 2) Dãy núi xa + gần có viền sáng theo đường chân trời
+  for (let x = 0; x < w; x += 4) {
+    const hFar = 34 + Math.round(Math.sin(x * 0.011) * 16 + Math.cos(x * 0.023 + 1.2) * 10);
+    const topY = snap(100 - hFar);
+    rect(x, topY, 4, 108 - topY, p.mtFar);
+    rect(x, topY, 4, 2, p.mtFarRim);
+  }
+  for (let x = 0; x < w; x += 4) {
+    const hNear = 20 + Math.round(Math.sin(x * 0.019 + 2.4) * 10 + Math.cos(x * 0.041) * 6);
+    const topY = snap(102 - hNear);
+    rect(x, topY, 4, 108 - topY, p.mtNear);
+    rect(x, topY, 4, 2, p.mtNearRim);
+  }
+
+  // Lâu đài hoàng gia xa ở hậu cảnh (phía sau tường thành)
+  const drawTower = (tx, ty, tw, th, roofH) => {
+    rect(tx, ty, tw, th, p.castle);
+    rect(tx + tw - 8, ty, 8, th, p.castleDark);
+    rect(tx, ty, 4, th, p.castleHi);
+    // Mái nhọn pixel
+    for (let ry = 0; ry < roofH; ry += 2) {
+      const rw = Math.max(4, Math.round(((ry + 2) / roofH) * (tw + 8)));
+      rect(tx + Math.floor((tw - rw) / 2), ty - roofH + ry, rw, 2, ry % 4 === 0 ? p.castleDark : p.banner);
+    }
+    // Cửa sổ phát sáng
+    rect(tx + Math.floor(tw / 2) - 4, ty + 14, 6, 10, '#090d16');
+    rect(tx + Math.floor(tw / 2) - 2, ty + 16, 4, 8, p.win);
+  };
+  drawTower(128, 38, 32, 68, 22);
+  drawTower(176, 24, 48, 82, 28);
+  drawTower(238, 42, 30, 64, 18);
+  drawTower(468, 48, 34, 58, 20);
+  if (theme === 'boss') {
+    drawTower(720, 32, 40, 74, 26);
+    drawTower(776, 18, 52, 88, 34);
+  }
+
+  // Hàng cây bách / thông rừng phía sau tường thành
+  for (let tx = 48; tx < w - 16; tx += 22) {
+    if (rand() < 0.28) continue;
+    const th = snap(18 + rand() * 20);
+    const ty = snap(102 - th);
+    rect(tx + 6, ty + th - 6, 4, 8, '#2b1d14');
+    rect(tx + 2, ty + 8, 12, th - 12, p.treeDark);
+    rect(tx + 4, ty + 4, 8, th - 10, p.treeMid);
+    rect(tx + 6, ty, 4, 8, p.treeHi);
+    rect(tx + 2, ty + 8, 4, 4, p.treeHi);
+  }
+
+  // 3) Tường thành đá hậu cảnh (y = 88..134) — ranh giới rõ giữa tường và sân đấu
+  rect(0, 92, w, 42, p.wallDark);
+  rect(0, 94, w, 34, p.wallMain);
+  // Răng cưa tường thành (merlons)
+  for (let x = 28; x < w; x += 36) {
+    rect(x, 82, 20, 12, p.wallDark);
+    rect(x + 2, 84, 16, 10, p.wallMain);
+    rect(x + 2, 84, 16, 2, p.wallHi);
+  }
+  // Hàng gạch đá trên tường thành
+  for (let row = 0; row < 3; row++) {
+    const by = 96 + row * 10;
+    const off = (row % 2) * 14;
+    for (let x = 28 - off; x < w; x += 28) {
+      rect(x, by, 26, 8, p.wallMain);
+      rect(x, by, 26, 2, p.wallHi);
+      rect(x, by + 8, 28, 2, p.wallDark);
+      rect(x + 26, by, 2, 8, p.wallDark);
+    }
+  }
+  // Vòm cửa hốc tối trên tường + ánh đèn vàng ấm
+  [260, 500, 740].forEach(ax => {
+    rect(ax - 12, 100, 24, 28, p.wallDark);
+    rect(ax - 8, 104, 16, 24, '#0c111d');
+    rect(ax - 6, 108, 12, 16, theme === 'normal' ? '#2c3d59' : '#3d151d');
+    rect(ax - 4, 112, 8, 10, p.win);
+    rect(ax - 2, 114, 4, 6, '#ffffff');
+  });
+  // Cờ rủ dọc trên tường thành
+  [118, 342, 650, 882].forEach(bx => {
+    rect(bx - 10, 96, 20, 4, '#78350f');
+    rect(bx - 8, 100, 16, 22, p.banner);
+    rect(bx - 6, 100, 4, 18, p.bannerHi);
+    rect(bx - 2, 106, 4, 8, p.bannerGold);
+    rect(bx - 6, 122, 4, 4, p.banner);
+    rect(bx + 2, 122, 4, 4, p.banner);
+  });
+  // Dây leo rêu xanh rủ xuống tường thành (normal) hoặc vết nứt tối (judgment/boss)
+  if (theme === 'normal') {
+    for (let i = 0; i < 14; i++) {
+      const vx = snap(64 + rand() * (w - 110));
+      const vl = snap(12 + rand() * 20);
+      rect(vx, 94, 4, vl, p.grassDark);
+      rect(vx, 96, 2, vl - 4, p.grassHi);
+      rect(vx + 4, 98 + (i % 6), 4, 4, p.grassMid);
+    }
+  }
+  // Đế chậu lửa (brazier) gắn trên tường thành tại 4 vị trí
+  [184, 412, 588, 816].forEach(tx => {
+    rect(tx - 8, 116, 16, 14, '#1e293b');
+    rect(tx - 10, 112, 20, 6, '#475569');
+    rect(tx - 6, 110, 12, 4, '#78350f');
+  });
+  // Chân tường đổ bóng xuống nền sân đấu
+  rect(0, 128, w, 6, '#080c16');
+  rect(0, 134, w, 8, 'rgba(0,0,0,0.28)');
+
+  // 4) Viền cỏ/đất hoang phía trên và dưới (y = 134..168 và 418..456)
+  const paintBorder = (y0, y1) => {
+    rect(0, y0, w, y1 - y0, p.grassDark);
+    for (let y = y0; y < y1; y += 6) {
+      for (let x = 28; x < w; x += 12) {
+        const r = rand();
+        if (r < 0.48) rect(x, y, 8, 4, p.grassMid);
+        else if (r < 0.64) rect(x, y, 4, 4, p.grassHi);
+        if (r > 0.90) {
+          const fc = p.flower[Math.floor(rand() * p.flower.length)];
+          rect(x + 2, y + 2, 2, 2, fc);
+        }
+      }
+    }
+  };
+  paintBorder(134, 170);
+  paintBorder(418, 456);
+
+  // Vệ đường cỏ giao thoa răng cưa pixel với đường đá cuội
+  for (let x = 28; x < w; x += 8) {
+    const j1 = snap(rand() * 6);
+    const j2 = snap(rand() * 6);
+    rect(x, 166 + j1, 8, 6, p.grassMid);
+    rect(x, 172 + j1, 6, 2, 'rgba(0,0,0,0.22)');
+    rect(x, 412 + j2, 8, 6, p.grassMid);
+    rect(x, 410 + j2, 6, 2, p.grassHi);
+  }
+
+  // 5) Con đường đá cuội chiến trường chính giữa (y = 172..414) — độ tương phản dịu để nổi bật tướng/quái!
+  rect(28, 172, w - 28, 242, p.roadMortar);
+  const ts = 32;
+  for (let y = 174; y < 414; y += ts) {
+    const rowOff = (Math.floor((y - 174) / ts) % 2) * 16;
+    for (let x = 28 - rowOff; x < w; x += ts) {
+      const alt = (Math.floor((x + 32) / ts) + Math.floor(y / ts)) % 2 === 0;
+      const shade = rand();
+      const baseCol = shade < 0.14 ? p.roadRim : (alt ? p.roadA : p.roadB);
+      rect(x + 2, y + 2, ts - 4, ts - 4, baseCol);
+      // Cạnh vát sáng trên-trái + bóng tối nhẹ dưới-phải
+      rect(x + 2, y + 2, ts - 6, 2, p.roadHi);
+      rect(x + 2, y + 2, 2, ts - 6, p.roadHi);
+      if (shade < 0.24) {
+        rect(x + 8, y + 12, 8, 2, p.roadMortar);
+        rect(x + 14, y + 14, 4, 2, p.roadMortar);
+      } else if (shade > 0.85 && theme === 'normal') {
+        rect(x + 4, y + 22, 6, 4, p.grassMid);
+        rect(x + 6, y + 24, 2, 2, p.grassHi);
+      } else if (shade > 0.86 && theme === 'boss') {
+        rect(x + 10, y + 10, 10, 2, '#9a3412');
+        rect(x + 14, y + 10, 4, 2, '#facc15');
+      } else if (shade > 0.86 && theme === 'judgment') {
+        rect(x + 8, y + 14, 12, 2, '#7f1d1d');
       }
     }
   }
 
-  // Viền chân tường phía dưới
-  PX.raw(ctx, 28, h - 8, w - 28, 8, p.wallDark);
-  for (let x = 28; x < w; x += 16) {
-    PX.raw(ctx, x, h - 8, 14, 2, p.wallHi);
+  // Biểu tượng vòng tròn đá cổ trung tâm sân đấu (nét liền pixel sắc nét)
+  const mcx = snap(w * 0.52), mcy = snap(292);
+  const drawSolidRing = (rx, ry, thick, col) => {
+    for (let deg = 0; deg < 360; deg += 1) {
+      const a = deg * Math.PI / 180;
+      rect(mcx + Math.cos(a) * rx - thick / 2, mcy + Math.sin(a) * ry - thick / 2, thick, thick, col);
+    }
+  };
+  PX.ellipseFill(ctx, mcx, mcy, 88, 56, 2, 'rgba(30,24,20,0.32)');
+  drawSolidRing(88, 56, 6, p.mosaic);
+  drawSolidRing(84, 52, 2, p.mosaicHi);
+  drawSolidRing(52, 32, 4, p.mosaic);
+  drawSolidRing(48, 28, 2, p.mosaicHi);
+  // 4 tia hoa thị đá cổ giữa sân
+  rect(mcx - 16, mcy - 2, 32, 4, p.mosaicHi);
+  rect(mcx - 2, mcy - 12, 4, 24, p.mosaicHi);
+  rect(mcx - 4, mcy - 4, 8, 8, p.mosaic);
+  rect(mcx - 2, mcy - 2, 4, 4, p.mosaicHi);
+
+  // Vật trang trí nhỏ ven tường thành (thùng gỗ, kiện hàng, bụi cây, đá tảng)
+  if (theme === 'normal') {
+    // Thùng gỗ & kiện tiếp tế sát tường trái-trên
+    [[78, 138], [100, 140], [148, 136]].forEach(([bx, by], i) => {
+      rect(bx, by, 18, 18, '#2b180e');
+      rect(bx + 2, by + 2, 14, 14, i === 2 ? '#854d0e' : '#78350f');
+      rect(bx + 2, by + 6, 14, 2, '#1e293b');
+      rect(bx + 2, by + 12, 14, 2, '#1e293b');
+      rect(bx + 4, by + 4, 4, 2, '#b45309');
+    });
+    // Bụi cây / tảng đá nhỏ dọc mép cỏ dưới
+    [[140, 424], [380, 428], [670, 422], [840, 426]].forEach(([rx, ry]) => {
+      PX.ellipseFill(ctx, rx, ry + 8, 18, 10, 2, p.treeDark);
+      PX.ellipseFill(ctx, rx - 2, ry + 4, 14, 8, 2, p.treeMid);
+      rect(rx - 6, ry - 2, 6, 4, p.treeHi);
+    });
+  } else {
+    // Đá tảng cháy / giáo gãy cắm đất ở hai bên lề
+    [[110, 144], [310, 146], [700, 142], [230, 428], [620, 426]].forEach(([rx, ry]) => {
+      rect(rx, ry, 16, 10, p.wallDark);
+      rect(rx + 2, ry + 2, 12, 6, p.wallMain);
+      rect(rx + 2, ry + 2, 6, 2, p.wallHi);
+      rect(rx + 10, ry - 10, 2, 16, '#94a3b8');
+      rect(rx + 8, ry - 10, 6, 4, theme === 'boss' ? '#facc15' : '#fb7185');
+    });
   }
 
-  // Tường thành & Cổng bên trái (bảo vệ vương quốc)
-  PX.raw(ctx, 0, 0, 28, h, p.wallDark);
-  PX.raw(ctx, 2, 0, 22, h, p.wallMain);
-  PX.raw(ctx, 24, 0, 4, h, '#090d16');
-  for (let by = 6; by < h; by += 24) {
-    PX.raw(ctx, 4, by, 18, 16, p.wallHi);
-    PX.raw(ctx, 4, by + 14, 18, 2, p.wallDark);
-    PX.raw(ctx, 6, by + 2, 4, 2, 'rgba(255,255,255,0.18)');
-  }
-  // Cổng phép phát sáng giữa tường trái
-  const gy = Math.floor(h / 2) - 34;
-  PX.raw(ctx, 4, gy, 20, 68, '#090d16');
-  PX.raw(ctx, 6, gy + 2, 16, 64, '#1e293b');
-  PX.raw(ctx, 8, gy + 6, 12, 56, p.gate);
-  PX.raw(ctx, 10, gy + 10, 4, 48, '#ffffff');
-  // Chân trụ gỗ/đá cho đuốc trên tường thành
-  [76, h - 84].forEach(ty => {
-    PX.raw(ctx, 18, ty, 8, 16, '#451a03');
-    PX.raw(ctx, 16, ty - 2, 12, 4, '#78350f');
+  // Quầng sáng ấm dưới chân 4 chậu lửa trên tường thành
+  [184, 412, 588, 816].forEach(tx => {
+    PX.ellipseFill(ctx, tx, 146, 36, 14, 2, theme === 'normal' ? 'rgba(251,191,36,0.12)' : 'rgba(249,115,22,0.16)');
   });
+
+  // 6) Rìa phải sân đấu: lối rừng / cột đá nơi quân địch tiến vào
+  [[w - 28, 134, 28, 42], [w - 24, 412, 24, 44]].forEach(([tx, ty, tw, th]) => {
+    rect(tx, ty, tw, th, p.wallDark);
+    rect(tx + 2, ty + 2, tw - 4, th - 4, p.wallMain);
+    rect(tx + 2, ty + 2, 4, th - 4, p.wallHi);
+  });
+  // Cọc gỗ cắm rào tối bên phải
+  for (let py = 186; py < 406; py += 44) {
+    rect(w - 14, py, 14, 18, '#1e1315');
+    rect(w - 12, py + 2, 10, 14, theme === 'normal' ? '#4a3222' : '#3a2224');
+    rect(w - 12, py + 2, 4, 14, theme === 'normal' ? '#785134' : '#57313d');
+  }
+
+  // 7) Tường thành & Cổng phép bảo vệ bên TRÁI (x = 0..42)
+  rect(0, 0, 42, h, p.wallDark);
+  rect(4, 0, 32, h, p.wallMain);
+  rect(36, 0, 6, h, '#070a12');
+  for (let by = 8; by < h; by += 26) {
+    rect(6, by, 26, 18, p.wallHi);
+    rect(6, by + 16, 26, 2, p.wallDark);
+    rect(8, by + 2, 8, 2, 'rgba(255,255,255,0.22)');
+  }
+  // Cổng thành phát sáng (vòm thép + tinh thể năng lượng)
+  const gy = 216, gh = 136;
+  rect(4, gy - 8, 34, gh + 16, '#090d16');
+  rect(6, gy - 4, 28, gh + 8, p.wallHi);
+  rect(8, gy, 24, gh, '#0f172a');
+  rect(10, gy + 6, 20, gh - 12, p.gate);
+  rect(14, gy + 12, 8, gh - 24, p.gateCore);
+  // Chấn song cổng sắt pixel
+  for (let gx = 12; gx < 30; gx += 6) rect(gx, gy, 2, gh, 'rgba(15,23,42,0.45)');
+  for (let gyBar = gy + 24; gyBar < gy + gh; gyBar += 28) rect(8, gyBar, 24, 2, 'rgba(15,23,42,0.45)');
+  // Giá đuốc sắt trên tường trái
+  [162, 396].forEach(ty => {
+    rect(24, ty, 12, 20, '#451a03');
+    rect(20, ty - 4, 20, 6, '#78350f');
+  });
+
+  // 8) Lan can đá viền dưới cùng khung sàn đấu (y = 454..480)
+  rect(0, 454, w, 26, p.wallDark);
+  rect(0, 456, w, 22, p.wallTrim);
+  for (let x = 36; x < w; x += 28) {
+    rect(x, 456, 24, 18, p.wallMain);
+    rect(x, 456, 24, 2, p.wallHi);
+    rect(x, 474, 24, 4, p.wallDark);
+  }
+  rect(0, 452, w, 2, 'rgba(0,0,0,0.45)');
 
   ARENA_BG_CACHE[key] = cnv;
   return cnv;
@@ -5092,42 +5399,60 @@ function renderBattleCanvas() {
   // Nền thành lũy Pixel Art đã cache
   ctx.drawImage(getArenaBgCanvas(theme, w, h), 0, 0);
 
-  // Hoạt ảnh lửa đuốc pixel 8 FPS trên tường trái
+  // Hoạt ảnh lửa đuốc pixel 8 FPS trên tường trái + 4 chậu lửa tường thành hậu cảnh
   const torchCols = ['#dc2626', '#fb923c', '#fde047', '#ffffff'];
-  [76, h - 84].forEach((ty, idx) => {
+  const drawFlame = (fx, fy, idx, big) => {
     const flk = (clk + idx) % 4;
-    PX.raw(ctx, 18, ty - 8 - (flk % 2) * 2, 8, 8, torchCols[0]);
-    PX.raw(ctx, 19, ty - 6 - (flk % 2) * 2, 6, 6, torchCols[1]);
-    PX.raw(ctx, 20, ty - 4, 4, 4, torchCols[2]);
-    PX.raw(ctx, 21, ty - 3, 2, 2, torchCols[3]);
-    // Tàn lửa pixel bay lên
-    const ey = ty - 10 - ((clk * 3 + idx * 5) % 16);
-    const ex = 21 + ((clk + idx) % 3) - 1;
-    PX.raw(ctx, ex, ey, 2, 2, '#fde047');
-  });
+    const hShift = (flk % 2) * 2;
+    const sz = big ? 12 : 10;
+    PX.raw(ctx, fx - sz / 2, fy - sz - hShift, sz, sz, torchCols[0]);
+    PX.raw(ctx, fx - (sz - 4) / 2, fy - (sz - 2) - hShift, sz - 4, sz - 2, torchCols[1]);
+    PX.raw(ctx, fx - 2, fy - 6, 4, 6, torchCols[2]);
+    PX.raw(ctx, fx - 1, fy - 4, 2, 2, torchCols[3]);
+    const ey = fy - 12 - ((clk * 3 + idx * 5) % 18);
+    const ex = fx + ((clk + idx) % 3) * 2 - 2;
+    PX.raw(ctx, ex, ey, 2, 2, theme === 'judgment' ? '#fb7185' : '#fde047');
+  };
+  [162, 396].forEach((ty, idx) => drawFlame(30, ty - 2, idx, true));
+  [184, 412, 588, 816].forEach((tx, idx) => drawFlame(tx, 112, idx + 2, false));
 
-  // Cờ hiệu thành lũy bay phấp phới (pixel pennant)
+  // Cờ hiệu thành lũy bay phấp phới trên đỉnh tháp/tường thành (pixel pennant)
   const bannerCol = theme === 'boss' ? '#eab308' : (theme === 'judgment' ? '#e11d48' : '#38bdf8');
   const waveShift = (clk % 2 === 0) ? 0 : 2;
-  [120, 320, 540].forEach((bx, i) => {
-    PX.raw(ctx, bx, 6, 2, 26, '#475569');
-    PX.raw(ctx, bx + 2, 8, 12, 8, bannerCol);
-    PX.raw(ctx, bx + 14, 8 + waveShift, 6, 6, bannerCol);
-    PX.raw(ctx, bx + 20, 10 + waveShift, 4, 2, bannerCol);
-    PX.raw(ctx, bx + 4, 10, 4, 4, i === 1 ? '#fde047' : '#ffffff');
+  [198, 484, 796].forEach((bx, i) => {
+    const topBy = i === 0 ? 4 : (i === 2 && theme === 'boss' ? 4 : 52);
+    PX.raw(ctx, bx, topBy, 2, 30, '#475569');
+    PX.raw(ctx, bx + 2, topBy + 2, 14, 10, bannerCol);
+    PX.raw(ctx, bx + 16, topBy + 2 + waveShift, 6, 6, bannerCol);
+    PX.raw(ctx, bx + 22, topBy + 4 + waveShift, 4, 2, bannerCol);
+    PX.raw(ctx, bx + 4, topBy + 4, 4, 4, i === 1 ? '#fde047' : '#ffffff');
   });
 
-  // Vùng dàn trận trước khi giao chiến (nét đứt pixel)
+  // Hạt không khí bay nhẹ (đom đóm/lá rơi hoặc tàn lửa)
+  for (let i = 0; i < 12; i++) {
+    const ax = Math.floor(((i * 97 + now * (theme === 'normal' ? 0.012 : 0.022)) % (w - 80)) + 52);
+    const ay = theme === 'normal'
+      ? Math.floor(148 + ((i * 53 + now * 0.008) % 290))
+      : Math.floor(440 - ((i * 47 + now * 0.026) % 330));
+    const col = theme === 'normal' ? (i % 2 ? '#fef08a' : '#86efac') : (i % 2 ? '#fb923c' : '#fde047');
+    PX.raw(ctx, Math.round(ax / 2) * 2, Math.round(ay / 2) * 2, 2, 2, col);
+  }
+
+  // Vùng dàn trận trước khi giao chiến (nét đứt pixel rõ ràng trên sân đá)
   if (!state.inCombat) {
-    PX.raw(ctx, 32, 42, 355, h - 54, 'rgba(56, 189, 248, 0.06)');
-    const dashCol = (clk % 4 < 2) ? '#38bdf8' : '#0ea5e9';
-    for (let x = 32; x < 386; x += 12) {
-      PX.raw(ctx, x, 42, 6, 2, dashCol);
-      PX.raw(ctx, x, h - 14, 6, 2, dashCol);
+    const zx = ARENA.WALL_LEFT + 4;
+    const zy = ARENA.FLOOR_TOP + 12;
+    const zw = ARENA.DEPLOY_MAX_X - zx + 28;
+    const zh = ARENA.FLOOR_BOTTOM + 64 - zy;
+    PX.raw(ctx, zx, zy, zw, zh, 'rgba(56, 189, 248, 0.07)');
+    const dashCol = (clk % 4 < 2) ? '#38bdf8' : '#7dd3fc';
+    for (let x = zx; x < zx + zw; x += 16) {
+      PX.raw(ctx, x, zy, 8, 2, dashCol);
+      PX.raw(ctx, x, zy + zh - 2, 8, 2, dashCol);
     }
-    for (let y = 42; y < h - 12; y += 12) {
-      PX.raw(ctx, 32, y, 2, 6, dashCol);
-      PX.raw(ctx, 385, y, 2, 6, dashCol);
+    for (let y = zy; y < zy + zh; y += 16) {
+      PX.raw(ctx, zx, y, 2, 8, dashCol);
+      PX.raw(ctx, zx + zw - 2, y, 2, 8, dashCol);
     }
   }
 
@@ -5143,34 +5468,34 @@ function renderBattleCanvas() {
       const u = item.data;
       const isDraggingThis = state.draggingUnitId === u.id && state.dragSourceOrigin === 'canvas';
       const isAbsorbHoverTarget = state.hoverAbsorbTargetId === u.id;
-      const sizePx = u.star >= 3 ? 66 : (u.star === 2 ? 60 : 54);
+      const sizePx = u.star >= 3 ? 80 : (u.star === 2 ? 72 : 64);
       // Pixel idle bob + attack lunge + hit recoil!
       const idleBob = (!u.isMoving && u.weaponAnimTimer <= 0 && !isDraggingThis) ? ((clk % 4 === 1 || clk % 4 === 2) ? -2 : 0) : 0;
-      const lungeX = u.weaponAnimTimer > 0 ? Math.round(Math.sin((1 - u.weaponAnimTimer / (u.weaponAnimMax || 0.32)) * Math.PI) * 5) : 0;
+      const lungeX = u.weaponAnimTimer > 0 ? Math.round(Math.sin((1 - u.weaponAnimTimer / (u.weaponAnimMax || 0.32)) * Math.PI) * 6) : 0;
       const recoilX = u.flashTimer > 0 ? -3 : 0;
       const drawX = Math.round(u.x + lungeX + recoilX + stunShake(u));
       const drawY = Math.round((isDraggingThis ? u.y - 6 : u.y) + idleBob);
       const cx = Math.round(u.x + sizePx * 0.5);
-      const cy = Math.round(u.y + sizePx * 0.88);
+      const cy = Math.round(u.y + sizePx * 0.89);
 
       // Bóng đổ pixel bậc thang
-      PX.ellipseFill(ctx, cx, cy, sizePx * 0.38, 6, 2, 'rgba(4, 6, 13, 0.72)');
+      PX.ellipseFill(ctx, cx, cy, sizePx * 0.38, 7, 2, 'rgba(4, 6, 13, 0.72)');
 
       // Hào quang thức tỉnh pixel
       if (u.awakened[0]) {
         const awCol = u.awakened[2] ? '#fde047' : '#c084fc';
-        PX.ellipseRing(ctx, cx, cy, sizePx * 0.48, 8, 2, awCol, (clk % 2) ? 2 : 0);
+        PX.ellipseRing(ctx, cx, cy, sizePx * 0.48, 9, 2, awCol, (clk % 2) ? 2 : 0);
       }
 
       if (isAbsorbHoverTarget) {
-        PX.ellipseRing(ctx, cx, cy, sizePx * 0.58, 10, 2, '#fb7185', 0);
+        PX.ellipseRing(ctx, cx, cy, sizePx * 0.58, 11, 2, '#fb7185', 0);
       } else if (u.id === state.selectedUnitId) {
-        PX.ellipseRing(ctx, cx, cy, sizePx * 0.50, 9, 2, isDraggingThis ? '#fde047' : '#38bdf8', 2);
+        PX.ellipseRing(ctx, cx, cy, sizePx * 0.50, 10, 2, isDraggingThis ? '#fde047' : '#38bdf8', 2);
       }
 
       // Hào quang hồng cho Hề Vương (Jester)
       if (u.defId === 'jester') {
-        PX.ellipseRing(ctx, cx, cy, sizePx * 0.44, 7, 2, (clk % 2 === 0) ? '#f472b6' : '#fde047', 2);
+        PX.ellipseRing(ctx, cx, cy, sizePx * 0.44, 8, 2, (clk % 2 === 0) ? '#f472b6' : '#fde047', 2);
       }
 
       const heroAnim = getHeroAnimState(u);
@@ -5181,39 +5506,40 @@ function renderBattleCanvas() {
       drawStatusFX(ctx, hu, sizePx, 'over');
 
       if (isAbsorbHoverTarget) {
-        PX.text(ctx, '🩸 NUỐT!', u.x + 2, drawY - 26, '#fb7185', 16, 'left');
+        PX.text(ctx, '🩸 NUỐT!', cx, drawY - 26, '#fb7185', 16, 'center');
       }
 
       // Thanh HP & Thanh kỹ năng kiểu pixel có viền đen sắc nét
-      const bw = 48;
+      const bw = 54;
+      const bx = Math.round(cx - bw / 2);
       const ratio = Math.max(0, Math.min(1, u.hp / u.maxHp));
-      PX.bar(ctx, u.x, drawY - 10, bw, 5, ratio, ratio < 0.3 ? '#fb7185' : '#34d399');
+      PX.bar(ctx, bx, drawY - 10, bw, 5, ratio, ratio < 0.3 ? '#fb7185' : '#34d399');
 
       const maxHits = u.skillMaxHits || SKILL_HIT_THRESHOLD;
       const hitRatio = Math.max(0, Math.min(1, (u.skillHits || 0) / maxHits));
-      PX.bar(ctx, u.x, drawY - 4, bw, 3, hitRatio, hitRatio >= 0.8 ? '#fde047' : '#38bdf8');
-      if ((u.poisonTimer || 0) > 0) drawPoisonDrop(ctx, u.x + bw + 4, drawY - 11);
+      PX.bar(ctx, bx, drawY - 4, bw, 3, hitRatio, hitRatio >= 0.8 ? '#fde047' : '#38bdf8');
+      if ((u.poisonTimer || 0) > 0) drawPoisonDrop(ctx, bx + bw + 4, drawY - 11);
 
       const [lv2m, lv3m] = getPromoMilestones(u.defId);
       const promoLabel = u.star >= 3 ? `L${u.absorbLv} MAX` : `L${u.absorbLv}/${u.star === 1 ? lv2m : lv3m}`;
       const canPromoNow = (u.star === 1 && u.absorbLv >= lv2m) || (u.star === 2 && u.absorbLv >= lv3m);
       const labelCol = canPromoNow ? '#fde047' : (u.defId === 'jester' ? '#f9a8d4' : '#ffe66d');
-      PX.text(ctx, `${'★'.repeat(u.star)} ${promoLabel}${canPromoNow ? '✨' : ''} (${u.skillHits || 0}/${maxHits})`, u.x - 2, drawY - 13, labelCol, 14, 'left');
+      PX.text(ctx, `${'★'.repeat(u.star)} ${promoLabel}${canPromoNow ? '✨' : ''} (${u.skillHits || 0}/${maxHits})`, cx, drawY - 13, labelCol, 13, 'center');
     } else {
       const e = item.data;
-      const sizePx = e.isMythicBoss ? 76 : (e.isBoss ? 68 : (e.spriteKey === 'siege_golem' ? 62 : 52));
+      const sizePx = e.isMythicBoss ? 92 : (e.isBoss ? 82 : (e.spriteKey === 'siege_golem' ? 74 : 62));
       const idleBob = (!e.isMoving && (!e.weaponAnimTimer || e.weaponAnimTimer <= 0)) ? ((clk % 4 === 2) ? -2 : 0) : 0;
-      const lungeX = (e.weaponAnimTimer || 0) > 0 ? Math.round(Math.sin((1 - e.weaponAnimTimer / (e.weaponAnimMax || 0.3)) * Math.PI) * -5) : 0;
+      const lungeX = (e.weaponAnimTimer || 0) > 0 ? Math.round(Math.sin((1 - e.weaponAnimTimer / (e.weaponAnimMax || 0.3)) * Math.PI) * -6) : 0;
       const recoilX = e.flashTimer > 0 ? 3 : 0;
       const ex = Math.round(e.x + lungeX + recoilX + stunShake(e));
       const ey = Math.round(e.y + idleBob);
       const cx = Math.round(e.x + sizePx * 0.5);
-      const cy = Math.round(e.y + sizePx * 0.86);
+      const cy = Math.round(e.y + sizePx * 0.87);
 
-      PX.ellipseFill(ctx, cx, cy, sizePx * 0.38, 6, 2, 'rgba(4, 6, 13, 0.72)');
+      PX.ellipseFill(ctx, cx, cy, sizePx * 0.38, 7, 2, 'rgba(4, 6, 13, 0.72)');
 
       if (e.isBoss) {
-        PX.ellipseRing(ctx, cx, cy, sizePx * 0.52, 9, 2, e.isMythicBoss ? ((clk % 2) ? '#fde047' : '#fb923c') : '#fb7185', 0);
+        PX.ellipseRing(ctx, cx, cy, sizePx * 0.52, 10, 2, e.isMythicBoss ? ((clk % 2) ? '#fde047' : '#fb923c') : '#fb7185', 0);
       }
 
       (e.ghosts || []).forEach(gh => {
@@ -5229,9 +5555,10 @@ function renderBattleCanvas() {
 
       const ratio = Math.max(0, Math.min(1, e.hp / e.maxHp));
       if (!e.isBoss) {
-        const bw = 44;
-        PX.bar(ctx, e.x, ey - 9, bw, 5, ratio, '#ef4444');
-        drawEnemyExtras(ctx, e, e.x, ey - 9, bw, 5, ey - 2);
+        const bw = 48;
+        const ebx = Math.round(cx - bw / 2);
+        PX.bar(ctx, ebx, ey - 9, bw, 5, ratio, '#ef4444');
+        drawEnemyExtras(ctx, e, ebx, ey - 9, bw, 5, ey - 2);
       }
     }
   }
@@ -6118,7 +6445,7 @@ document.getElementById('btnCancelAbsorb').addEventListener('click', () => {
 
 // ===================== BẢN NÂNG CẤP PHÁT HÀNH =====================
 const STATS = { dmg: {}, tank: {}, heal: {} };
-let STAT_TAB = 'dmg', STAT_OPEN = true, CUR_ATK = null;
+let STAT_TAB = 'dmg', STAT_OPEN = false, CUR_ATK = null;
 function STATS_RESET() { STATS.dmg = {}; STATS.tank = {}; STATS.heal = {}; }
 function statAdd(kind, u, v) {
   if (!u || !(v > 0)) return;
@@ -6128,7 +6455,7 @@ function statAdd(kind, u, v) {
 const VFX = [], TASKS = [];
 function later(sec, fn) { TASKS.push({ t: sec, fn }); }
 function addVfx(max, draw, tick) { VFX.push({ t: 0, max, draw, tick }); }
-const clampX = x => Math.max(20, Math.min(715, x));
+const clampX = x => Math.max(ARENA.MIN_X, Math.min(ARENA.MAX_X, x));
 const CLS_NAME = { paladin: 'Thiết Chùy', warrior: 'Chiến Binh', archer: 'Cung Thủ', mage: 'Pháp Sư', lancer: 'Kỵ Sĩ', summoner: 'Tư Tế', jester: 'Hề Vương' };
 
 // ---- Ghi nhận sát thương / chống chịu / hồi phục ----
@@ -6241,7 +6568,7 @@ castClassSkill = function (u, nearestEnemy, alive) {
   } else if (id === 'lancer') {
     const tgt = nearestEnemy || alive[0]; const ang = Math.atan2(tgt.y - u.y, tgt.x - u.x), L = 160;
     const dx = Math.cos(ang), dy = Math.sin(ang), sx = u.x, sy = u.y;
-    u.x = clampX(u.x + dx * L); u.y = Math.max(30, Math.min(278, u.y + dy * L));
+    u.x = clampX(u.x + dx * L); u.y = Math.max(ARENA.FLOOR_TOP, Math.min(ARENA.FLOOR_BOTTOM, u.y + dy * L));
     for (let g = 0; g < 3; g++) {
       const f = (g + 1) / 4;
       addVfx(0.45, (c, p) => {
