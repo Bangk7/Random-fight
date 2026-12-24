@@ -731,11 +731,11 @@
     </div>
     <div class="stats-row">
       <div class="stat-pill" style="color: var(--rose)">❤️ <span id="statLife">3</span>/<span id="statMaxLife">3</span> Mạng</div>
-      <div class="stat-pill" style="color: var(--gold-bright)">🪙 <span id="statGold">250</span> <small id="interestTag" style="color:#fde68a;font-size:10px;">(+25 lãi)</small></div>
-      <div class="stat-pill" style="color: var(--purple)">✦ Tinh Tú <span id="statEssence">10</span></div>
-      <div class="stat-pill" style="color: var(--cyan)">⚔️ <span id="statCount">0</span>/<span id="statCap">6</span></div>
+      <div class="stat-pill" style="color: var(--gold-bright)">🪙 <span id="statGold">250</span> <small id="interestTag" style="color:#fde68a;font-size:10px;">(+20 lãi)</small></div>
+      <div class="stat-pill" style="color: var(--purple)">✦ Tinh Tú <span id="statEssence">0</span></div>
+      <div class="stat-pill" style="color: var(--cyan)">⚔️ <span id="statCount">0</span>/<span id="statCap">5</span></div>
       <div class="stat-pill" style="color: var(--emerald)">🏰 Vòng <span id="statWave">1</span></div>
-      <button class="btn" id="btnBackpack" style="background:linear-gradient(180deg,#0284c7,#0369a1);color:#fff;border-color:#7dd3fc;">🎒 BALO (<span id="bagCount">2</span>)</button>
+      <button class="btn" id="btnBackpack" style="background:linear-gradient(180deg,#0284c7,#0369a1);color:#fff;border-color:#7dd3fc;">🎒 BALO (<span id="bagCount">0</span>)</button>
       <button class="btn btn-gold" id="btnRates">📊 TỶ LỆ</button>
       <button class="btn btn-emerald" id="btnShop">🛒 SHOP TINH TÚ</button>
       <button class="btn" id="btnSound">🔊</button>
@@ -1806,9 +1806,9 @@ const CORE_DEFS = [
   { id: 'bloodline_seal', icon: '🩸', name: 'Ấn Huyết Mạch',    tag: 'Hấp thụ',   interactive: false, desc: 'Sau lần Nuốt đầu tiên mỗi vòng, lượt quay kế chắc chắn có 3 ô cùng hệ tướng vật tế.' },
   { id: 'witch_torch',    icon: '🔥', name: 'Đuốc Phù Thủy',    tag: 'Reroll',    interactive: false, desc: 'Ở lượt thắng đầu tiên mỗi vòng, quay lại 1 lần các ô KHÔNG thắng (giữ Joker & Ô Vàng).' },
   { id: 'echo_shell',     icon: '🐚', name: 'Vỏ Ốc Vang',       tag: 'Kinh tế',   interactive: false, desc: 'Lượt thắng đầu tiên mỗi vòng biến lượt quay kế tiếp thành MIỄN PHÍ (0 🪙, không tốn lượt).' },
-  { id: 'golden_lever',   icon: '✨', name: 'Cần Gạt Vàng',     tag: 'Độ hiếm',   interactive: false, desc: 'Tăng mạnh tỉ lệ Ô Vàng (20%). Line có Ô Vàng nâng +1 bậc Tư chất tướng (hoặc +35 🪙 cho Rương).' },
+  { id: 'golden_lever',   icon: '✨', name: 'Cần Gạt Vàng',     tag: 'Độ hiếm',   interactive: false, desc: 'Tăng mạnh tỉ lệ Ô Vàng (20%). Line có Ô Vàng nâng +1 bậc Tư chất tướng (hoặc +20 🪙 cho Rương).' },
   { id: 'joker_seed',     icon: '🃏', name: 'Hạt Giống Joker',  tag: 'Joker',     interactive: false, desc: 'Mở khóa Joker & cộng thêm +4% tỉ lệ Joker mỗi ô trên lưới.' },
-  { id: 'wildcard',       icon: '🎭', name: 'Ngoại Lệ',         tag: 'Joker',     interactive: false, desc: 'Mở khóa Joker (+5%/ô). Mỗi line thắng có Joker triệu hồi thêm +1 tướng cùng hệ (+40 🪙 nếu đầy).' },
+  { id: 'wildcard',       icon: '🎭', name: 'Ngoại Lệ',         tag: 'Joker',     interactive: false, desc: 'Mở khóa Joker (+5%/ô). Mỗi line thắng có Joker triệu hồi thêm +1 tướng cùng hệ (+35 🪙 nếu đầy).' },
   { id: 'double_ledger',  icon: '📒', name: 'Sổ Kép',           tag: 'Kinh tế',   interactive: false, desc: 'Tăng +2 lượt quay tối đa mỗi vòng (8/8) và giảm 25 🪙 giá mỗi lượt quay.' },
   { id: 'blast_chili',    icon: '🌶️', name: 'Ớt Bùng Nổ',       tag: 'Sửa lưới',  interactive: false, desc: 'Mỗi vòng thêm +1 lượt Nudge (mỗi cột) / +1 lượt Blast. Nếu sửa lưới trượt, giảm 50 🪙 lượt quay kế.' },
   { id: 'twisted_bell',   icon: '🔔', name: 'Chuông Xoắn',      tag: 'Reroll',    interactive: false, desc: 'Nếu lượt quay đầu tiên mỗi vòng trượt, tự động quay lại MIỄN PHÍ 1 lần.' },
@@ -1820,7 +1820,7 @@ const CORE_DEFS = [
 // ================= TÍNH CÁCH CHIẾN ĐẤU (SLOTBOUND UNIT TRAITS) =================
 const UNIT_TRAITS = [
   { id: 'opening_strike', name: 'Khai Cuộc',        tier: 'common', color: '#cbd5e1', desc: 'Đòn đánh thường đầu tiên mỗi trận gây +80% sát thương.' },
-  { id: 'bounty',         name: 'Săn Thưởng',       tier: 'common', color: '#fde047', desc: 'Nhận thêm +7 🪙 mỗi khi tự tay hạ gục 1 kẻ địch.' },
+  { id: 'bounty',         name: 'Săn Thưởng',       tier: 'common', color: '#fde047', desc: 'Nhận thêm +5 🪙 mỗi khi tự tay hạ gục 1 kẻ địch.' },
   { id: 'undying',        name: 'Bất Tử',           tier: 'common', color: '#fca5a5', desc: '1 lần/trận: sống sót ở 1 HP và miễn nhiễm sát thương 1.2s khi sắp ngã.' },
   { id: 'kill_haste',     name: 'Tốc Sát',          tier: 'rare',   color: '#7dd3fc', desc: 'Khi hạ gục kẻ địch: tăng +25% tốc đánh trong 4s.' },
   { id: 'blood_feud',     name: 'Huyết Thù',        tier: 'rare',   color: '#fb7185', desc: 'Càng mất nhiều máu càng khỏe (tối đa +35% sát thương).' },
@@ -1969,8 +1969,8 @@ const state = {
   life: 3,
   maxLife: 3,
   gold: 250,
-  essence: 10,
-  cap: 6,
+  essence: 0,
+  cap: 5,
   wave: 1,
   machineMode: 'nudge', // 'nudge' | 'blast'
   maxSpinsPerWave: 6,
@@ -2036,10 +2036,7 @@ const state = {
   swapWallSlotIdx: null,
   combatStats: { dmgDealt: 0, healed: 0, kills: 0, bossesSlain: 0 },
   lastWaveSummary: null,
-  inventory: [
-    { uid: 'g_init_1', kind: 'gear', defId: 'blade' },
-    { uid: 'g_init_2', kind: 'gear', defId: 'plate' }
-  ],
+  inventory: [],
   logs: [],
   nextId: 1
 };
@@ -2120,7 +2117,8 @@ function spawnMagicCircleEffect(x, y, maxRadius = 88, color = '#c084fc') {
 }
 
 function getInterestGold() {
-  return Math.min(80, Math.floor(state.gold / 100) * 15 + 10);
+  // Chuẩn Slotbound: lãi 10% (10 🪙 mỗi 100 🪙), trần 50 🪙 tại 500 🪙 (tránh lạm phát vàng đầu trận)
+  return Math.min(50, Math.floor(state.gold / 100) * 10);
 }
 
 function hasCore(coreId) {
@@ -2996,8 +2994,8 @@ function selectMachineMode(mode) {
 function summonHero(defId, opts = {}) {
   if (state.units.length >= state.cap) {
     if (opts.fromWildcard || opts.fromJackpot) {
-      state.gold += 50;
-      addLog(`⚠️ Sân đầy (${state.cap}/${state.cap}): quy đổi [${getHeroBaseDef(defId).name}] thành +50 🪙!`, '#fde047');
+      state.gold += 35;
+      addLog(`⚠️ Sân đầy (${state.cap}/${state.cap}): quy đổi [${getHeroBaseDef(defId).name}] thành +35 🪙!`, '#fde047');
     } else {
       addLog(`⚠️ Đã đạt giới hạn ${state.cap} tướng trên sân! Hãy kéo thả Nuốt bớt trên sân.`, '#fb7185');
     }
@@ -3153,10 +3151,10 @@ async function resolveMatchesAndCascade(fromSpin = false) {
     // Jackpot 9/9!
     if (isJackpot) {
       state.essence += 4;
-      state.gold += 250;
+      state.gold += 150;
       AudioFX.skill();
-      addLog('🎉🎉🎉 JACKPOT 9/9 Ô GIỐNG NHAU! +4 Tinh Tú, +250 🪙 & Tướng HUYỀN THOẠI!', '#fde047');
-      setSlotToast('🎉 JACKPOT 9/9! +4 Tinh Tú • +250 🪙 • Tướng HUYỀN THOẠI!', 'jackpot');
+      addLog('🎉🎉🎉 JACKPOT 9/9 Ô GIỐNG NHAU! +4 Tinh Tú, +150 🪙 & Tướng HUYỀN THOẠI!', '#fde047');
+      setSlotToast('🎉 JACKPOT 9/9! +4 Tinh Tú • +150 🪙 • Tướng HUYỀN THOẠI!', 'jackpot');
     } else if (wins.length >= 5) {
       state.essence += 2;
       addLog(`🌟 SIÊU TRÚNG THƯỞNG (${wins.length} DÒNG CÙNG LÚC): +2 Tinh Tú!`, '#fde047');
@@ -3198,7 +3196,7 @@ async function resolveMatchesAndCascade(fromSpin = false) {
           if (extra) addLog(`🎭 Lõi Ngoại Lệ: triệu hồi thêm +1 [${extra.name}]!`, '#f472b6');
         }
       } else if (def.kind === 'gear') {
-        const bonusGold = (w.goldenCount || 0) * 35;
+        const bonusGold = (w.goldenCount || 0) * 20;
         const gd = grantRandomGear(bonusGold);
         if (gd) lastSummary.push(`🎁 ${gd.name}${bonusGold ? ` +${bonusGold}🪙` : ''}`);
       }
@@ -3939,15 +3937,17 @@ function setupBattleCanvasMovement() {
   window.addEventListener('touchend', onPointerUp);
 }
 
-// ================= BALANCED WAVE SCALING (WAVE 1 = 1 ENEMY, MYTHIC BOSS EVERY 10 WAVES) =================
+// ================= SLOTBOUND-CALIBRATED WAVE SCALING (JUDGMENT 5/15/25, BOSS 10/20/30) =================
 function getWaveScaling(waveNum) {
   const w = Math.max(1, waveNum);
   if (w === 1) {
-    return { hpMult: 0.92, atkMult: 0.85, spdMult: 1.0 };
+    return { hpMult: 1.15, atkMult: 1.05, spdMult: 1.0 };
   }
-  const hpMult = 1.05 + 0.24 * (w - 1) + 0.03 * Math.pow(w - 1, 1.45);
-  const atkMult = 1.0 + 0.12 * (w - 1);
-  const spdMult = Math.min(1.5, 1.02 + 0.035 * (w - 1));
+  let hpMult = 1.25 + 0.34 * (w - 1) + 0.055 * Math.pow(w - 1, 1.55);
+  let atkMult = 1.12 + 0.16 * (w - 1) + 0.012 * Math.pow(w - 1, 1.35);
+  if (w % 10 === 5) { hpMult *= 1.12; atkMult *= 1.08; }      // Đợt Phán Xét
+  else if (w % 10 === 0) { hpMult *= 1.15; atkMult *= 1.12; } // Đợt Boss
+  const spdMult = Math.min(1.55, 1.02 + 0.03 * (w - 1));
   return { hpMult, atkMult, spdMult };
 }
 
@@ -3959,8 +3959,8 @@ const ENEMY_TYPES = {
   shadow_assassin: { name: 'Sát Thủ Bóng Đêm',   hp: 0.80, atk: 1.25, spd: 92, range: 46,  skillCd: 4.5, unlock: 3, atkInt: 0.85 },
   plague_priest:   { name: 'Tế Tư Dịch Bệnh',    hp: 1.20, atk: 0.80, spd: 42, range: 220, skillCd: 4.0, unlock: 4, ranged: true },
   siege_golem:     { name: 'Khôi Lỗi Công Thành', hp: 3.40, atk: 1.30, spd: 32, range: 56,  skillCd: 6.0, unlock: 6 },
-  boss:            { name: 'Boss',               hp: 3.80, atk: 1.55, spd: 40, range: 62,  skillCd: 4.5 },
-  mythic_boss:     { name: 'Boss Huyền Thoại',   hp: 6.20, atk: 2.05, spd: 38, range: 68,  skillCd: 3.8 }
+  boss:            { name: 'Boss',               hp: 4.50, atk: 1.75, spd: 40, range: 62,  skillCd: 4.5 },
+  mythic_boss:     { name: 'Boss Huyền Thoại',   hp: 7.40, atk: 2.25, spd: 38, range: 68,  skillCd: 3.8 }
 };
 
 function makeEnemy(type, waveNum, x, y, label) {
@@ -4128,8 +4128,8 @@ function resetGame() {
   state.life = 3;
   state.maxLife = 3;
   state.gold = 250;
-  state.essence = 10;
-  state.cap = 6;
+  state.essence = 0;
+  state.cap = 5;
   state.wave = 1;
   state.maxSpinsPerWave = 6;
   state.spinCountInWave = 0;
@@ -4177,10 +4177,7 @@ function resetGame() {
   state.effects = [];
   state.combatStats = { dmgDealt: 0, healed: 0, kills: 0, bossesSlain: 0 }; if (typeof STATS_RESET === 'function') STATS_RESET();
   state.lastWaveSummary = null;
-  state.inventory = [
-    { uid: uid('gear'), kind: 'gear', defId: 'blade' },
-    { uid: uid('gear'), kind: 'gear', defId: 'plate' }
-  ];
+  state.inventory = [];
   state.logs = [];
   initGrid();
   rollShopOffers();
@@ -4295,8 +4292,8 @@ function onHeroKillEnemy(u, target) {
   const uts = Array.isArray(u.unitTraits) ? u.unitTraits : [];
   if (uts.includes('kill_haste')) u.killHasteTimer = 4.0;
   if (uts.includes('bounty')) {
-    state.gold += 7;
-    state.effects.push({ x: target.x + 6, y: target.y - 18, text: '+7🪙', color: '#fde047', life: 0.8 });
+    state.gold += 5;
+    state.effects.push({ x: target.x + 6, y: target.y - 18, text: '+5🪙', color: '#fde047', life: 0.8 });
   }
 }
 
@@ -4941,7 +4938,7 @@ function updateSimulation(rawDt) {
   if (deadEnemies.length > 0) {
     deadEnemies.forEach(de => {
       state.combatStats.kills += 1;
-      state.gold += de.isMythicBoss ? 120 : (de.isBoss ? 65 : 25);
+      state.gold += de.isMythicBoss ? 90 : (de.isBoss ? 45 : 12);
       spawnPixelDeathPuff(de.x + 26, de.y + 26, de.isBoss ? '#fde047' : '#fda4af');
       triggerScreenShake(de.isBoss ? 7 : 2, de.isBoss ? 0.28 : 0.08);
       if (de.isBoss) {
@@ -4961,14 +4958,18 @@ function updateSimulation(rawDt) {
     const interest = getInterestGold();
     const judgClear = isJudgmentWave(clearedWave);
     const bossClear = isBossWave(clearedWave);
-    const bonusGold = bossClear ? 200 : (judgClear ? 120 : 0);
-    const bonusEss = bossClear ? 4 : (judgClear ? 3 : 0);
-    const rewardGold = 110 + clearedWave * 20 + interest + bonusGold;
-    const waveClearEss = 1 + bonusEss;
+    const bonusGold = bossClear ? 130 : (judgClear ? 75 : 0);
+    const rewardGold = 90 + clearedWave * 12 + interest + bonusGold;
+    const waveClearEss = bossClear ? 3 : (judgClear ? 2 : 1);
     state.gold += rewardGold;
     state.essence += waveClearEss;
     if (bossClear && state.life < state.maxLife) {
       state.life = Math.min(state.maxLife, state.life + 1);
+    }
+    let capBonusText = '';
+    if (bossClear && state.cap < 7) {
+      state.cap += 1;
+      capBonusText = `, +1 ô đội hình (${state.cap})`;
     }
     const totalEssEarned = waveClearEss + state.combatStats.bossesSlain;
     state.lastWaveSummary = {
@@ -4995,11 +4996,11 @@ function updateSimulation(rawDt) {
     state.blastCharges = 1 + extraCharge;
     reviveAllUnitsToStartPos();
     const clearTitle = bossClear
-      ? `👑 VƯỢT QUA BOSS VÒNG ${clearedWave}! (+4 Tinh Tú, +200 🪙, +1 Mạng!)`
+      ? `👑 VƯỢT QUA BOSS VÒNG ${clearedWave}! (+${totalEssEarned} Tinh Tú, +130 🪙, +1 Mạng${capBonusText}!)`
       : (judgClear
-        ? `⚔️ VƯỢT QUA ĐỢT PHÁN XÉT VÒNG ${clearedWave}! (+3 Tinh Tú, +120 🪙!)`
+        ? `⚔️ VƯỢT QUA ĐỢT PHÁN XÉT VÒNG ${clearedWave}! (+${waveClearEss} Tinh Tú, +75 🪙!)`
         : `🏆 Qua màn Vòng ${clearedWave}!`);
-    addLog(`${clearTitle} Tổng nhận: +${totalEssEarned} Tinh Tú & +${rewardGold} 🪙.`, bossClear ? '#fde047' : '#34d399');
+    addLog(`${clearTitle} Thưởng qua vòng: +${totalEssEarned} Tinh Tú & +${rewardGold} 🪙 (lãi +${interest} 🪙).`, bossClear ? '#fde047' : '#34d399');
     updateUI();
   }
 }
@@ -6498,7 +6499,7 @@ function openRatesModal() {
   if (state.coreState.bannedSymbol) notes.push(`🚫 Ấn Cấm đang cấm [${getSymbolDefById(state.coreState.bannedSymbol).name}].`);
   notes.push(`✨ Tỉ lệ Ô Vàng: ${goldPct}%/ô (tăng +1 bậc Tư chất tướng).`);
   notes.push(`🃏 3 Joker cùng dòng → Triệu hồi Hề Vương (Jester)!`);
-  notes.push(`🎉 9/9 ô giống nhau → JACKPOT (+4 Tinh Tú, +250 🪙, Tướng HUYỀN THOẠI)!`);
+  notes.push(`🎉 9/9 ô giống nhau → JACKPOT (+4 Tinh Tú, +150 🪙, Tướng HUYỀN THOẠI)!`);
   document.getElementById('ratesNote').textContent = notes.join(' • ');
 
   const tbody = document.getElementById('ratesTableBody');
