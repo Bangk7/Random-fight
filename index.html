@@ -1011,6 +1011,16 @@
       .modal-card { max-height: 94dvh; padding: 8px; gap: 6px; }
       #rfModal > div { max-height: 92dvh; overflow-y: auto; }
     }
+    /* Đảm bảo laptop 1280x720 không bị cắt mép phải top-bar */
+    @media (max-width: 1360px) and (min-width: 981px) {
+      .brand-sub, .brand-title .hide-phone { display: none !important; }
+      .brand-title { font-size: 16px; white-space: nowrap; }
+      .top-bar { padding: 3px 8px; gap: 6px; }
+      .stats-row { gap: 3px; flex-wrap: nowrap; }
+      .stat-pill { font-size: 12px; padding: 2px 5px; gap: 3px; }
+      .top-bar .btn { font-size: 12px; padding: 2px 6px; }
+    }
+    .synergy-bar { scrollbar-color: #8c6e44 #0b0e17; }
     /* Đảm bảo màn hình <= 980px ở landscape vẫn giữ 2 cột (override rule 1 cột cũ) */
     @media (orientation: landscape) and (max-width: 980px) {
       .main-grid { grid-template-columns: clamp(190px, 27vw, 250px) minmax(0, 1fr) !important; }
@@ -1043,7 +1053,8 @@
       <div class="stat-pill" style="color: var(--emerald)">🏰 <span class="hide-phone">Vòng </span><span id="statWave">1</span></div>
       <button class="btn" id="btnBackpack" style="background:linear-gradient(180deg,#0284c7,#0369a1);color:#fff;border-color:#7dd3fc;">🎒<span class="hide-phone"> BALO</span> (<span id="bagCount">0</span>)</button>
       <button class="btn btn-gold" id="btnRates">📊<span class="hide-phone"> TỶ LỆ</span></button>
-      <button class="btn btn-emerald" id="btnShop">🛒<span class="hide-phone"> SHOP TINH TÚ</span></button>
+      <button class="btn btn-purple" id="btnCodex" title="Bách Khoa Tiến Hóa & Bộ Kỹ Năng">📚<span class="hide-phone"> TIẾN HÓA</span></button>
+      <button class="btn btn-emerald" id="btnShop">🛒<span class="hide-phone"> SHOP</span></button>
       <button class="btn" id="btnLogToggle" title="Biên Niên Sử">📜</button>
       <button class="btn" id="btnFullscreen" title="Toàn màn hình & Khóa ngang">⛶</button>
       <button class="btn" id="btnSound">🔊</button>
@@ -1134,6 +1145,7 @@
           <button class="btn btn-emerald" id="btnStartWave" style="padding: 8px 16px; font-size: 13px;">
             ⚔️ XUẤT TRẬN VÒNG
           </button>
+          <button class="btn btn-blue" id="btnAutoForm" title="Tự động xếp đội hình: Đỡ đòn trước, Xạ thủ/Pháp sư/Hỗ trợ sau" style="padding: 6px 10px; font-size: 12px;">📐<span class="hide-phone"> Xếp đội</span></button>
           <button class="btn btn-gold" id="btnPendingPromo" style="display:none;padding:6px 10px;font-size:12px;">✨ THĂNG HẠNG</button>
         </div>
         <div style="display:flex; gap:5px; align-items:center;">
@@ -1396,6 +1408,18 @@
   </div>
 </div>
 
+<!-- MODAL BÁCH KHOA TIẾN HÓA & BỘ KỸ NĂNG (7 GỐC + 28 HÌNH THÁI) -->
+<div class="modal-backdrop" id="codexModal" style="z-index: 92;">
+  <div class="modal-card" style="max-width: 1020px; border-color: #c084fc;">
+    <div class="card-header">
+      <div class="card-title" style="color: #e9d5ff;">📚 BÁCH KHOA TIẾN HÓA &amp; BỘ KỸ NĂNG (7 GỐC + 28 TIẾN HÓA)</div>
+      <button class="btn btn-rose" onclick="closeModal('codexModal')">✕</button>
+    </div>
+    <div style="font-size:12px; color:#cbd5e1;">Xem trước toàn bộ <b>35 hình thái pixel động 8 FPS</b> (1★ Gốc, 2★ Phân nhánh &amp; 3★ Tối thượng) cùng bộ kỹ năng riêng biệt của từng nhánh!</div>
+    <div id="codexGrid" style="display:flex; flex-direction:column; gap:12px; max-height:70dvh; overflow-y:auto; padding-right:4px;"></div>
+  </div>
+</div>
+
 <script>
 // ================= AUDIO =================
 const AudioFX = (() => {
@@ -1472,6 +1496,336 @@ const HERO_ANIM_CANVASES = new Map();
 let heroSheetsReadyTick = 0;
 const SPRITE_FPS_MS = 125; // 8 FPS
 
+// ================= 28 HÌNH THÁI TIẾN HÓA PIXEL ART ĐỘC BẢN (14 × 2★ + 14 × 3★) =================
+const EVO_SPRITE_DEFS = {
+  // Chiến Binh
+  soldier:      { base: 'warrior', tier: 2, hue: 214, sat: 1.28, bright: 1.04, mix: '#3b82f6', mixA: 0.22, p1: '#60a5fa', p2: '#dbeafe', motif: 'plume_shield' },
+  knight:       { base: 'warrior', tier: 3, hue: 218, sat: 1.20, bright: 1.14, mix: '#fde047', mixA: 0.16, p1: '#93c5fd', p2: '#fde047', motif: 'royal_wings_crown', cape: '#1d4ed8' },
+  pirate:       { base: 'warrior', tier: 2, hue: 354, sat: 1.38, bright: 1.02, mix: '#e11d48', mixA: 0.30, p1: '#fb7185', p2: '#fbbf24', motif: 'tricorn' },
+  pirate_king:  { base: 'warrior', tier: 3, hue: 348, sat: 1.30, bright: 0.90, mix: '#b91c1c', mixA: 0.34, p1: '#f43f5e', p2: '#fde047', motif: 'pirate_king', cape: '#7f1d1d' },
+  // Cung Thủ
+  crossbow:     { base: 'archer',  tier: 2, hue: 138, sat: 1.32, bright: 1.06, mix: '#10b981', mixA: 0.26, p1: '#34d399', p2: '#fef08a', motif: 'hood_feather' },
+  longbow:      { base: 'archer',  tier: 3, hue: 146, sat: 1.35, bright: 1.12, mix: '#22c55e', mixA: 0.24, p1: '#6ee7b7', p2: '#fde047', motif: 'wind_wings_crown', cape: '#065f46' },
+  patroller:    { base: 'archer',  tier: 2, hue: 204, sat: 1.26, bright: 1.05, mix: '#38bdf8', mixA: 0.28, p1: '#7dd3fc', p2: '#f8fafc', motif: 'scout_visor' },
+  deadeye:      { base: 'archer',  tier: 3, hue: 256, sat: 1.25, bright: 0.92, mix: '#4c1d95', mixA: 0.28, p1: '#fde047', p2: '#c084fc', motif: 'sniper_wings_halo', cape: '#312e81' },
+  // Pháp Sư
+  shaman:       { base: 'mage',    tier: 2, hue: 274, sat: 1.38, bright: 1.08, mix: '#a855f7', mixA: 0.24, p1: '#e879f9', p2: '#fde047', motif: 'star_halo' },
+  arch_shaman:  { base: 'mage',    tier: 3, hue: 286, sat: 1.42, bright: 1.12, mix: '#c026d3', mixA: 0.24, p1: '#e879f9', p2: '#67e8f9', motif: 'galaxy_wings_orbs', cape: '#4a044e' },
+  frost_sage:   { base: 'mage',    tier: 2, hue: 194, sat: 1.25, bright: 1.16, mix: '#38bdf8', mixA: 0.30, p1: '#67e8f9', p2: '#ecfeff', motif: 'frost_crown' },
+  undine:       { base: 'mage',    tier: 3, hue: 186, sat: 1.28, bright: 1.22, mix: '#06b6d4', mixA: 0.34, p1: '#67e8f9', p2: '#e0f2fe', motif: 'ice_wings_shards', cape: '#155e75' },
+  // Kỵ Sĩ
+  charger:      { base: 'lancer',  tier: 2, hue: 210, sat: 1.25, bright: 1.06, mix: '#38bdf8', mixA: 0.22, p1: '#7dd3fc', p2: '#e0f2fe', motif: 'banner_crest' },
+  heavy_cav:    { base: 'lancer',  tier: 3, hue: 46,  sat: 1.22, bright: 1.12, mix: '#facc15', mixA: 0.24, p1: '#fde047', p2: '#93c5fd', motif: 'imperial_wings_crown', cape: '#1e3a8a' },
+  axe_cav:      { base: 'lancer',  tier: 2, hue: 356, sat: 1.42, bright: 1.02, mix: '#ef4444', mixA: 0.30, p1: '#fb7185', p2: '#fdba74', motif: 'war_horns' },
+  raging_cav:   { base: 'lancer',  tier: 3, hue: 6,   sat: 1.45, bright: 0.96, mix: '#dc2626', mixA: 0.34, p1: '#f43f5e', p2: '#fde047', motif: 'thunder_horns_wings', cape: '#7f1d1d' },
+  // Thiết Chùy
+  templar:      { base: 'paladin', tier: 2, hue: 216, sat: 1.20, bright: 1.06, mix: '#3b82f6', mixA: 0.22, p1: '#fde047', p2: '#93c5fd', motif: 'cross_halo' },
+  citadel_pal:  { base: 'paladin', tier: 3, hue: 46,  sat: 1.15, bright: 1.15, mix: '#fef08a', mixA: 0.22, p1: '#fde047', p2: '#e0f2fe', motif: 'fortress_wings_crown', cape: '#1e40af' },
+  inquisitor:   { base: 'paladin', tier: 2, hue: 28,  sat: 1.38, bright: 1.08, mix: '#f59e0b', mixA: 0.26, p1: '#fbbf24', p2: '#fef08a', motif: 'solar_spikes' },
+  judicator:    { base: 'paladin', tier: 3, hue: 48,  sat: 1.28, bright: 1.20, mix: '#fde047', mixA: 0.28, p1: '#fef08a', p2: '#fb923c', motif: 'archangel_wings', cape: '#92400e' },
+  // Tư Tế
+  healer:       { base: 'summoner',tier: 2, hue: 48,  sat: 1.18, bright: 1.12, mix: '#fef08a', mixA: 0.20, p1: '#fde047', p2: '#86efac', motif: 'sunburst_halo' },
+  high_priest:  { base: 'summoner',tier: 3, hue: 50,  sat: 1.12, bright: 1.20, mix: '#fef9c3', mixA: 0.26, p1: '#fde047', p2: '#a7f3d0', motif: 'seraph_light_wings', cape: '#15803d' },
+  oracle:       { base: 'summoner',tier: 2, hue: 130, sat: 1.38, bright: 1.04, mix: '#22c55e', mixA: 0.28, p1: '#4ade80', p2: '#fde047', motif: 'antlers' },
+  druid_king:   { base: 'summoner',tier: 3, hue: 138, sat: 1.40, bright: 1.08, mix: '#16a34a', mixA: 0.30, p1: '#86efac', p2: '#fde047', motif: 'elder_antlers_wings', cape: '#14532d' },
+  // Hề Vương
+  trickster:    { base: 'jester',  tier: 2, hue: 298, sat: 1.38, bright: 1.08, mix: '#e879f9', mixA: 0.22, p1: '#f472b6', p2: '#67e8f9', motif: 'orbit_cards_2' },
+  illusionist:  { base: 'jester',  tier: 3, hue: 312, sat: 1.42, bright: 1.12, mix: '#d946ef', mixA: 0.24, p1: '#f0abfc', p2: '#fde047', motif: 'illusion_wings_cards', cape: '#581c87' },
+  tamer:        { base: 'jester',  tier: 2, hue: 350, sat: 1.38, bright: 1.05, mix: '#f43f5e', mixA: 0.28, p1: '#fb7185', p2: '#fde047', motif: 'fire_hoop' },
+  ringmaster:   { base: 'jester',  tier: 3, hue: 4,   sat: 1.35, bright: 1.12, mix: '#dc2626', mixA: 0.28, p1: '#fde047', p2: '#fb7185', motif: 'ringmaster_wings_hoop', cape: '#7f1d1d' }
+};
+
+function isHeroSpriteKey(key) {
+  if (!key) return false;
+  if (HERO_SPRITE_KEYS.has(key)) return true;
+  if (key.includes(':')) {
+    const [, evoId] = key.split(':');
+    return !!EVO_SPRITE_DEFS[evoId];
+  }
+  return !!EVO_SPRITE_DEFS[key];
+}
+
+function getHeroVisualKey(u) {
+  if (!u) return 'warrior';
+  if (u.star >= 3 && u.tier3Id && EVO_SPRITE_DEFS[u.tier3Id]) return `${u.defId}:${u.tier3Id}`;
+  if (u.star >= 2 && u.subClassId && EVO_SPRITE_DEFS[u.subClassId]) return `${u.defId}:${u.subClassId}`;
+  return u.defId || 'warrior';
+}
+
+function rgbToHsl(r, g, b) {
+  r /= 255; g /= 255; b /= 255;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b);
+  let h = 0, s = 0, l = (max + min) / 2;
+  if (max !== min) {
+    const d = max - min;
+    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+    switch (max) {
+      case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+      case g: h = (b - r) / d + 2; break;
+      case b: h = (r - g) / d + 4; break;
+    }
+    h *= 60;
+  }
+  return [h, s, l];
+}
+function hslToRgb(h, s, l) {
+  h = ((h % 360) + 360) % 360;
+  const c = (1 - Math.abs(2 * l - 1)) * s;
+  const x = c * (1 - Math.abs((h / 60) % 2 - 1));
+  const m = l - c / 2;
+  let r = 0, g = 0, b = 0;
+  if (h < 60) [r, g, b] = [c, x, 0];
+  else if (h < 120) [r, g, b] = [x, c, 0];
+  else if (h < 180) [r, g, b] = [0, c, x];
+  else if (h < 240) [r, g, b] = [0, x, c];
+  else if (h < 300) [r, g, b] = [x, 0, c];
+  else [r, g, b] = [c, 0, x];
+  return [Math.round((r + m) * 255), Math.round((g + m) * 255), Math.round((b + m) * 255)];
+}
+function hexToRgb(hex) {
+  const n = parseInt(hex.replace('#', ''), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+function drawEvoPx(ctx, x, y, w, h, col) {
+  ctx.fillStyle = col;
+  ctx.fillRect(Math.round(x / 2) * 2, Math.round(y / 2) * 2, Math.max(2, Math.round(w / 2) * 2), Math.max(2, Math.round(h / 2) * 2));
+}
+function drawEvoWingPair(ctx, cx, cy, span, col1, col2, outline, flap) {
+  const lift = flap ? -4 : 0;
+  [-1, 1].forEach(dir => {
+    for (let i = 0; i < 4; i++) {
+      const len = Math.max(10, span - i * 8);
+      const y = cy - 16 + i * 10 + lift + (i === 0 ? 0 : flap ? i : 0);
+      const xStart = dir < 0 ? cx - 10 - len : cx + 10;
+      drawEvoPx(ctx, xStart - 2, y - 2, len + 4, 10, outline);
+      drawEvoPx(ctx, xStart, y, len, 6, i % 2 === 0 ? col1 : col2);
+      drawEvoPx(ctx, dir < 0 ? xStart + 2 : xStart + len - 8, y, 6, 4, '#ffffff');
+    }
+  });
+}
+function drawEvoCrown(ctx, cx, topY, col1, col2, outline, big) {
+  const w = big ? 28 : 20, h = big ? 12 : 8;
+  drawEvoPx(ctx, cx - w / 2 - 2, topY - h - 2, w + 4, h + 4, outline);
+  drawEvoPx(ctx, cx - w / 2, topY - 4, w, 6, col1);
+  const pts = big ? [-12, -4, 4, 12] : [-8, 0, 8];
+  pts.forEach((ox, idx) => {
+    const ph = (idx === Math.floor(pts.length / 2) || (big && (idx === 1 || idx === 2))) ? h : h - 4;
+    drawEvoPx(ctx, cx + ox - 2, topY - ph - 2, 4, ph, col1);
+    drawEvoPx(ctx, cx + ox - 1, topY - ph - 2, 2, 2, idx % 2 === 0 ? '#ffffff' : col2);
+  });
+}
+function drawEvoHalo(ctx, cx, topY, r, col1, col2, spiked) {
+  const steps = 16;
+  for (let i = 0; i < steps; i++) {
+    const a = (i / steps) * Math.PI * 2;
+    const x = cx + Math.cos(a) * r;
+    const y = topY + Math.sin(a) * (r * 0.42);
+    drawEvoPx(ctx, x - 2, y - 2, 4, 4, i % 2 === 0 ? col1 : col2);
+    if (spiked && i % 4 === 0) {
+      drawEvoPx(ctx, cx + Math.cos(a) * (r + 8) - 2, topY + Math.sin(a) * ((r + 8) * 0.48) - 2, 4, 4, '#ffffff');
+    }
+  }
+}
+function drawEvoCape(ctx, cx, sy, bh, col, trim, frame) {
+  const sway = (frame % 2 === 0) ? -4 : 4;
+  drawEvoPx(ctx, cx - 28 + sway, sy + 22, 56, Math.max(24, bh - 34), '#090612');
+  drawEvoPx(ctx, cx - 24 + sway, sy + 24, 48, Math.max(20, bh - 38), col);
+  drawEvoPx(ctx, cx - 24 + sway, sy + bh - 20, 48, 4, trim);
+}
+
+function buildEvoSheetCanvas(evoId) {
+  const cfg = EVO_SPRITE_DEFS[evoId];
+  if (!cfg) return null;
+  const baseImg = HERO_SHEETS[cfg.base];
+  if (!baseImg) return null;
+
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 384;
+  const ctx = c.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+
+  // Bước 1: đọc pixel gốc và remap bảng màu chọn lọc (giữ viền đen & màu da tự nhiên)
+  const tmp = document.createElement('canvas');
+  tmp.width = 512; tmp.height = 384;
+  const tctx = tmp.getContext('2d');
+  tctx.imageSmoothingEnabled = false;
+  tctx.drawImage(baseImg, 0, 0);
+  const imgData = tctx.getImageData(0, 0, 512, 384);
+  const d = imgData.data;
+  const [mr, mg, mb] = hexToRgb(cfg.mix);
+  const ma = cfg.mixA || 0.2;
+
+  // Đo bounding box từng frame (3 hàng x 4 cột)
+  const bounds = [];
+  for (let row = 0; row < 3; row++) {
+    for (let col = 0; col < 4; col++) {
+      let minX = 128, minY = 128, maxX = 0, maxY = 0, found = false;
+      for (let y = 0; y < 128; y++) {
+        for (let x = 0; x < 128; x++) {
+          const idx = ((row * 128 + y) * 512 + (col * 128 + x)) * 4;
+          if (d[idx + 3] > 60) {
+            if (x < minX) minX = x;
+            if (y < minY) minY = y;
+            if (x > maxX) maxX = x;
+            if (y > maxY) maxY = y;
+            found = true;
+          }
+        }
+      }
+      bounds.push(found ? { minX, minY, maxX, maxY, cx: (minX + maxX) / 2, w: maxX - minX, h: maxY - minY } : { minX: 24, minY: 16, maxX: 104, maxY: 120, cx: 64, w: 80, h: 104 });
+    }
+  }
+
+  for (let i = 0; i < d.length; i += 4) {
+    if (d[i + 3] < 20) continue;
+    let r = d[i], g = d[i + 1], b = d[i + 2];
+    const [h, s, l] = rgbToHsl(r, g, b);
+    // Giữ nguyên viền đen/đậm sắc nét
+    if (l < 0.14) continue;
+    // Giữ màu da ấm
+    const isSkin = (h >= 12 && h <= 42 && s >= 0.18 && s <= 0.72 && l >= 0.46 && l <= 0.90);
+    if (isSkin) {
+      d[i] = Math.min(255, Math.round(r * (cfg.tier === 3 ? 1.04 : 1.0)));
+      d[i + 1] = Math.min(255, Math.round(g * (cfg.tier === 3 ? 1.03 : 1.0)));
+      continue;
+    }
+    // Remap màu giáp / áo choàng / vũ khí
+    let nh = s > 0.12 ? (h * 0.22 + cfg.hue * 0.78) : cfg.hue;
+    let ns = Math.min(0.95, s > 0.10 ? s * (cfg.sat || 1.2) : (cfg.tier === 3 ? 0.28 : 0.16));
+    let nl = Math.min(0.95, Math.max(0.16, l * (cfg.bright || 1.0)));
+    let [nr, ng, nb] = hslToRgb(nh, ns, nl);
+    nr = Math.round(nr * (1 - ma) + mr * ma);
+    ng = Math.round(ng * (1 - ma) + mg * ma);
+    nb = Math.round(nb * (1 - ma) + mb * ma);
+    // Điểm vàng viền giáp bậc 3★
+    if (cfg.tier === 3 && l > 0.72 && s < 0.28) {
+      nr = Math.min(255, Math.round(nr * 0.55 + 253 * 0.45));
+      ng = Math.min(255, Math.round(ng * 0.55 + 224 * 0.45));
+      nb = Math.min(255, Math.round(nb * 0.55 + 71 * 0.45));
+    }
+    d[i] = nr; d[i + 1] = ng; d[i + 2] = nb;
+  }
+  tctx.putImageData(imgData, 0, 0);
+
+  // Bước 2: Vẽ lớp SAU (cánh, áo choàng, hào quang, vòng lửa) + nhân vật + lớp TRƯỚC (vương miện, mũ, sừng, ấn sao)
+  const outline = '#090612';
+  for (let row = 0; row < 3; row++) {
+    for (let col = 0; col < 4; col++) {
+      const fx = col * 128, fy = row * 128;
+      const bb = bounds[row * 4 + col];
+      const cx = fx + Math.round(bb.cx);
+      const topY = fy + Math.max(8, bb.minY);
+      const midY = fy + Math.round(bb.minY + bb.h * 0.42);
+      const flap = (col % 2 === 1);
+      const orbPhase = col * 1.57;
+
+      // -- Lớp SAU (Back Layer) --
+      if (cfg.cape) {
+        drawEvoCape(ctx, cx, topY, bb.h, cfg.cape, cfg.p2, col);
+      }
+      const m = cfg.motif;
+      if (m === 'royal_wings_crown' || m === 'wind_wings_crown' || m === 'imperial_wings_crown' || m === 'fortress_wings_crown') {
+        drawEvoWingPair(ctx, cx, midY, 34, cfg.p1, cfg.p2, outline, flap);
+      } else if (m === 'pirate_king') {
+        drawEvoWingPair(ctx, cx, midY, 30, '#7f1d1d', '#f43f5e', outline, flap);
+        drawEvoPx(ctx, cx + 26, midY - 22 + (flap ? -4 : 0), 8, 8, '#fde047');
+      } else if (m === 'sniper_wings_halo' || m === 'galaxy_wings_orbs' || m === 'ice_wings_shards' || m === 'thunder_horns_wings' || m === 'illusion_wings_cards') {
+        drawEvoWingPair(ctx, cx, midY, 36, cfg.p1, cfg.p2, outline, flap);
+      } else if (m === 'archangel_wings' || m === 'seraph_light_wings') {
+        drawEvoWingPair(ctx, cx, midY - 4, 42, cfg.p1, '#ffffff', outline, flap);
+      } else if (m === 'elder_antlers_wings') {
+        drawEvoWingPair(ctx, cx, midY, 34, '#22c55e', '#86efac', outline, flap);
+      } else if (m === 'ringmaster_wings_hoop') {
+        drawEvoWingPair(ctx, cx, midY, 34, '#dc2626', '#fde047', outline, flap);
+        drawEvoHalo(ctx, cx, midY - 4, 38, '#fb923c', '#fde047', false);
+      } else if (m === 'fire_hoop') {
+        drawEvoHalo(ctx, cx, midY - 2, 34, '#f97316', '#fde047', false);
+      } else if (m === 'cross_halo') {
+        drawEvoHalo(ctx, cx, topY + 20, 22, '#fde047', '#93c5fd', true);
+      } else if (m === 'sunburst_halo') {
+        drawEvoHalo(ctx, cx, topY + 18, 22, '#fde047', '#fef08a', true);
+      } else if (m === 'solar_spikes') {
+        drawEvoHalo(ctx, cx, topY + 20, 24, '#fb923c', '#fde047', true);
+      } else if (m === 'star_halo') {
+        drawEvoHalo(ctx, cx, topY + 14, 24, '#e879f9', '#fde047', false);
+      } else if (m === 'banner_crest') {
+        drawEvoPx(ctx, cx - 22, topY - 12, 4, 46, '#94a3b8');
+        drawEvoPx(ctx, cx - 36, topY - 10 + (flap ? 2 : 0), 14, 14, '#38bdf8');
+        drawEvoPx(ctx, cx - 32, topY - 6 + (flap ? 2 : 0), 6, 6, '#fde047');
+      }
+
+      // -- Vẽ sprite nhân vật đã biến đổi màu --
+      ctx.drawImage(tmp, fx, fy, 128, 128, fx, fy, 128, 128);
+
+      // -- Lớp TRƯỚC (Headgear, Crown, Horns, Orbiting Objects) --
+      if (m === 'plume_shield') {
+        drawEvoPx(ctx, cx - 4, topY - 10, 10, 12, outline);
+        drawEvoPx(ctx, cx - 2, topY - 8, 6, 8, cfg.p1);
+        drawEvoPx(ctx, cx, topY - 8, 4, 4, '#ffffff');
+      } else if (m === 'tricorn') {
+        drawEvoPx(ctx, cx - 22, topY - 2, 44, 10, outline);
+        drawEvoPx(ctx, cx - 20, topY, 40, 6, '#1f2937');
+        drawEvoPx(ctx, cx - 10, topY - 8, 20, 10, '#374151');
+        drawEvoPx(ctx, cx - 18, topY + 4, 36, 2, '#fbbf24');
+        drawEvoPx(ctx, cx + 10, topY - 10, 8, 6, '#fb7185');
+      } else if (m === 'pirate_king') {
+        drawEvoPx(ctx, cx - 24, topY - 2, 48, 10, outline);
+        drawEvoPx(ctx, cx - 22, topY, 44, 6, '#111827');
+        drawEvoPx(ctx, cx - 12, topY - 10, 24, 12, '#7f1d1d');
+        drawEvoPx(ctx, cx - 20, topY + 4, 40, 2, '#fde047');
+        drawEvoCrown(ctx, cx, topY - 4, '#fde047', '#fb7185', outline, true);
+      } else if (m === 'hood_feather') {
+        drawEvoPx(ctx, cx + 8, topY - 12, 8, 12, '#10b981');
+        drawEvoPx(ctx, cx + 12, topY - 14, 6, 8, '#fde047');
+      } else if (m === 'scout_visor') {
+        drawEvoPx(ctx, cx + 4, topY + 14, 14, 4, '#090612');
+        drawEvoPx(ctx, cx + 6, topY + 14, 10, 2, '#38bdf8');
+        drawEvoPx(ctx, cx - 22, topY + 2, 6, 6, '#7dd3fc');
+      } else if (m === 'frost_crown') {
+        drawEvoCrown(ctx, cx, topY + 2, '#67e8f9', '#ecfeff', '#0e7490', false);
+      } else if (m === 'antlers' || m === 'elder_antlers_wings') {
+        const big = m === 'elder_antlers_wings';
+        [-1, 1].forEach(dir => {
+          drawEvoPx(ctx, cx + dir * 12 - 2, topY - 10, 4, 14, '#78350f');
+          drawEvoPx(ctx, cx + dir * 18 - 2, topY - 16, 4, 10, big ? '#fde047' : '#22c55e');
+          if (big) drawEvoPx(ctx, cx + dir * 24 - 2, topY - 20, 6, 6, '#86efac');
+        });
+        if (big) drawEvoCrown(ctx, cx, topY + 2, '#fde047', '#4ade80', outline, false);
+      } else if (m === 'war_horns' || m === 'thunder_horns_wings') {
+        [-1, 1].forEach(dir => {
+          drawEvoPx(ctx, cx + dir * 14 - 2, topY - 8, 6, 12, outline);
+          drawEvoPx(ctx, cx + dir * 16 - 2, topY - 12, 4, 10, cfg.p2);
+        });
+        if (m === 'thunder_horns_wings') {
+          drawEvoPx(ctx, cx + Math.cos(orbPhase) * 28, midY + Math.sin(orbPhase) * 14, 6, 6, '#fde047');
+        }
+      } else if (cfg.tier === 3) {
+        drawEvoCrown(ctx, cx, topY + 2, '#fde047', cfg.p1, outline, true);
+      }
+
+      // Vật thể bay quanh (Orbiting runes/cards/crystals) cho bậc 2★/3★ đặc biệt
+      if (m === 'galaxy_wings_orbs' || m === 'ice_wings_shards' || m === 'orbit_cards_2' || m === 'illusion_wings_cards' || m === 'sniper_wings_halo' || m === 'seraph_light_wings' || m === 'archangel_wings' || m === 'fortress_wings_crown') {
+        const cnt = (m === 'orbit_cards_2') ? 2 : (m === 'illusion_wings_cards' ? 4 : 3);
+        for (let k = 0; k < cnt; k++) {
+          const a = orbPhase + (k * Math.PI * 2) / cnt;
+          const ox = cx + Math.cos(a) * 34;
+          const oy = midY + Math.sin(a) * 18;
+          const isCard = m.includes('cards');
+          drawEvoPx(ctx, ox - 3, oy - 3, isCard ? 8 : 6, isCard ? 10 : 6, outline);
+          drawEvoPx(ctx, ox - 1, oy - 1, isCard ? 4 : 4, isCard ? 6 : 4, k % 2 === 0 ? cfg.p2 : cfg.p1);
+        }
+      }
+      if (m === 'royal_wings_crown' || m === 'wind_wings_crown' || m === 'imperial_wings_crown' || m === 'ringmaster_wings_hoop') {
+        drawEvoPx(ctx, cx + Math.cos(orbPhase) * 30 - 2, topY + 8 + Math.sin(orbPhase) * 10 - 2, 6, 6, '#fde047');
+        drawEvoPx(ctx, cx - Math.cos(orbPhase) * 30 - 2, topY + 8 - Math.sin(orbPhase) * 10 - 2, 4, 4, '#ffffff');
+      }
+    }
+  }
+
+  return c;
+}
+
 function loadHeroSheets() {
   Object.keys(HERO_SHEET_DATA).forEach(key => {
     const img = new Image();
@@ -1485,10 +1839,31 @@ function loadHeroSheets() {
 }
 
 function getHeroSheetSource(key, variant) {
-  const img = HERO_SHEETS[key];
+  let baseKey = key;
+  let evoId = null;
+  if (key && key.includes(':')) {
+    [baseKey, evoId] = key.split(':');
+  } else if (EVO_SPRITE_DEFS[key]) {
+    evoId = key;
+    baseKey = EVO_SPRITE_DEFS[key].base;
+  }
+
+  let img = null;
+  if (evoId && EVO_SPRITE_DEFS[evoId]) {
+    const evoCacheKey = 'evo:' + evoId;
+    if (HERO_SHEET_VARIANTS[evoCacheKey]) {
+      img = HERO_SHEET_VARIANTS[evoCacheKey];
+    } else if (HERO_SHEETS[baseKey]) {
+      img = buildEvoSheetCanvas(evoId);
+      if (img) HERO_SHEET_VARIANTS[evoCacheKey] = img;
+    }
+  } else {
+    img = HERO_SHEETS[baseKey];
+  }
   if (!img) return null;
   if (variant === 'base') return img;
-  const vk = key + ':' + variant;
+
+  const vk = (evoId ? 'evo:' + evoId : baseKey) + ':' + variant;
   if (HERO_SHEET_VARIANTS[vk]) return HERO_SHEET_VARIANTS[vk];
   const c = document.createElement('canvas');
   c.width = 512;
@@ -1542,6 +1917,7 @@ function tickHeroAnimatedCanvases(now) {
   lastHeroCanvasTick = tick;
   HERO_ANIM_CANVASES.forEach((info, canvas) => {
     if (!canvas.isConnected) { HERO_ANIM_CANVASES.delete(canvas); return; }
+    if (canvas.offsetParent === null) return;
     paintHeroOnCanvas(canvas, info.key, info.targetSize);
   });
 }
@@ -1822,7 +2198,7 @@ function createMedieval1080Canvas(key) {
 
 const FLASH_WHITE_CACHE = {};
 function drawCharacterModel(ctx, key, dx, dy, targetSize, flipX = false, flashWhite = false, poisonedGreen = false) {
-  if (HERO_SPRITE_KEYS.has(key)) {
+  if (isHeroSpriteKey(key)) {
     drawHeroSpriteFrame(ctx, key, dx, dy, targetSize, flipX, flashWhite, poisonedGreen, arguments[8] ?? 0, arguments[9] ?? getSpriteClockFrame());
     return;
   }
@@ -1868,7 +2244,7 @@ function renderSpriteToCanvas(canvas, key, targetSize = 56) {
   const ctx = canvas.getContext('2d');
   ctx.imageSmoothingEnabled = false;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-  if (HERO_SPRITE_KEYS.has(key)) {
+  if (isHeroSpriteKey(key)) {
     HERO_ANIM_CANVASES.set(canvas, { key, targetSize });
     paintHeroOnCanvas(canvas, key, targetSize);
     return;
@@ -1895,40 +2271,40 @@ const CLASS_SKILLS = {
 // Tiến hóa kỹ năng theo nhánh 2★ & 3★ chuẩn Slotbound (Cooldown riêng & hiệu ứng riêng)
 const PROMO_SKILL_DEFS = {
   // Chiến Binh
-  soldier:      { name: 'Thế Thủ Khiên Thép',   cooldown: 4.5, effectKey: 'guard_stance',  color: '#60a5fa', chainCast: 0,    desc: 'Hồi chiêu 4.5s: dựng khiên chặn sát thương = 20% HP tối đa (3.5s) và giảm 20% ST nhận trong 2.5s.' },
-  knight:       { name: 'Phản Kích Thánh Kỵ',   cooldown: 4.0, effectKey: 'counter_stance',color: '#93c5fd', chainCast: 0,    desc: 'Hồi chiêu 4.0s: giáp 28% HP tối đa (4s), giảm 25% ST nhận và sóng khiên gây 140% ST + choáng 0.8s lên địch gần.' },
-  pirate:       { name: 'Kiếm Khí Hải Tặc',     cooldown: 4.2, effectKey: 'blade_wave',    color: '#38bdf8', chainCast: 0.20, desc: 'Hồi chiêu 4.2s: phóng sóng kiếm xuyên hàng (290px), gây 195% ST kỹ năng & phá khiên. Hạ địch hoàn 20% hồi chiêu.' },
-  pirate_king:  { name: 'Bão Kiếm Bá Chủ',      cooldown: 3.8, effectKey: 'storm_blade',   color: '#0ea5e9', chainCast: 0.25, desc: 'Hồi chiêu 3.8s: phóng bão kiếm cực đại (330px), gây 245% ST kỹ năng, phá khiên & hạ địch hoàn 25% hồi chiêu.' },
+  soldier:      { name: 'Thế Thủ Khiên Thép',     cooldown: 4.5, effectKey: 'guard_stance',     color: '#60a5fa', chainCast: 0,    desc: 'Hồi chiêu 4.5s: dựng khiên 24% HP (3.5s), giảm 25% ST nhận, KHIÊU KHÍCH địch gần (160px) & đẩy sóng nhẹ.' },
+  knight:       { name: 'Phản Kích Thánh Kỵ',     cooldown: 4.0, effectKey: 'counter_stance',   color: '#93c5fd', chainCast: 0,    desc: 'Hồi chiêu 4.0s: giáp 34% HP (4s), giảm 30% ST, KHIÊU KHÍCH (210px), PHẢN ĐÒN 25% & sóng khiên 165% ST + choáng 1.0s.' },
+  pirate:       { name: 'Pháo Kích Hải Tặc',      cooldown: 4.3, effectKey: 'pirate_cannon',    color: '#fb7185', chainCast: 0.20, desc: 'Hồi chiêu 4.3s: chém sóng kiếm (175% ST, phá khiên) & bắn ĐẠI BÁC nổ cụm địch (155% ST + Dễ Tổn Thương +20%).' },
+  pirate_king:  { name: 'Bão Kiếm Bá Chủ',        cooldown: 3.9, effectKey: 'storm_blade',      color: '#f43f5e', chainCast: 0.25, desc: 'Hồi chiêu 3.9s: 2 đường bão kiếm chữ X (245% ST, phá khiên) + 2 quả pháo tàu & hút 15% HP từ ST gây ra.' },
   // Cung Thủ
-  crossbow:     { name: 'Mưa Tên Liên Hoàn',    cooldown: 5.5, effectKey: 'arrow_rain',    color: '#34d399', chainCast: 0.25, desc: 'Hồi chiêu 5.5s: 4 đợt mưa tên (68% ST/đợt) + làm chậm 35%. Hạ địch hoàn 25% hồi chiêu.' },
-  longbow:      { name: 'Thiên Vũ Bão Tên',     cooldown: 5.0, effectKey: 'arrow_rain_t3', color: '#10b981', chainCast: 0.30, desc: 'Hồi chiêu 5.0s: 5 đợt mưa tên (78% ST/đợt) + làm chậm 45%. Hạ địch hoàn 30% hồi chiêu.' },
-  patroller:    { name: 'Phát Bắn Xuyên Tâm',   cooldown: 5.0, effectKey: 'snipe_shot',    color: '#a7f3d0', chainCast: 0.25, desc: 'Hồi chiêu 5.0s: ngắm kẻ địch nhiều máu nhất, bắn 1 mũi tên chí mạng gây 265% ST kỹ năng (bỏ qua khiên).' },
-  deadeye:      { name: 'Tuyệt Sát Thiện Xạ',   cooldown: 4.6, effectKey: 'deadeye_shot',  color: '#fde047', chainCast: 0.35, desc: 'Hồi chiêu 4.6s: bắn phát đạn hủy diệt vào kẻ HP cao nhất gây 345% ST kỹ năng (bỏ qua khiên). Hạ địch hoàn 35% hồi chiêu!' },
+  crossbow:     { name: 'Liên Xạ Phá Giáp',       cooldown: 5.0, effectKey: 'bolt_volley',      color: '#34d399', chainCast: 0.25, desc: 'Hồi chiêu 5.0s: xả 5 mũi nỏ xuyên hàng (62% ST/mũi) & gây Dễ Tổn Thương (+20% ST nhận trong 3.5s).' },
+  longbow:      { name: 'Thiên Vũ Bão Tên',       cooldown: 4.8, effectKey: 'arrow_rain_t3',    color: '#10b981', chainCast: 0.30, desc: 'Hồi chiêu 4.8s: 6 đợt mưa tên ngọc lục bảo (78% ST/đợt, chậm 45%) kết thúc bằng 1 mũi xuyên tâm cực đại!' },
+  patroller:    { name: 'Phát Bắn Xuyên Tâm',     cooldown: 4.9, effectKey: 'snipe_shot',       color: '#7dd3fc', chainCast: 0.25, desc: 'Hồi chiêu 4.9s: khóa tia ngắm kẻ địch nhiều máu nhất, bắn 280% ST (bỏ qua khiên) & đánh dấu +25% ST nhận.' },
+  deadeye:      { name: 'Tuyệt Sát Thiện Xạ',     cooldown: 4.5, effectKey: 'deadeye_shot',     color: '#fde047', chainCast: 0.35, desc: 'Hồi chiêu 4.5s: bắn xuyên tâm 355% ST (+40% nếu địch ≤35% HP, bỏ qua khiên) rồi NẢY SANG kẻ thấp máu nhất (175% ST)!' },
   // Pháp Sư
-  shaman:       { name: 'Tinh Vân Hắc Động',    cooldown: 6.5, effectKey: 'black_hole',    color: '#c084fc', chainCast: 0.25, desc: 'Hồi chiêu 6.5s: Hắc Động hút cụm địch rồi nổ gây 185% ST phép diện rộng. Hạ địch hoàn 25% hồi chiêu.' },
-  arch_shaman:  { name: 'Hố Đen Ngân Hà',       cooldown: 6.0, effectKey: 'black_hole_t3', color: '#e879f9', chainCast: 0.30, desc: 'Hồi chiêu 6.0s: Hố Đen cực đại hút mạnh & nổ gây 245% ST phép diện rộng. Hạ địch hoàn 30% hồi chiêu.' },
-  frost_sage:   { name: 'Bão Băng Tê Cóng',     cooldown: 5.2, effectKey: 'frost_nova',    color: '#67e8f9', chainCast: 0.20, desc: 'Hồi chiêu 5.2s: nổ băng diện rộng (135px), gây 140% ST phép & đóng băng/làm chậm mạnh 45% trong 3.2s.' },
-  undine:       { name: 'Cực Hàn Vĩnh Cửu',     cooldown: 4.8, effectKey: 'frost_nova_t3', color: '#22d3ee', chainCast: 0.25, desc: 'Hồi chiêu 4.8s: đại địa băng giá (155px), gây 185% ST phép, choáng 0.8s & làm chậm 50% trong 3.8s.' },
+  shaman:       { name: 'Mưa Sao Băng',           cooldown: 5.8, effectKey: 'meteor_shower',    color: '#e879f9', chainCast: 0.25, desc: 'Hồi chiêu 5.8s: triệu hồi 3 thiên thạch tinh tú rơi xuống cụm địch (105% ST phép/quả + thiêu đốt).' },
+  arch_shaman:  { name: 'Hố Đen Ngân Hà',         cooldown: 5.8, effectKey: 'black_hole_t3',    color: '#c084fc', chainCast: 0.30, desc: 'Hồi chiêu 5.8s: Hố Đen cực đại hút địch, giáng 3 tia sét quỹ đạo trong lúc hút rồi nổ tung 260% ST phép!' },
+  frost_sage:   { name: 'Bão Băng Tê Cóng',       cooldown: 5.1, effectKey: 'frost_nova',       color: '#67e8f9', chainCast: 0.20, desc: 'Hồi chiêu 5.1s: nổ băng (145px), gây 145% ST phép, làm chậm 48% & Đóng Giòn (+18% ST nhận 3.2s).' },
+  undine:       { name: 'Cực Hàn Vĩnh Cửu',       cooldown: 4.7, effectKey: 'frost_nova_t3',    color: '#22d3ee', chainCast: 0.25, desc: 'Hồi chiêu 4.7s: gai băng đại địa (165px), 195% ST phép, đóng băng choáng 1.1s, chậm 55%, +25% ST nhận & giáp nhẹ.' },
   // Kỵ Sĩ
-  charger:      { name: 'Địa Chấn Thiết Kỵ',    cooldown: 4.8, effectKey: 'cavalry_slam',  color: '#7dd3fc', chainCast: 0,    desc: 'Hồi chiêu 4.8s: xung kích gây 170% ST + choáng 0.9s & đẩy lùi kẻ áp sát + giáp 14% HP.' },
-  heavy_cav:    { name: 'Nghiền Nát Hoàng Đế',  cooldown: 4.4, effectKey: 'cavalry_slam_t3',color: '#38bdf8',chainCast: 0,    desc: 'Hồi chiêu 4.4s: chấn động lớn gây 215% ST + choáng 1.3s, đẩy lùi & giáp 22% HP.' },
-  axe_cav:      { name: 'Huyết Chiến Xung Phong',cooldown: 4.4,effectKey: 'blood_charge',  color: '#fb7185', chainCast: 0.25, desc: 'Hồi chiêu 4.4s: trả 8% HP hiện tại để lướt xuyên địch gây 230% ST kỹ năng & +45% tốc đánh (3s).' },
-  raging_cav:   { name: 'Huyết Lôi Cuồng Bạo',  cooldown: 4.0, effectKey: 'blood_charge_t3',color: '#f43f5e',chainCast: 0.30, desc: 'Hồi chiêu 4.0s: trả 10% HP hiện tại để lướt xuyên địch gây 295% ST kỹ năng, +55% tốc đánh & hạ địch hoàn 30% CD.' },
+  charger:      { name: 'Địa Chấn Thiết Kỵ',      cooldown: 4.8, effectKey: 'cavalry_slam',     color: '#7dd3fc', chainCast: 0,    desc: 'Hồi chiêu 4.8s: xung kích gây 175% ST + choáng 1.0s, đẩy lùi, giáp 16% HP & KHIÊU KHÍCH địch gần.' },
+  heavy_cav:    { name: 'Nghiền Nát Hoàng Đế',    cooldown: 4.4, effectKey: 'cavalry_slam_t3',  color: '#fde047', chainCast: 0,    desc: 'Hồi chiêu 4.4s: đại chấn động 225% ST + choáng 1.4s, đẩy lùi & tạo giáp 16% HP cho bản thân + tiền tuyến!' },
+  axe_cav:      { name: 'Huyết Chiến Xung Phong', cooldown: 4.3, effectKey: 'blood_charge',     color: '#fb7185', chainCast: 0.25, desc: 'Hồi chiêu 4.3s: hy sinh 7% HP hiện tại → lướt gây 235% ST + CHẢY MÁU 3.5s & +50% tốc đánh (3s).' },
+  raging_cav:   { name: 'Huyết Lôi Cuồng Bạo',    cooldown: 3.9, effectKey: 'blood_charge_t3',  color: '#f43f5e', chainCast: 0.30, desc: 'Hồi chiêu 3.9s: hy sinh 8% HP → lướt 295% ST, giật sét 2 địch, CHẢY MÁU + choáng 0.6s & +60% tốc đánh!' },
   // Thiết Chùy
-  templar:      { name: 'Thánh Lệnh Hộ Thể',    cooldown: 5.8, effectKey: 'guardian_oath', color: '#fde047', chainCast: 0,    desc: 'Hồi chiêu 5.8s: tạo khiên = 22% HP tối đa cho bản thân & 2 đồng minh thấp máu nhất + giảm 20% ST nhận (3.2s).' },
-  citadel_pal:  { name: 'Pháo Đài Bất Tử',      cooldown: 5.2, effectKey: 'guardian_oath_t3',color:'#facc15',chainCast: 0,    desc: 'Hồi chiêu 5.2s: tạo khiên = 32% HP tối đa cho bản thân & 3 đồng minh thấp máu nhất + giảm 25% ST nhận (3.8s).' },
-  inquisitor:   { name: 'Búa Trời Trừng Phạt',  cooldown: 5.2, effectKey: 'hammer_aoe',    color: '#fbbf24', chainCast: 0.20, desc: 'Hồi chiêu 5.2s: giáng búa (130px) gây 220% ST kỹ năng + choáng 1.4s. Hạ địch hoàn 20% hồi chiêu.' },
-  judicator:    { name: 'Thiên Phạt Phán Quyết',cooldown: 4.6, effectKey: 'hammer_aoe_t3', color: '#fef08a', chainCast: 0.25, desc: 'Hồi chiêu 4.6s: đại thiên phạt (150px) gây 285% ST kỹ năng + choáng 1.6s. Hạ địch hoàn 25% hồi chiêu.' },
+  templar:      { name: 'Thánh Lệnh Hộ Thể',      cooldown: 5.6, effectKey: 'guardian_oath',    color: '#fde047', chainCast: 0,    desc: 'Hồi chiêu 5.6s: khiên 24% HP cho bản thân & 2 đồng minh thấp máu nhất, giảm 20% ST & GIẢI ĐỘC/CHẬM.' },
+  citadel_pal:  { name: 'Pháo Đài Bất Tử',        cooldown: 5.0, effectKey: 'guardian_oath_t3', color: '#facc15', chainCast: 0,    desc: 'Hồi chiêu 5.0s: khiên 35% HP cho 4 đồng minh, giải hiệu ứng & NỔ VÒM VÀNG (130% ST + đẩy lùi) quanh khiên!' },
+  inquisitor:   { name: 'Xích Thiên Phạt',        cooldown: 5.0, effectKey: 'judgment_chains',  color: '#fbbf24', chainCast: 0.20, desc: 'Hồi chiêu 5.0s: xiềng xích ánh sáng trói tối đa 3 địch (210% ST, choáng 1.2s & Dễ Tổn Thương +20%).' },
+  judicator:    { name: 'Thiên Phạt Phán Quyết',  cooldown: 4.5, effectKey: 'hammer_aoe_t3',    color: '#fef08a', chainCast: 0.25, desc: 'Hồi chiêu 4.5s: thập tự thiên phạt (155px) 290% ST + choáng 1.6s, hành quyết địch ≤15% HP & hồi 10% ST cho đồng minh!' },
   // Tư Tế
-  healer:       { name: 'Thánh Quang Cứu Rỗi',  cooldown: 5.6, effectKey: 'sanctuary',     color: '#4ade80', chainCast: 0,    desc: 'Hồi chiêu 5.6s: cột sáng (145px) hồi 185% Công Phép + 18% HP đã mất, giải độc/chậm & đẩy lùi địch.' },
-  high_priest:  { name: 'Đại Thánh Quang',      cooldown: 5.0, effectKey: 'sanctuary_t3',  color: '#86efac', chainCast: 0,    desc: 'Hồi chiêu 5.0s: cột sáng toàn đội (175px) hồi 230% Công Phép + 22% HP đã mất, giải độc/chậm & tạo giáp nhẹ!' },
-  oracle:       { name: 'Rừng Cổ Thụ',          cooldown: 5.2, effectKey: 'elderwood',     color: '#22c55e', chainCast: 0.20, desc: 'Hồi chiêu 5.2s: hồi 120% Công Phép cho đồng minh gần nhất & triệu hồi dây leo gây 135% ST phép + độc 3s.' },
-  druid_king:   { name: 'Sinh Mệnh Cổ Thụ',     cooldown: 4.8, effectKey: 'elderwood_t3',  color: '#16a34a', chainCast: 0.25, desc: 'Hồi chiêu 4.8s: hồi 165% Công Phép cho cả nhóm & dây leo gây 180% ST phép + độc mạnh 3.5s.' },
+  healer:       { name: 'Vòng Sáng Thánh Ân',     cooldown: 5.4, effectKey: 'holy_blessing',    color: '#4ade80', chainCast: 0,    desc: 'Hồi chiêu 5.4s: cột sáng (150px) hồi 195% Công Phép + 20% HP mất, giải độc/chậm & CHÚC PHÚC +20% Công (3s).' },
+  high_priest:  { name: 'Đại Thánh Quang',        cooldown: 4.9, effectKey: 'sanctuary_t3',     color: '#86efac', chainCast: 0,    desc: 'Hồi chiêu 4.9s: cột sáng toàn đội (185px) hồi 240% Công Phép + 24% HP mất, khiên 14% HP & +28% Công (3.5s)!' },
+  oracle:       { name: 'Rừng Cổ Thụ',            cooldown: 5.1, effectKey: 'elderwood',        color: '#22c55e', chainCast: 0.20, desc: 'Hồi chiêu 5.1s: hồi 125% Công Phép cho đồng minh thấp máu & dây leo 140% ST phép + độc mạnh + chậm 45%.' },
+  druid_king:   { name: 'Sinh Mệnh Cổ Thụ',       cooldown: 4.7, effectKey: 'elderwood_t3',     color: '#16a34a', chainCast: 0.25, desc: 'Hồi chiêu 4.7s: hồi CẢ ĐỘI 175% Công Phép & rừng gai 195% ST phép, độc 4s, trói choáng 0.7s & chậm 50%!' },
   // Hề Vương
-  trickster:    { name: 'Vũ Điệu Bài Ma',       cooldown: 4.6, effectKey: 'fate_cards',    color: '#f472b6', chainCast: 0.25, desc: 'Hồi chiêu 4.6s: phóng 4 lá bài định mệnh (135% ST phép/lá) gây khống chế + buff tốc đánh toàn đội.' },
-  illusionist:  { name: 'Ảo Ảnh Định Mệnh',     cooldown: 4.2, effectKey: 'fate_cards_t3', color: '#e879f9', chainCast: 0.30, desc: 'Hồi chiêu 4.2s: phóng 5 lá bài (160% ST phép/lá) gây khống chế mạnh + buff tốc đánh toàn đội 3.2s!' },
-  tamer:        { name: 'Hiệu Lệnh Rạp Xiếc',   cooldown: 5.5, effectKey: 'circus_rally',  color: '#fb7185', chainCast: 0,    desc: 'Hồi chiêu 5.5s: toàn đội +25% tốc đánh (3s), hồi nhẹ 95% Công Phép & giáp 10% HP cho đồng minh thấp máu.' },
-  ringmaster:   { name: 'Màn Diễn Hoàng Kim',   cooldown: 5.0, effectKey: 'circus_rally_t3',color:'#fde047',chainCast: 0,    desc: 'Hồi chiêu 5.0s: toàn đội +35% tốc đánh (3.5s), hồi 130% Công Phép & giáp 16% HP toàn đội!' }
+  trickster:    { name: 'Vũ Điệu Bài Ma',         cooldown: 4.6, effectKey: 'trickster_cards',  color: '#f472b6', chainCast: 0.25, desc: 'Hồi chiêu 4.6s: phóng 5 lá bài ma thuật (120% ST/lá), random Choáng/Độc/Chậm & +22% tốc đánh toàn đội!' },
+  illusionist:  { name: 'Ảo Ảnh Định Mệnh',       cooldown: 4.2, effectKey: 'fate_cards_t3',    color: '#e879f9', chainCast: 0.30, desc: 'Hồi chiêu 4.2s: 7 lá bài đa sắc (145% ST/lá, chí mạng!) khống chế +28% tốc toàn đội & cướp 15 🪙 (1×/vòng).' },
+  tamer:        { name: 'Hiệu Lệnh Rạp Xiếc',     cooldown: 5.2, effectKey: 'circus_rally',     color: '#fb7185', chainCast: 0,    desc: 'Hồi chiêu 5.2s: toàn đội +28% tốc đánh (3.2s), hồi 100% Công, khiên 12% đồng minh thấp máu & ném VÒNG LỬA (135% ST).' },
+  ringmaster:   { name: 'Màn Diễn Hoàng Kim',     cooldown: 4.8, effectKey: 'circus_rally_t3',  color: '#fde047', chainCast: 0,    desc: 'Hồi chiêu 4.8s: toàn đội +38% tốc & +18% Công (4s), hồi 140% Công, khiên 18% & bắn PHÁO HOA 3 mục tiêu (180% ST)!' }
 };
 
 function getUnitSkillSpec(u, cachedStats = null) {
@@ -2873,7 +3249,8 @@ function getUnitStats(u) {
   }
 
   const maxHp = Math.max(20, Math.round(u.baseHp + bonusHp));
-  const atk = Math.max(5, Math.round(u.baseAtk + bonusAtk + (atkType === 'phys' ? gearPhys : gearMagic)));
+  const atkBuff = (u.atkBuffTimer || 0) > 0 ? (u.atkBuffMult || 1.2) : 1;
+  const atk = Math.max(5, Math.round((u.baseAtk + bonusAtk + (atkType === 'phys' ? gearPhys : gearMagic)) * atkBuff));
   const spd = Math.max(0.35, Number((u.baseSpd + bonusSpd).toFixed(2)));
   return {
     maxHp, atk, spd, range: u.range || def.range || 54, dmgMult,
@@ -2902,6 +3279,9 @@ function reviveAllUnitsToStartPos() {
   state.combatTime = 0;
   state.overtimeActive = false;
   state.overtimeMult = 1;
+  if (typeof DECALS !== 'undefined') DECALS.length = 0;
+  if (typeof KILL_COMBO !== 'undefined') { KILL_COMBO.count = 0; KILL_COMBO.timer = 0; }
+  if (typeof hitstopTimer !== 'undefined') hitstopTimer = 0;
   state.units.forEach((u) => {
     if (!Array.isArray(u.unitTraits)) u.unitTraits = [rollUnitTrait([], false)].filter(Boolean);
     u.deadInCombat = false;
@@ -2919,10 +3299,17 @@ function reviveAllUnitsToStartPos() {
     u.fervorStacks = 0;
     u.fervorTimer = 0;
     u.forestRegenDone = false;
+    u.tauntTimer = 0;
+    u.atkBuffTimer = 0;
+    u.atkBuffMult = 1;
+    u.reflectTimer = 0;
+    u.reflectPct = 0;
+    u.jesterGoldStolen = false;
     const st = getUnitStats(u);
     const spec = getUnitSkillSpec(u);
     u.maxHp = st.maxHp;
     u.hp = st.maxHp;
+    u.hpGhost = st.maxHp;
     u.stunTimer = 0; u.poisonTimer = 0; u.poisonDps = 0; u.slowTimer = 0;
     u.flashTimer = 0;
     u.atkCooldown = 0.35;
@@ -3098,11 +3485,16 @@ function processNextPromotionPrompt() {
     const card = document.createElement('div');
     card.className = 'promo-card';
     card.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-        <div style="font-size:15px;font-weight:900;color:#fde047;">${next.targetStar === 3 ? '👑' : '⚔️'} ${opt.name}</div>
-        <span class="trait-pill" style="border-color:#c084fc;color:#e9d5ff;">${opt.role}</span>
+      <div style="display:flex;gap:10px;align-items:center;">
+        <canvas class="pixel-canvas promo-preview-cnv" width="80" height="80" style="background:#070d19;border:2px solid ${next.targetStar === 3 ? '#fde047' : '#38bdf8'};border-radius:8px;flex-shrink:0;"></canvas>
+        <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+            <div style="font-size:15px;font-weight:900;color:#fde047;">${next.targetStar === 3 ? '👑' : '⚔️'} ${opt.name}</div>
+            <span class="trait-pill" style="border-color:#c084fc;color:#e9d5ff;">${opt.role}</span>
+          </div>
+          <div style="font-size:11px;color:#7dd3fc;">⚜️ Quân đoàn: <b>${opt.faction}</b></div>
+        </div>
       </div>
-      <div style="font-size:11px;color:#7dd3fc;">⚜️ Quân đoàn: <b>${opt.faction}</b></div>
       <div style="font-size:11px;color:#cbd5e1;line-height:1.6;background:#070d19;border-radius:7px;padding:7px;">
         ❤️ HP gốc: <b>${newHp}</b> ${arrow(curHp, newHp)}<br/>
         🗡️ Công gốc: <b>${newAtk}</b> ${arrow(curAtk, newAtk)}<br/>
@@ -3120,6 +3512,8 @@ function processNextPromotionPrompt() {
     btn.onclick = () => confirmPromotionChoice(u.id, next.targetStar, opt);
     card.appendChild(btn);
     choicesWrap.appendChild(card);
+    const pCnv = card.querySelector('.promo-preview-cnv');
+    if (pCnv) renderSpriteToCanvas(pCnv, `${u.defId}:${opt.id}`, 76);
   });
 
   document.getElementById('promotionModal').classList.add('open');
@@ -4617,6 +5011,14 @@ let lastTime = performance.now();
 
 function onHeroKillEnemy(u, target) {
   if (!u || !target) return;
+  if (typeof triggerHitstop === 'function') triggerHitstop(target.isBoss ? 0.08 : 0.032);
+  if (typeof KILL_COMBO !== 'undefined') {
+    KILL_COMBO.count = (KILL_COMBO.timer > 0 ? KILL_COMBO.count : 0) + 1;
+    KILL_COMBO.timer = 4.2;
+    if (KILL_COMBO.count >= 2) {
+      state.effects.push({ x: target.x - 6, y: target.y - 26, text: `🔥 LIÊN SÁT ×${KILL_COMBO.count}!`, color: KILL_COMBO.count >= 5 ? '#fde047' : '#fb923c', life: 0.95, big: true });
+    }
+  }
   const odLv = getEffectiveImprintLv(u, 'overdrive');
   if (odLv > 0) u.overdriveReady = true;
   const uts = Array.isArray(u.unitTraits) ? u.unitTraits : [];
@@ -4682,14 +5084,15 @@ function applyHeroAttack(u, target, forcedDmg = null, skipHitCount = false) {
   const rawDmg = forcedDmg !== null ? Math.round(forcedDmg * (state.overtimeMult || 1)) : Math.round(st.atk * mult);
   const dmg = damageEnemy(target, rawDmg);
   state.combatStats.dmgDealt += dmg;
-  target.flashTimer = 0.1;
+  target.flashTimer = 0.11;
+  if (isCrit && forcedDmg === null && typeof triggerHitstop === 'function') triggerHitstop(0.024);
   AudioFX.hit();
 
   // Kết Liễu (Execute): hạ sát ngay quái thường thấp máu
   const exLv = getEffectiveImprintLv(u, 'execute');
   if (exLv > 0 && target.hp > 0 && !target.isBoss && target.hp / target.maxHp <= Math.min(0.20, 0.08 + exLv * 0.02)) {
     target.hp = 0;
-    state.effects.push({ x: target.x + 8, y: target.y - 12, text: '💀 KẾT LIỄU!', color: '#fb7185', life: 0.75 });
+    state.effects.push({ x: target.x + 8, y: target.y - 12, text: '💀 KẾT LIỄU!', color: '#fb7185', life: 0.75, big: true });
   }
 
   // Hiệu ứng trúng đòn
@@ -4699,13 +5102,14 @@ function applyHeroAttack(u, target, forcedDmg = null, skipHitCount = false) {
   else if (u.defId === 'lancer') spawnHitImpactEffect(target.x + 24, target.y + 24, 'lancer', '#38bdf8');
   else if (u.defId === 'summoner') spawnHitImpactEffect(target.x + 24, target.y + 24, 'summoner', '#4ade80');
 
-  spawnParticles(target.x + 22, target.y + 22, isCrit ? '#facc15' : '#e0f2fe', isCrit ? 9 : 5, 65);
+  spawnParticles(target.x + 22, target.y + 22, isCrit ? '#facc15' : '#e0f2fe', isCrit ? 11 : 5, isCrit ? 90 : 65);
   state.effects.push({
     x: target.x + 18,
     y: target.y + 8,
     text: isCrit && forcedDmg === null ? `-${dmg}!` : `-${dmg}`,
     color: isCrit && forcedDmg === null ? '#fde047' : (getAtkType(u.defId) === 'magic' ? '#e9d5ff' : '#f8fafc'),
-    life: 0.65
+    life: isCrit ? 0.78 : 0.65,
+    big: isCrit && forcedDmg === null
   });
 
   // Hút Máu (Lifesteal) — giảm 50% trong Hiệp Phụ (Overtime)
@@ -4773,6 +5177,7 @@ function applyHeroAttack(u, target, forcedDmg = null, skipHitCount = false) {
 // ================= KỸ NĂNG KẺ THÙ =================
 function damageEnemy(e, dmg) {
   if (e.spriteKey === 'siege_golem') dmg = Math.round(dmg * 0.8); // Giáp Đá Cứng Cáp
+  if ((e.vulnTimer || 0) > 0) dmg = Math.round(dmg * (e.vulnMult || 1.2));
   if (e.shield > 0) {
     const ab = Math.min(e.shield, dmg);
     e.shield -= ab; dmg -= ab;
@@ -4782,12 +5187,13 @@ function damageEnemy(e, dmg) {
   return dmg;
 }
 
-function hurtHero(u, dmg, color = '#fb7185', tag = '') {
+function hurtHero(u, dmg, color = '#fb7185', tag = '', attacker = null) {
   if ((u.invulnTimer || 0) > 0) {
     state.effects.push({ x: u.x + 12, y: u.y - 4, text: 'BẤT TỬ!', color: '#fde047', life: 0.45 });
     return;
   }
-  dmg = Math.max(1, Math.round(dmg * (state.overtimeMult || 1)));
+  const rawIncoming = Math.max(1, Math.round(dmg * (state.overtimeMult || 1)));
+  dmg = rawIncoming;
   if (u.dmgReduceTimer > 0) dmg = Math.max(1, Math.round(dmg * 0.8));
   if (u.promoPassive && u.promoPassive.dmgReduce > 0) {
     dmg = Math.max(1, Math.round(dmg * (1 - u.promoPassive.dmgReduce)));
@@ -4797,6 +5203,18 @@ function hurtHero(u, dmg, color = '#fb7185', tag = '') {
   if (blkLv > 0 && Math.random() < Math.min(0.35, 0.12 + blkLv * 0.04)) {
     state.effects.push({ x: u.x + 12, y: u.y - 4, text: '🛡️ ĐỠ!', color: '#bae6fd', life: 0.5 });
     return;
+  }
+  // Phản Đòn Thánh Kỵ (Reflect)
+  if (attacker && attacker.hp > 0 && (u.reflectTimer || 0) > 0 && (u.reflectPct || 0) > 0) {
+    const refDmg = Math.max(1, Math.round(rawIncoming * u.reflectPct));
+    const wasEAlive = attacker.hp > 0;
+    CUR_ATK = u;
+    const realRef = damageEnemy(attacker, refDmg);
+    CUR_ATK = null;
+    state.combatStats.dmgDealt += realRef;
+    attacker.flashTimer = 0.08;
+    state.effects.push({ x: attacker.x + 12, y: attacker.y - 6, text: `-${realRef}↩`, color: '#93c5fd', life: 0.55 });
+    if (wasEAlive && attacker.hp <= 0) onHeroKillEnemy(u, attacker);
   }
   if (typeof statAdd === 'function') statAdd('tank', u, dmg);
   if (u.armor > 0) {
@@ -4844,13 +5262,13 @@ function enemyAttack(e, t, alive) {
     e.skillCd = e.skillCdMax || 5.0;
   }
   if (k === 'bandit' && skill) {
-    hurtHero(t, e.atk * 1.35, '#f97316', '🪓');
+    hurtHero(t, e.atk * 1.35, '#f97316', '🪓', e);
     t.slowTimer = 2.0;
     state.effects.push({ kind: 'ring', x: t.x + 24, y: t.y + 30, radius: 14, maxRadius: 52, color: '#f97316', life: 0.35, maxLife: 0.35 });
     return;
   }
   if (k === 'blackguard') {
-    hurtHero(t, e.atk);
+    hurtHero(t, e.atk, '#fb7185', '', e);
     if (skill) {
       e.shield = Math.round(e.maxHp * 0.15); e.shieldTimer = 3;
       state.effects.push({ kind: 'ring', x: e.x + 26, y: e.y + 30, radius: 14, maxRadius: 60, color: '#a78bfa', life: 0.4, maxLife: 0.4 });
@@ -4866,7 +5284,7 @@ function enemyAttack(e, t, alive) {
   }
   if (k === 'plague_priest') { enemyShoot(e, t, e.atk, '#84cc16', null); return; }
   if (k === 'siege_golem' && skill) {
-    hurtHero(t, e.atk, '#fbbf24', '💥');
+    hurtHero(t, e.atk, '#fbbf24', '💥', e);
     let melee = true;
     try { melee = getUnitStats(t).range <= 95; } catch (_) {}
     if (melee) {
@@ -4879,13 +5297,13 @@ function enemyAttack(e, t, alive) {
     spawnParticles(t.x + 24, t.y + 30, '#a8a29e', 12, 80);
     return;
   }
-  hurtHero(t, e.atk);
+  hurtHero(t, e.atk, '#fb7185', '', e);
 }
 
 function onEnemyProjectileHit(p, u) {
-  hurtHero(u, p.dmg, p.kind === 'curse' ? '#c084fc' : (p.kind === 'poison_arrow' ? '#10b981' : '#fb7185'), p.kind === 'curse' ? '🩸' : '');
+  const owner = state.enemies.find(en => en.id === p.ownerId && en.hp > 0) || null;
+  hurtHero(u, p.dmg, p.kind === 'curse' ? '#c084fc' : (p.kind === 'poison_arrow' ? '#10b981' : '#fb7185'), p.kind === 'curse' ? '🩸' : '', owner);
   if (p.kind === 'curse') {
-    const owner = state.enemies.find(en => en.id === p.ownerId && en.hp > 0);
     if (owner) {
       const otHeal = state.overtimeActive ? 0.5 : 1;
       const heal = Math.round(p.dmg * 0.5 * otHeal);
@@ -4908,7 +5326,7 @@ function assassinStrike(e, alive) {
   e.y = Math.max(ARENA.FLOOR_TOP, Math.min(ARENA.FLOOR_BOTTOM, t.y));
   e.faceRight = true;
   e.weaponAnimMax = 0.3; e.weaponAnimTimer = 0.3;
-  hurtHero(t, e.atk * 1.65, '#c084fc', '🗡️!');
+  hurtHero(t, e.atk * 1.65, '#c084fc', '🗡️!', e);
   spawnParticles(t.x + 22, t.y + 22, '#c084fc', 14, 90);
   e.skillReady = false;
   e.skillCd = e.skillCdMax || 4.5;
@@ -4971,6 +5389,11 @@ function updateSimulation(rawDt) {
     if (u.flashTimer > 0) u.flashTimer -= dt;
     if (u.weaponAnimTimer > 0) u.weaponAnimTimer = Math.max(0, u.weaponAnimTimer - dt);
     if (u.bowPullTimer > 0) u.bowPullTimer = Math.max(0, u.bowPullTimer - dt);
+    if ((u.tauntTimer || 0) > 0) u.tauntTimer = Math.max(0, u.tauntTimer - dt);
+    if ((u.atkBuffTimer || 0) > 0) { u.atkBuffTimer = Math.max(0, u.atkBuffTimer - dt); if (u.atkBuffTimer <= 0) u.atkBuffMult = 1; }
+    if ((u.reflectTimer || 0) > 0) { u.reflectTimer = Math.max(0, u.reflectTimer - dt); if (u.reflectTimer <= 0) u.reflectPct = 0; }
+    if (u.hpGhost == null || u.hpGhost < u.hp) u.hpGhost = u.hp;
+    else if (u.hpGhost > u.hp) u.hpGhost = Math.max(u.hp, u.hpGhost - (u.maxHp * 0.55) * dt);
     u.isMoving = false;
   });
   state.enemies.forEach(e => {
@@ -4979,12 +5402,20 @@ function updateSimulation(rawDt) {
     if (e.flashTimer > 0) e.flashTimer -= dt;
     if (e.weaponAnimTimer > 0) e.weaponAnimTimer = Math.max(0, e.weaponAnimTimer - dt);
     if (e.stunTimer > 0) e.stunTimer -= dt;
+    if ((e.vulnTimer || 0) > 0) { e.vulnTimer = Math.max(0, e.vulnTimer - dt); if (e.vulnTimer <= 0) e.vulnMult = 1; }
     if (e.poisonTimer > 0 && e.hp > 0) {
       const pDmg = e.poisonDps * dt;
       e.poisonTimer -= dt;
       e.hp -= pDmg;
       state.combatStats.dmgDealt += pDmg;
       if (e.poisonOwner && typeof statAdd === 'function') statAdd('dmg', e.poisonOwner, pDmg);
+    }
+    if ((e.bleedTimer || 0) > 0 && e.hp > 0) {
+      const bDmg = (e.bleedDps || 0) * dt;
+      e.bleedTimer -= dt;
+      e.hp -= bDmg;
+      state.combatStats.dmgDealt += bDmg;
+      if (e.bleedOwner && typeof statAdd === 'function') statAdd('dmg', e.bleedOwner, bDmg);
     }
   });
 
@@ -5101,14 +5532,15 @@ function updateSimulation(rawDt) {
       triggerHeroWeaponAnim(u, u.defId === 'archer');
       if (st.range > 95) {
         if (u.defId === 'mage') {
-          spawnMagicCircleEffect(nearestEnemy.x + 24, nearestEnemy.y + 24, 42, '#c084fc');
+          spawnMagicCircleEffect(nearestEnemy.x + 24, nearestEnemy.y + 24, 42, u.subClassId === 'frost_sage' ? '#67e8f9' : '#c084fc');
         }
+        const evoCol = u.star >= 3 ? EVO_SPRITE_DEFS[u.tier3Id]?.p1 : (u.star === 2 ? EVO_SPRITE_DEFS[u.subClassId]?.p1 : null);
         state.projectiles.push({
           x: u.faceRight === false ? u.x + 12 : u.x + 36, y: u.y + 24,
           targetId: nearestEnemy.id, unitId: u.id,
-          color: u.defId === 'archer' ? '#34d399' : (u.defId === 'jester' ? '#f472b6' : '#c084fc'),
+          color: evoCol || (u.defId === 'archer' ? '#34d399' : (u.defId === 'jester' ? '#f472b6' : '#c084fc')),
           isArrow: u.defId === 'archer',
-          speed: u.defId === 'jester' ? 390 : 350
+          speed: u.defId === 'jester' ? 400 : (u.subClassId === 'patroller' ? 440 : 360)
         });
       } else {
         applyHeroAttack(u, nearestEnemy);
@@ -5151,18 +5583,26 @@ function updateSimulation(rawDt) {
     if (e.isBoss) {
       e.bossCd = Math.max(0, (e.bossCd ?? e.skillCdMax) - dt);
       e.skillCd = e.bossCd;
+      if (e.bossCd > 0 && e.bossCd <= 0.75 && aliveUnits.length > 0 && !e.telegraphPos) {
+        const ch = findCrowdedAoeCenter(aliveUnits, e.isMythicBoss ? 140 : 115);
+        e.telegraphPos = { x: ch.x, y: ch.y, r: e.isMythicBoss ? 140 : 115 };
+      }
       if (e.bossCd <= 0 && aliveUnits.length > 0) {
         e.bossCd = e.skillCdMax || (e.isMythicBoss ? 3.8 : 4.5);
         e.skillCd = e.bossCd;
         e.weaponAnimMax = 0.34;
         e.weaponAnimTimer = 0.34;
-        const crowdHero = findCrowdedAoeCenter(aliveUnits, e.isMythicBoss ? 140 : 115);
-        const slamRadius = e.isMythicBoss ? 140 : 115;
+        const slamRadius = e.telegraphPos ? e.telegraphPos.r : (e.isMythicBoss ? 140 : 115);
+        const crowdHero = e.telegraphPos ? { x: e.telegraphPos.x, y: e.telegraphPos.y } : findCrowdedAoeCenter(aliveUnits, slamRadius);
+        e.telegraphPos = null;
         const slamDmg = Math.round(e.atk * (e.isMythicBoss ? 1.85 : 1.55));
+        if (typeof triggerHitstop === 'function') triggerHitstop(0.04);
+        triggerScreenShake(e.isMythicBoss ? 7 : 5, 0.24);
+        if (typeof addDecal === 'function') addDecal(crowdHero.x, crowdHero.y + 18, slamRadius * 0.6, '#7f1d1d', 5.0);
         spawnMagicCircleEffect(crowdHero.x, crowdHero.y, slamRadius, e.isMythicBoss ? '#fde047' : '#fb7185');
-        spawnParticles(crowdHero.x, crowdHero.y, e.isMythicBoss ? '#fde047' : '#fb7185', 16, 85);
+        spawnParticles(crowdHero.x, crowdHero.y, e.isMythicBoss ? '#fde047' : '#fb7185', 22, 110);
         aliveUnits.forEach(au => {
-          if (Math.hypot((au.x + 22) - crowdHero.x, (au.y + 22) - crowdHero.y) <= slamRadius) hurtHero(au, slamDmg, '#fda4af', '💥');
+          if (Math.hypot((au.x + 22) - crowdHero.x, (au.y + 22) - crowdHero.y) <= slamRadius) hurtHero(au, slamDmg, '#fda4af', '💥', e);
         });
         if (e.isMythicBoss) summonRandomEnemy(e);
       }
@@ -5174,7 +5614,9 @@ function updateSimulation(rawDt) {
     }
 
     if (aliveUnits.length > 0) {
-      const targetU = findNearestEntity(e, aliveUnits);
+      // KHIÊU KHÍCH (Taunt): kẻ địch trong tầm 220px buộc phải nhắm vào Tank đang khiêu khích!
+      const taunters = aliveUnits.filter(u => (u.tauntTimer || 0) > 0 && Math.hypot(u.x - e.x, u.y - e.y) <= 220);
+      const targetU = taunters.length > 0 ? findNearestEntity(e, taunters) : findNearestEntity(e, aliveUnits);
       e.faceRight = targetU.x > e.x + 6;
       const bestD = Math.hypot(targetU.x - e.x, targetU.y - e.y);
       const assassinReady = e.spriteKey === 'shadow_assassin' && e.skillReady;
@@ -5879,6 +6321,8 @@ function drawHeroWeaponSwing(ctx, u, drawX, drawY, sizePx) {
   const flipCx = Math.round(drawX + sizePx * 0.5);
   const bx = Math.round(drawX + sizePx * 0.72);
   const by = Math.round(drawY + sizePx * 0.50);
+  const evoCfg = u.star >= 3 ? EVO_SPRITE_DEFS[u.tier3Id] : (u.star === 2 ? EVO_SPRITE_DEFS[u.subClassId] : null);
+  const pCol = evoCfg ? evoCfg.p1 : (u.defId === 'paladin' ? '#fde047' : (u.defId === 'archer' ? '#34d399' : (u.defId === 'mage' ? '#e879f9' : (u.defId === 'jester' ? '#f472b6' : '#38bdf8'))));
 
   ctx.save();
   if (facingLeft) {
@@ -5888,29 +6332,35 @@ function drawHeroWeaponSwing(ctx, u, drawX, drawY, sizePx) {
   if (u.defId === 'warrior' || u.defId === 'paladin') {
     const a1 = -1.1 + prog * 0.9;
     const a2 = -0.3 + prog * 1.4;
-    PX.slashArc(ctx, bx - 4, by, 22, a1, a2, 4, u.defId === 'paladin' ? '#fde047' : '#38bdf8');
-    PX.slashArc(ctx, bx - 4, by, 18, a1 + 0.15, a2, 2, '#ffffff');
+    const r = u.star >= 3 ? 28 : 22;
+    PX.slashArc(ctx, bx - 4, by, r, a1, a2, u.star >= 3 ? 5 : 4, pCol);
+    PX.slashArc(ctx, bx - 4, by, r - 4, a1 + 0.15, a2, 2, '#ffffff');
+    if (u.tier3Id === 'pirate_king' || u.tier3Id === 'judicator') {
+      PX.slashArc(ctx, bx - 4, by + 2, r - 2, -a2, -a1, 3, '#fde047');
+    }
   } else if (u.defId === 'mage') {
     const cy = by - 14 + Math.round(Math.sin(prog * Math.PI) * -6);
-    PX.star(ctx, bx + 6, cy, 2, '#e879f9');
+    PX.star(ctx, bx + 6, cy, u.star >= 3 ? 3 : 2, pCol);
+    if (u.star >= 2) PX.ellipseRing(ctx, bx + 6, cy, 10, 10, 2, evoCfg.p2);
   } else if (u.defId === 'summoner') {
     const cy = by - 14 - Math.round(Math.sin(prog * Math.PI) * 10);
-    PX.plus(ctx, bx + 4, cy, 2, '#fde047');
+    PX.plus(ctx, bx + 4, cy, u.star >= 3 ? 3 : 2, pCol);
   } else if (u.defId === 'archer') {
     const pullBack = pull ? 7 : Math.max(0, Math.round((1 - prog * 1.6) * 6));
-    PX.line(ctx, bx + 6, by - 10, bx - pullBack, by, 2, '#a7f3d0');
-    PX.line(ctx, bx - pullBack, by, bx + 6, by + 10, 2, '#a7f3d0');
+    PX.line(ctx, bx + 6, by - 10, bx - pullBack, by, 2, evoCfg ? evoCfg.p2 : '#a7f3d0');
+    PX.line(ctx, bx - pullBack, by, bx + 6, by + 10, 2, evoCfg ? evoCfg.p2 : '#a7f3d0');
     if (pull || prog < 0.45) {
       PX.raw(ctx, bx - pullBack, by - 1, 14, 2, '#d8cdb0');
-      PX.raw(ctx, bx - pullBack + 12, by - 2, 4, 4, '#34d399');
+      PX.raw(ctx, bx - pullBack + 12, by - 2, 4, 4, pCol);
     }
   } else if (u.defId === 'lancer') {
-    const thrust = Math.round(Math.sin(prog * Math.PI) * 14);
-    PX.raw(ctx, bx - 6 + thrust, by - 1, 24, 3, '#38bdf8');
-    PX.raw(ctx, bx + 16 + thrust, by - 3, 6, 7, '#e0f2fe');
+    const thrust = Math.round(Math.sin(prog * Math.PI) * (u.star >= 3 ? 18 : 14));
+    PX.raw(ctx, bx - 6 + thrust, by - 1, 24, u.star >= 3 ? 4 : 3, pCol);
+    PX.raw(ctx, bx + 16 + thrust, by - 3, 6, 7, evoCfg ? evoCfg.p2 : '#e0f2fe');
     PX.raw(ctx, bx + 20 + thrust, by - 1, 4, 3, '#ffffff');
   } else if (u.defId === 'jester') {
-    PX.card(ctx, bx + 8 + Math.round(prog * 12), by - 4 - Math.round(Math.sin(prog * Math.PI) * 6), prog, '#f472b6');
+    PX.card(ctx, bx + 8 + Math.round(prog * 12), by - 4 - Math.round(Math.sin(prog * Math.PI) * 6), prog * 2, pCol);
+    if (u.star >= 3) PX.card(ctx, bx + 4 + Math.round(prog * 10), by + 4 + Math.round(Math.sin(prog * Math.PI) * 5), -prog * 2, '#fde047');
   }
   ctx.restore();
 }
@@ -5927,6 +6377,13 @@ function drawStatusFX(ctx, ent, size, layer) {
   const t = performance.now() / 1000;
   const cx = Math.round(ent.x + size / 2), fy = Math.round(ent.y + size * 0.88), top = Math.round(ent.y + size * 0.04);
   if (layer === 'under') {
+    if ((ent.tauntTimer || 0) > 0) {
+      const rx = size * 0.56 + (Math.sin(t * 9) * 4);
+      PX.ellipseRing(ctx, cx, fy, rx, rx * 0.28, 3, (Math.floor(t * 8) % 2 === 0) ? '#fde047' : '#60a5fa', 2);
+    }
+    if ((ent.atkBuffTimer || 0) > 0) {
+      PX.ellipseRing(ctx, cx, fy, size * 0.48, size * 0.16, 2, '#facc15', 0);
+    }
     if ((ent.slowTimer || 0) > 0) {
       for (let k = 0; k < 2; k++) {
         const ph = (t * 1.4 + k / 2) % 1;
@@ -5955,6 +6412,21 @@ function drawStatusFX(ctx, ent, size, layer) {
         PX.raw(ctx, x, y, s, s, '#a3e635');
         PX.raw(ctx, x, y, 2, 2, '#ecfccb');
       }
+    }
+    if ((ent.bleedTimer || 0) > 0) {
+      for (let i = 0; i < 3; i++) {
+        const ph = (t * 1.5 + i * 0.33) % 1;
+        const x = cx - 10 + i * 10;
+        const y = top + 14 + ph * (size * 0.55);
+        PX.raw(ctx, x, y, 4, 6, '#e11d48');
+        PX.raw(ctx, x, y, 2, 2, '#fda4af');
+      }
+    }
+    if ((ent.vulnTimer || 0) > 0) {
+      PX.text(ctx, '💔', cx + size * 0.36, top + 8, '#f472b6', 12, 'center');
+    }
+    if ((ent.reflectTimer || 0) > 0) {
+      PX.hexRing(ctx, cx, ent.y + size * 0.5, size * 0.52, 2, (Math.floor(t * 7) % 2 === 0) ? '#93c5fd' : '#fde047', 1.0);
     }
     if ((ent.shield || 0) > 0 && (ent.shieldTimer || 0) > 0) {
       const R = size * 0.56, my = ent.y + size * 0.52;
@@ -6093,6 +6565,32 @@ function renderBattleCanvas() {
     }
   }
 
+  // Vết tích chiến trường trên mặt đá (Decals)
+  if (typeof DECALS !== 'undefined') {
+    for (const dc of DECALS) {
+      const da = Math.max(0, dc.life / dc.maxLife) * 0.42;
+      ctx.save();
+      ctx.globalAlpha = da;
+      PX.ellipseFill(ctx, dc.x, dc.y, dc.r, dc.r * 0.36, 4, dc.color);
+      PX.ellipseRing(ctx, dc.x, dc.y, dc.r * 0.85, dc.r * 0.30, 2, '#090612', 2);
+      ctx.restore();
+    }
+  }
+
+  // Cảnh báo vùng đánh AOE của Boss (Telegraph!)
+  for (const en of state.enemies) {
+    if (en.hp > 0 && en.isBoss && en.telegraphPos) {
+      const tp = en.telegraphPos;
+      const blink = clk % 2 === 0;
+      ctx.save();
+      ctx.globalAlpha = blink ? 0.82 : 0.48;
+      PX.ellipseFill(ctx, tp.x, tp.y + 14, tp.r * 0.88, tp.r * 0.36, 4, 'rgba(225, 29, 72, 0.25)');
+      PX.ellipseRing(ctx, tp.x, tp.y + 14, tp.r * 0.92, tp.r * 0.38, 3, blink ? '#fde047' : '#fb7185', 2);
+      PX.text(ctx, '⚠️ NÉ!', tp.x, tp.y - 12, '#fde047', 16, 'center');
+      ctx.restore();
+    }
+  }
+
   // Sắp xếp độ sâu theo Y
   const visibleUnits = state.units.filter(u => !u.deadInCombat && u.hp > 0);
   const drawList = [
@@ -6137,10 +6635,19 @@ function renderBattleCanvas() {
         PX.ellipseRing(ctx, cx, cy, sizePx * 0.44, 8, 2, (clk % 2 === 0) ? '#f472b6' : '#fde047', 2);
       }
 
+      // Hào quang bậc tiến hóa 2★ / 3★
+      if (u.star >= 3) {
+        const evoCfg = EVO_SPRITE_DEFS[u.tier3Id];
+        PX.ellipseRing(ctx, cx, cy, sizePx * 0.48, 9, 2, (clk % 2 === 0) ? '#fde047' : (evoCfg ? evoCfg.p1 : '#c084fc'), 2);
+      } else if (u.star === 2) {
+        const evoCfg = EVO_SPRITE_DEFS[u.subClassId];
+        PX.ellipseRing(ctx, cx, cy, sizePx * 0.42, 7, 2, evoCfg ? evoCfg.p1 : '#38bdf8', 0);
+      }
+
       const heroAnim = getHeroAnimState(u);
-      const hu = { x: drawX, y: drawY, slowTimer: u.slowTimer, poisonTimer: u.poisonTimer, stunTimer: u.stunTimer, shield: 0 };
+      const hu = { x: drawX, y: drawY, slowTimer: u.slowTimer, poisonTimer: u.poisonTimer, stunTimer: u.stunTimer, shield: 0, vulnTimer: 0, bleedTimer: 0, atkBuffTimer: u.atkBuffTimer, reflectTimer: u.reflectTimer, tauntTimer: u.tauntTimer };
       drawStatusFX(ctx, hu, sizePx, 'under');
-      drawCharacterModel(ctx, u.defId, drawX, drawY, sizePx, u.faceRight === false, u.flashTimer > 0, false, heroAnim.row, heroAnim.frame);
+      drawCharacterModel(ctx, getHeroVisualKey(u), drawX, drawY, sizePx, u.faceRight === false, u.flashTimer > 0, false, heroAnim.row, heroAnim.frame);
       drawHeroWeaponSwing(ctx, u, drawX, drawY, sizePx);
       drawStatusFX(ctx, hu, sizePx, 'over');
 
@@ -6148,11 +6655,14 @@ function renderBattleCanvas() {
         PX.text(ctx, '🩸 NUỐT!', cx, drawY - 26, '#fb7185', 16, 'center');
       }
 
-      // Thanh HP & Thanh kỹ năng kiểu pixel có viền đen sắc nét (dùng u.skillCdMax đã cache, tránh gọi getUnitSkillSpec mỗi frame!)
+      // Thanh HP có Ghost Drain + Thanh kỹ năng kiểu pixel sắc nét
       const bw = 54;
       const bx = Math.round(cx - bw / 2);
       const ratio = Math.max(0, Math.min(1, u.hp / u.maxHp));
-      PX.bar(ctx, bx, drawY - 10, bw, 5, ratio, ratio < 0.3 ? '#fb7185' : '#34d399');
+      const ghostRatio = Math.max(ratio, Math.min(1, (u.hpGhost != null ? u.hpGhost : u.hp) / u.maxHp));
+      PX.raw(ctx, bx - 1, drawY - 11, bw + 2, 7, '#090612');
+      if (ghostRatio > ratio) PX.raw(ctx, bx, drawY - 10, Math.round(bw * ghostRatio), 5, '#fef08a');
+      PX.raw(ctx, bx, drawY - 10, Math.round(bw * ratio), 5, ratio < 0.3 ? '#fb7185' : '#34d399');
 
       const cdMax = u.skillCdMax || (CLASS_SKILLS[u.defId]?.cooldown || 5.0);
       const cdRem = Math.max(0, typeof u.skillCd === 'number' ? u.skillCd : cdMax * 0.5);
@@ -6321,8 +6831,8 @@ function renderBattleCanvas() {
         PX.raw(ctx, fx.x1 + (fx.x2 - fx.x1) * q + wob, fx.y1 + (fx.y2 - fx.y1) * q - wob * 0.5, 4, 4, k % 2 ? '#fb7185' : '#be123c');
       }
     } else if (fx.text) {
-      const floatUp = Math.round((1 - alpha) * 14);
-      PX.text(ctx, fx.text, fx.x, fx.y - floatUp, fx.color || '#fde047', 16, 'left');
+      const floatUp = Math.round((1 - alpha) * (fx.big ? 22 : 14));
+      PX.text(ctx, fx.text, fx.x, fx.y - floatUp, fx.color || '#fde047', fx.big ? 20 : 16, 'left');
     }
   }
 
@@ -6345,6 +6855,21 @@ function renderBattleCanvas() {
     ctx.lineWidth = 2;
     ctx.strokeRect(boxX, boxY, boxW, 24);
     PX.text(ctx, label, cw / 2, boxY + 17, isOT ? '#fef08a' : '#f8fafc', 16, 'center');
+
+    // Huy hiệu Liên Sát (Kill Streak Combo)
+    if (typeof KILL_COMBO !== 'undefined' && KILL_COMBO.count >= 2 && KILL_COMBO.timer > 0) {
+      const kLabel = `🔥 LIÊN SÁT ×${KILL_COMBO.count}`;
+      ctx.font = `700 17px 'VT323', ui-monospace, monospace`;
+      const kw = Math.max(118, Math.ceil(ctx.measureText(kLabel).width) + 18);
+      const kx = Math.round(cw / 2 - kw / 2);
+      const ky = 38;
+      ctx.fillStyle = (clk % 2 === 0) ? '#7c2d12' : '#451a03';
+      ctx.fillRect(kx, ky, kw, 22);
+      ctx.strokeStyle = KILL_COMBO.count >= 5 ? '#fde047' : '#fb923c';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(kx, ky, kw, 22);
+      PX.text(ctx, kLabel, cw / 2, ky + 16, '#fef08a', 17, 'center');
+    }
   }
 
   ctx.restore();
@@ -6605,7 +7130,7 @@ function openHeroDetailModal(unitId) {
     </div>
   `;
 
-  renderSpriteToCanvas(document.getElementById('heroDetailCanvas'), u.defId, 100);
+  renderSpriteToCanvas(document.getElementById('heroDetailCanvas'), getHeroVisualKey(u), 100);
 
   const gearGrid = document.getElementById('heroDetailGearGrid');
   u.gears.forEach((g, idx) => {
@@ -6815,8 +7340,24 @@ function renderWaveSummary() {
     return;
   }
   const s = state.lastWaveSummary;
+  let mvpHtml = '';
+  if (typeof STATS === 'object') {
+    const score = {};
+    ['dmg', 'heal', 'tank'].forEach(k => {
+      Object.entries(STATS[k] || {}).forEach(([uid, o]) => {
+        if (!score[uid]) score[uid] = { defId: o.defId, v: 0 };
+        score[uid].v += (o.v || 0);
+      });
+    });
+    const best = Object.entries(score).sort((a, b) => b[1].v - a[1].v)[0];
+    if (best && best[1].v > 0) {
+      const unitObj = state.units.find(x => x.id === best[0]);
+      const mvpName = unitObj ? unitObj.name : (CLASS_NAME_VI[best[1].defId] || best[1].defId);
+      mvpHtml = ` • <span style="color:#fde047;">👑 MVP: <b>${mvpName}</b></span>`;
+    }
+  }
   banner.classList.add('visible');
-  banner.innerHTML = `📊 <b>Tổng kết Vòng ${s.wave}:</b> Hạ <b>${s.kills}</b> địch • Gây <b>${s.dmgDealt}</b> sát thương • Hồi <b>${s.healed}</b> HP • Nhận <b>+${s.goldEarned} 🪙</b> &amp; <b>+${s.essenceEarned} ✦</b>${s.bossBonus > 0 ? ` (gồm +${s.bossBonus} hạ boss)` : ''}.`;
+  banner.innerHTML = `📊 <b>Tổng kết Vòng ${s.wave}:</b> Hạ <b>${s.kills}</b> địch • Gây <b>${s.dmgDealt}</b> ST • Hồi <b>${s.healed}</b> HP • <b>+${s.goldEarned} 🪙</b> &amp; <b>+${s.essenceEarned} ✦</b>${s.bossBonus > 0 ? ` (+${s.bossBonus} boss)` : ''}${mvpHtml}.`;
 }
 
 function openRatesModal() {
@@ -6956,7 +7497,12 @@ function openShopModal() {
 }
 
 function closeModal(id) {
-  document.getElementById(id).classList.remove('open');
+  const el = document.getElementById(id);
+  if (el) el.classList.remove('open');
+  if (id === 'codexModal') {
+    const cg = document.getElementById('codexGrid');
+    if (cg) cg.innerHTML = '';
+  }
 }
 
 function updateUI() {
@@ -7014,6 +7560,8 @@ function updateUI() {
   const outOfSpins = !state.nextSpinFree && state.spinCountInWave >= maxSpins;
   spinBtn.disabled = lockActions || outOfSpins || state.gold < cost;
   document.getElementById('btnStartWave').disabled = lockActions || state.units.length === 0;
+  const autoFormEl = document.getElementById('btnAutoForm');
+  if (autoFormEl) autoFormEl.disabled = lockActions || state.units.length === 0;
   document.getElementById('btnSpeed').textContent = `Tốc độ: x${state.speedMult}`;
   document.getElementById('btnSound').textContent = AudioFX.isEnabled() ? '🔊' : '🔇';
 
@@ -7119,7 +7667,93 @@ document.getElementById('btnMachineBadge').addEventListener('click', () => {
   document.getElementById('machinePickModal').classList.add('open');
   updateUI();
 });
+function autoFormSquad() {
+  if (state.inCombat || state.isSpinning || state.gameOver || !state.units.length) return;
+  const tanks = [], bruisers = [], back = [];
+  state.units.forEach(u => {
+    const rng = u.range || getHeroBaseDef(u.defId).range || 54;
+    if (rng > 110) back.push(u);
+    else if (u.defId === 'paladin' || u.subClassId === 'soldier' || u.subClassId === 'charger' || u.subClassId === 'templar') tanks.push(u);
+    else bruisers.push(u);
+  });
+  const placeCol = (arr, xPos) => {
+    if (!arr.length) return;
+    const span = Math.max(0, ARENA.FLOOR_BOTTOM - ARENA.FLOOR_TOP);
+    arr.forEach((u, i) => {
+      const fy = arr.length === 1
+        ? (ARENA.FLOOR_TOP + span * 0.5)
+        : ARENA.FLOOR_TOP + 12 + (span - 24) * (i / (arr.length - 1));
+      u.homeX = Math.max(ARENA.MIN_X, Math.min(ARENA.DEPLOY_MAX_X - 24, xPos + (i % 2 === 1 ? -14 : 0)));
+      u.homeY = Math.max(ARENA.FLOOR_TOP, Math.min(ARENA.FLOOR_BOTTOM, fy));
+      u.x = u.homeX; u.y = u.homeY; u.faceRight = true;
+    });
+  };
+  placeCol(tanks, Math.min(ARENA.DEPLOY_MAX_X - 30, 395));
+  placeCol(bruisers, Math.min(ARENA.DEPLOY_MAX_X - 90, 295));
+  placeCol(back, Math.max(ARENA.MIN_X + 36, 145));
+  resolveEntityCollisions();
+  AudioFX.place();
+  addLog(`📐 Đã xếp đội hình chiến thuật (${tanks.length} Đỡ đòn • ${bruisers.length} Đấu sĩ • ${back.length} Tầm xa/Hỗ trợ).`, '#7dd3fc');
+  setSlotToast(`📐 Đã xếp đội hình tối ưu!`);
+  updateUI();
+}
+
+function openCodexModal() {
+  const wrap = document.getElementById('codexGrid');
+  if (!wrap) return;
+  wrap.innerHTML = '';
+  const heroIds = ['warrior', 'archer', 'mage', 'lancer', 'paladin', 'summoner', 'jester'];
+  heroIds.forEach(hid => {
+    const base = getHeroBaseDef(hid);
+    const bSkill = CLASS_SKILLS[hid];
+    const paths = PROMOTION_PATHS[hid] || [];
+    const block = document.createElement('div');
+    block.style.cssText = 'background:#0b1222;border:1.5px solid #475569;border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px;';
+    const forms = [
+      { key: hid, title: `1★ ${base.name}`, role: base.faction, cd: bSkill.cooldown, skName: bSkill.name, desc: bSkill.desc, col: '#94a3b8' }
+    ];
+    paths.forEach(p => {
+      const s2 = PROMO_SKILL_DEFS[p.id];
+      forms.push({ key: `${hid}:${p.id}`, title: `2★ ${p.name}`, role: p.role, cd: s2?.cooldown || 5, skName: s2?.name || '', desc: s2?.desc || '', col: '#38bdf8' });
+      if (p.tier3) {
+        const s3 = PROMO_SKILL_DEFS[p.tier3.id];
+        forms.push({ key: `${hid}:${p.tier3.id}`, title: `3★ ${p.tier3.name}`, role: p.tier3.role, cd: s3?.cooldown || 4.5, skName: s3?.name || '', desc: s3?.desc || '', col: '#fde047' });
+      }
+    });
+    const hdr = document.createElement('div');
+    hdr.style.cssText = 'font-size:14px;font-weight:900;color:#ffe66d;';
+    hdr.textContent = `${base.name} (${base.faction}) — ${getAtkType(hid) === 'magic' ? '🔮 Công Phép' : '🗡️ Công Vật Lý'}`;
+    block.appendChild(hdr);
+    const row = document.createElement('div');
+    row.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:8px;';
+    forms.forEach(fm => {
+      const card = document.createElement('div');
+      card.style.cssText = `background:#111c33;border:1.5px solid ${fm.col};border-radius:8px;padding:6px;display:flex;flex-direction:column;gap:4px;`;
+      card.innerHTML = `
+        <div style="display:flex;gap:6px;align-items:center;">
+          <canvas class="pixel-canvas" width="60" height="60" style="background:#070d19;border:1px solid ${fm.col};border-radius:6px;flex-shrink:0;"></canvas>
+          <div style="min-width:0;">
+            <div style="font-size:11px;font-weight:900;color:${fm.col};line-height:1.2;">${fm.title}</div>
+            <div style="font-size:10px;color:#cbd5e1;">${fm.role} · ${fm.cd.toFixed(1)}s</div>
+          </div>
+        </div>
+        <div style="font-size:10px;color:#bae6fd;line-height:1.3;"><b>${fm.skName}:</b> ${fm.desc}</div>
+      `;
+      row.appendChild(card);
+      const cnv = card.querySelector('canvas');
+      if (cnv) renderSpriteToCanvas(cnv, fm.key, 56);
+    });
+    block.appendChild(row);
+    wrap.appendChild(block);
+  });
+  document.getElementById('codexModal').classList.add('open');
+}
+
 document.getElementById('btnPendingPromo').addEventListener('click', processNextPromotionPrompt);
+const _btnAutoForm = document.getElementById('btnAutoForm');
+if (_btnAutoForm) _btnAutoForm.addEventListener('click', autoFormSquad);
+const _btnCodex = document.getElementById('btnCodex');
+if (_btnCodex) _btnCodex.addEventListener('click', openCodexModal);
 
 document.addEventListener('keydown', (e) => {
   if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT')) return;
@@ -7212,14 +7846,36 @@ applySummonerGreenOrbAttack = function (u, t) { const st = getUnitStats(u); cons
 let _inSB = false;
 { const f = summonerBasic; summonerBasic = function (u, ally) { _inSB = true; try { f(u, ally); } finally { _inSB = false; } }; }
 
-// ---- Kỹ năng chủ động & phân nhánh chuẩn Slotbound (Cooldown + Skill DMG + Liên Kích Chiêu + Overtime) ----
-function hitE(u, e, dmg, col, tag, skSpec = null) {
+// ---- Hệ thống Juiciness: Hitstop, Vết mặt sân (Decals), Liên Sát (Kill Combo) ----
+let hitstopTimer = 0;
+function triggerHitstop(sec = 0.03) { hitstopTimer = Math.max(hitstopTimer, Math.min(0.11, sec)); }
+const DECALS = [];
+function addDecal(x, y, r, color, maxLife = 4.5) {
+  DECALS.push({ x, y, r, color, life: maxLife, maxLife });
+  if (DECALS.length > 14) DECALS.shift();
+}
+const KILL_COMBO = { count: 0, timer: 0 };
+
+function applyVuln(e, sec, mult = 1.2) {
   if (!e || e.hp <= 0) return;
+  e.vulnTimer = Math.max(e.vulnTimer || 0, sec);
+  e.vulnMult = Math.max(e.vulnMult || 1, mult);
+}
+function applyBleed(u, e, sec, dps) {
+  if (!e || e.hp <= 0) return;
+  e.bleedTimer = Math.max(e.bleedTimer || 0, sec);
+  e.bleedDps = Math.max(e.bleedDps || 0, Math.round(dps));
+  e.bleedOwner = u;
+}
+
+// ---- Kỹ năng chủ động & phân nhánh chuẩn Slotbound+ (35 bộ chiêu riêng biệt!) ----
+function hitE(u, e, dmg, col, tag, skSpec = null) {
+  if (!e || e.hp <= 0) return 0;
   const wasAlive = e.hp > 0;
   const scaledDmg = Math.max(1, Math.round(dmg * (state.overtimeMult || 1)));
   CUR_ATK = u; const d = damageEnemy(e, scaledDmg); CUR_ATK = null;
   state.combatStats.dmgDealt += d; e.flashTimer = 0.14;
-  state.effects.push({ x: e.x + 14, y: e.y + 4, text: `-${d}${tag || ''}`, color: col || '#fde047', life: 0.7 });
+  state.effects.push({ x: e.x + 14, y: e.y + 4, text: `-${d}${tag || ''}`, color: col || '#fde047', life: 0.72 });
   if (wasAlive && e.hp <= 0) {
     onHeroKillEnemy(u, e);
     // Liên Kích Chiêu (Chain Casting): hạ gục địch bằng kỹ năng chủ động hoàn % hồi chiêu còn lại (1 lần mỗi lượt tung chiêu)
@@ -7230,6 +7886,7 @@ function hitE(u, e, dmg, col, tag, skSpec = null) {
       state.effects.push({ x: u.x - 4, y: u.y - 38, text: `↺ -${refund.toFixed(1)}s CD!`, color: '#67e8f9', life: 0.9 });
     }
   }
+  return d;
 }
 function near(list, x, y, r) { return list.filter(e => e.hp > 0 && Math.hypot(e.x + 24 - x, e.y + 24 - y) <= r); }
 function knock(e, px) { e.x = clampX(e.x + px); }
@@ -7238,37 +7895,120 @@ castClassSkill = function (u, nearestEnemy, alive) {
   const st = getUnitStats(u), sk = getUnitSkillSpec(u, st), id = u.defId, cx0 = u.x + 24, cy0 = u.y + 24;
   const dm = (st.dmgMult || 1) * (sk.skillDmgMult || 1);
   const ek = sk.effectKey || 'blade_wave';
-  // Reset hồi chiêu ngay theo đúng thông số đã áp dụng CDR
   u.skillCdMax = sk.effCd;
   u.skillCd = sk.effCd;
   u.skillRefundUsed = false;
   triggerHeroWeaponAnim(u, id === 'archer'); AudioFX.skill();
-  triggerScreenShake(ek.includes('_t3') ? 5 : 4, 0.16);
-  state.effects.push({ x: u.x + 4, y: u.y - 26, text: `✦ ${sk.name}!`, color: sk.color, life: 0.95 });
+  const isTier3 = u.star >= 3;
+  triggerScreenShake(isTier3 ? 6 : 4, isTier3 ? 0.2 : 0.15);
+  if (isTier3) triggerHitstop(0.032);
+  state.effects.push({ x: u.x + 2, y: u.y - 28, text: `✦ ${sk.name}!`, color: sk.color, life: 0.98, big: isTier3 });
 
-  const crowd = findCrowdedAoeCenter(alive, 120);
+  const crowd = findCrowdedAoeCenter(alive, 125);
 
   if (ek === 'guard_stance' || ek === 'counter_stance') {
     const t3 = ek === 'counter_stance';
-    u.armor = Math.round(u.maxHp * (t3 ? 0.28 : 0.20));
+    u.armor = Math.max(u.armor || 0, Math.round(u.maxHp * (t3 ? 0.34 : 0.24)));
     u.armorTimer = t3 ? 4.0 : 3.5;
-    u.dmgReduceTimer = Math.max(u.dmgReduceTimer || 0, t3 ? 3.2 : 2.5);
-    addVfx(0.6, (c, p) => {
+    u.dmgReduceTimer = Math.max(u.dmgReduceTimer || 0, t3 ? 3.5 : 2.8);
+    u.tauntTimer = Math.max(u.tauntTimer || 0, t3 ? 3.2 : 2.4);
+    if (t3) { u.reflectTimer = 4.0; u.reflectPct = 0.25; }
+    addDecal(cx0, cy0 + 22, t3 ? 68 : 48, t3 ? '#1d4ed8' : '#1e3a8a', 3.0);
+    addVfx(0.65, (c, p) => {
       c.save(); c.globalAlpha = Math.max(0, 1 - p);
-      PX.ellipseRing(c, cx0, cy0 + 8, 36 + p * (t3 ? 74 : 44), 22 + p * 26, 4, sk.color, 2);
+      PX.ellipseRing(c, cx0, cy0 + 8, 36 + p * (t3 ? 92 : 52), 20 + p * 30, 4, sk.color, 2);
+      if (t3) PX.hexRing(c, cx0, cy0, 32 + p * 44, 3, '#fde047', 1.0);
       c.restore();
     });
-    spawnParticles(cx0, cy0, sk.color, 18, 90);
-    if (t3) {
-      near(state.enemies, cx0, cy0, 115).forEach(e => {
-        hitE(u, e, Math.round(st.atk * 1.40 * dm), '#93c5fd', '🛡️', sk);
-        e.stunTimer = Math.max(e.stunTimer, 0.8);
+    spawnParticles(cx0, cy0, sk.color, 20, 95);
+    state.effects.push({ x: u.x - 4, y: u.y - 42, text: t3 ? '📢 KHIÊU KHÍCH + PHẢN 25%' : '📢 KHIÊU KHÍCH!', color: '#93c5fd', life: 0.9 });
+    const hitR = t3 ? 128 : 92;
+    near(state.enemies, cx0, cy0, hitR).forEach(e => {
+      hitE(u, e, Math.round(st.atk * (t3 ? 1.65 : 0.85) * dm), '#93c5fd', '🛡️', sk);
+      knock(e, 24);
+      if (t3) e.stunTimer = Math.max(e.stunTimer, 1.0);
+    });
+  } else if (ek === 'pirate_cannon') {
+    const tgt = nearestEnemy || alive[0]; const ang = Math.atan2(tgt.y - u.y, tgt.x - u.x), L = 295;
+    const dx = Math.cos(ang), dy = Math.sin(ang);
+    addVfx(0.45, (c, p) => {
+      c.save(); c.globalAlpha = Math.max(0, 1 - p);
+      PX.slashArc(c, cx0 + dx * L * p, cy0 + dy * L * p, 44, ang - 1.0, ang + 1.0, 5, '#fb7185');
+      PX.slashArc(c, cx0 + dx * L * p, cy0 + dy * L * p, 36, ang - 0.8, ang + 0.8, 2, '#fde047');
+      c.restore();
+    });
+    alive.forEach(e => {
+      const rx = e.x + 24 - cx0, ry = e.y + 24 - cy0, pr = rx * dx + ry * dy, pe = Math.abs(-rx * dy + ry * dx);
+      if (pr > 0 && pr < L && pe < 60) { e.shield = 0; e.shieldTimer = 0; hitE(u, e, Math.round(st.atk * 1.75 * dm), '#fb7185', '⚔️', sk); }
+    });
+    // Đại bác hải tặc rơi vào cụm địch xa nhất
+    const far = alive.slice().sort((a, b) => Math.hypot(b.x - u.x, b.y - u.y) - Math.hypot(a.x - u.x, a.y - u.y))[0] || crowd.target || tgt;
+    const bx = far.x + 24, by = far.y + 24;
+    addVfx(0.42, (c, p) => {
+      const px = cx0 + (bx - cx0) * p, py = cy0 + (by - cy0) * p - Math.sin(p * Math.PI) * 90;
+      PX.ellipseFill(c, px, py, 9, 9, 2, '#090612');
+      PX.ellipseFill(c, px - 2, py - 2, 5, 5, 2, '#fb923c');
+    });
+    later(0.42, () => {
+      if (!state.inCombat) return;
+      addDecal(bx, by + 18, 56, '#450a0a', 4.5);
+      triggerScreenShake(5, 0.16);
+      spawnParticles(bx, by, '#fb923c', 22, 120);
+      addVfx(0.45, (c, p) => {
+        c.save(); c.globalAlpha = 1 - p;
+        PX.ellipseRing(c, bx, by + 8, 92 * p, 48 * p, 4, '#fb923c', 2);
+        c.restore();
       });
+      near(state.enemies, bx, by, 105).forEach(e => {
+        applyVuln(e, 3.5, 1.20);
+        hitE(u, e, Math.round(st.atk * 1.55 * dm), '#fb923c', '💣', sk);
+      });
+    });
+  } else if (ek === 'blade_wave' || ek === 'storm_blade') {
+    const t3 = ek === 'storm_blade';
+    const tgt = nearestEnemy || alive[0]; const ang = Math.atan2(tgt.y - u.y, tgt.x - u.x), L = t3 ? 340 : 285;
+    const dx = Math.cos(ang), dy = Math.sin(ang);
+    const mult = t3 ? 2.45 : 1.75;
+    addVfx(0.55, (c, p) => {
+      for (let g = 0; g < 3; g++) {
+        const q = Math.max(0, p - g * 0.08);
+        c.save(); c.globalAlpha = Math.max(0, (1 - p) * (1 - g * 0.25));
+        PX.slashArc(c, cx0 + dx * L * q, cy0 + dy * L * q, t3 ? 56 : 44, ang - 1.0, ang + 1.0, g === 0 ? 6 : 4, g === 0 ? '#ffffff' : sk.color);
+        if (t3) PX.slashArc(c, cx0 + dx * L * q, cy0 + dy * L * q + 10, 48, ang - 0.85, ang + 0.85, 3, '#fde047');
+        c.restore();
+      }
+    });
+    let dealtTotal = 0;
+    alive.forEach(e => {
+      const rx = e.x + 24 - cx0, ry = e.y + 24 - cy0, pr = rx * dx + ry * dy, pe = Math.abs(-rx * dy + ry * dx);
+      if (pr > 0 && pr < L && pe < (t3 ? 78 : 60)) {
+        e.shield = 0; e.shieldTimer = 0;
+        dealtTotal += hitE(u, e, Math.round(st.atk * mult * dm), sk.color, t3 ? '🏴‍☠️' : '⚔️', sk);
+      }
+    });
+    if (t3) {
+      if (dealtTotal > 0) healUnit(u, u, Math.round(dealtTotal * 0.15));
+      // 2 quả pháo tàu Hải Tặc Vương
+      for (let bi = 0; bi < 2; bi++) {
+        later(0.18 + bi * 0.22, () => {
+          if (!state.inCombat) return;
+          const ae = state.enemies.filter(e => e.hp > 0);
+          if (!ae.length) return;
+          const pick = ae[bi % ae.length];
+          const tx = pick.x + 24, ty = pick.y + 24;
+          addDecal(tx, ty + 18, 48, '#450a0a', 4.5);
+          spawnParticles(tx, ty, '#fb7185', 18, 110);
+          addVfx(0.4, (c, p) => { c.save(); c.globalAlpha = 1 - p; PX.ellipseRing(c, tx, ty + 8, 86 * p, 42 * p, 4, '#fde047', 2); c.restore(); });
+          near(ae, tx, ty, 95).forEach(e => { applyVuln(e, 3.0, 1.20); hitE(u, e, Math.round(st.atk * 1.15 * dm), '#fde047', '💣', sk); });
+        });
+      }
+    } else {
+      u.armor = Math.max(u.armor || 0, Math.round(u.maxHp * 0.15)); u.armorTimer = Math.max(u.armorTimer || 0, 3);
     }
   } else if (ek === 'guardian_oath' || ek === 'guardian_oath_t3') {
     const t3 = ek === 'guardian_oath_t3';
     const count = t3 ? 4 : 3;
-    const shieldPct = t3 ? 0.32 : 0.22;
+    const shieldPct = t3 ? 0.35 : 0.24;
     const allies = state.units.filter(a => !a.deadInCombat && a.hp > 0)
       .sort((a, b) => (a.hp / a.maxHp) - (b.hp / b.maxHp)).slice(0, count);
     if (allies.length === 0) allies.push(u);
@@ -7276,21 +8016,54 @@ castClassSkill = function (u, nearestEnemy, alive) {
     const amt = Math.round(u.maxHp * shieldPct);
     allies.forEach(a => {
       a.armor = Math.max(a.armor || 0, amt);
-      a.armorTimer = Math.max(a.armorTimer || 0, t3 ? 3.8 : 3.2);
-      a.dmgReduceTimer = Math.max(a.dmgReduceTimer || 0, t3 ? 3.8 : 3.2);
-      spawnParticles(a.x + 24, a.y + 24, '#fde047', 12, 70);
+      a.armorTimer = Math.max(a.armorTimer || 0, t3 ? 4.0 : 3.2);
+      a.dmgReduceTimer = Math.max(a.dmgReduceTimer || 0, t3 ? 4.0 : 3.2);
+      a.poisonTimer = 0; a.poisonDps = 0; a.slowTimer = 0;
+      spawnParticles(a.x + 24, a.y + 24, '#fde047', 14, 75);
       state.effects.push({ x: a.x + 6, y: a.y - 10, text: `🛡️+${amt}`, color: '#fde047', life: 0.85 });
+      if (t3) {
+        addVfx(0.55, (c, p) => {
+          c.save(); c.globalAlpha = 1 - p;
+          PX.ellipseRing(c, a.x + 24, a.y + 28, 95 * p, 52 * p, 4, '#facc15', 2);
+          c.restore();
+        });
+        near(state.enemies, a.x + 24, a.y + 24, 105).forEach(e => {
+          hitE(u, e, Math.round(st.atk * 1.30 * dm), '#fde047', '🛡️', sk);
+          knock(e, 34);
+        });
+      }
+    });
+  } else if (ek === 'judgment_chains') {
+    const picked = alive.slice().sort((a, b) => b.hp - a.hp).slice(0, 3);
+    const dmg = Math.round(st.atk * 2.10 * dm);
+    picked.forEach(e => {
+      addVfx(0.6, (c, p) => {
+        c.save(); c.globalAlpha = 1 - p;
+        PX.line(c, cx0, cy0, e.x + 24, e.y + 24, 4, '#fbbf24');
+        PX.line(c, cx0, cy0, e.x + 24, e.y + 24, 2, '#ffffff');
+        PX.hexRing(c, e.x + 24, e.y + 24, 26, 3, '#fde047', 1);
+        c.restore();
+      });
+      e.stunTimer = Math.max(e.stunTimer, 1.2);
+      applyVuln(e, 3.5, 1.20);
+      spawnParticles(e.x + 24, e.y + 24, '#fbbf24', 16, 100);
+      hitE(u, e, dmg, '#fbbf24', '⛓️', sk);
     });
   } else if (ek === 'hammer_aoe' || ek === 'hammer_aoe_t3') {
     const t3 = ek === 'hammer_aoe_t3';
-    const R = t3 ? 150 : 125, dmg = Math.round(st.atk * (t3 ? 2.85 : (u.subClassId === 'inquisitor' ? 2.20 : 1.95)) * dm);
-    addVfx(0.7, (c, p) => {
-      const k = Math.min(1, p / 0.28);
+    const R = t3 ? 155 : 125, dmg = Math.round(st.atk * (t3 ? 2.90 : 1.95) * dm);
+    addDecal(crowd.x, crowd.y + 22, R * 0.55, '#713f12', 4.5);
+    addVfx(0.75, (c, p) => {
+      const k = Math.min(1, p / 0.25);
       const beamH = Math.round(crowd.y * k);
       c.save(); c.globalAlpha = Math.max(0, 1 - p);
-      PX.raw(c, crowd.x - 14, 0, 28, beamH, '#b45309');
-      PX.raw(c, crowd.x - 8, 0, 16, beamH, '#fde047');
+      PX.raw(c, crowd.x - (t3 ? 20 : 14), 0, t3 ? 40 : 28, beamH, '#b45309');
+      PX.raw(c, crowd.x - (t3 ? 12 : 8), 0, t3 ? 24 : 16, beamH, '#fde047');
       PX.raw(c, crowd.x - 4, 0, 8, beamH, '#ffffff');
+      if (t3) {
+        PX.raw(c, crowd.x - R * 0.55 * k, crowd.y - 6, R * 1.1 * k, 12, '#fef08a');
+        PX.raw(c, crowd.x - 8, crowd.y - R * 0.45 * k, 16, R * 0.9 * k, '#ffffff');
+      }
       for (let i = 0; i < 8; i++) {
         const a = i * 0.785 + 0.3;
         PX.line(c, crowd.x, crowd.y + 20, crowd.x + Math.cos(a) * R * 0.72 * k, crowd.y + 20 + Math.sin(a) * R * 0.32 * k, 2, '#f59e0b');
@@ -7298,143 +8071,233 @@ castClassSkill = function (u, nearestEnemy, alive) {
       PX.ellipseRing(c, crowd.x, crowd.y + 20, R * k * 0.85, R * k * 0.34, 4, '#fde047', 2);
       c.restore();
     });
-    spawnParticles(crowd.x, crowd.y, '#fde047', 24, 115);
-    near(state.enemies, crowd.x, crowd.y, R).forEach(e => { hitE(u, e, dmg, '#fde047', '🔨', sk); e.stunTimer = Math.max(e.stunTimer, t3 ? 1.6 : 1.35); });
-    state.units.forEach(a => { if (!a.deadInCombat && a.hp > 0 && Math.hypot(a.x - u.x, a.y - u.y) <= 160) a.dmgReduceTimer = Math.max(a.dmgReduceTimer || 0, 3); });
-  } else if (ek === 'blade_wave' || ek === 'storm_blade') {
-    const t3 = ek === 'storm_blade';
-    const tgt = nearestEnemy || alive[0]; const ang = Math.atan2(tgt.y - u.y, tgt.x - u.x), L = t3 ? 330 : 285;
-    const dx = Math.cos(ang), dy = Math.sin(ang);
-    const mult = t3 ? 2.45 : (u.subClassId === 'pirate' ? 1.95 : 1.75);
-    addVfx(0.5, (c, p) => {
-      for (let g = 0; g < 3; g++) {
-        const q = Math.max(0, p - g * 0.08);
-        c.save(); c.globalAlpha = Math.max(0, (1 - p) * (1 - g * 0.28));
-        PX.slashArc(c, cx0 + dx * L * q, cy0 + dy * L * q, t3 ? 52 : 44, ang - 1.0, ang + 1.0, g === 0 ? 6 : 4, g === 0 ? '#ffffff' : sk.color);
-        c.restore();
+    spawnParticles(crowd.x, crowd.y, '#fde047', t3 ? 32 : 24, 125);
+    let totalJudg = 0;
+    near(state.enemies, crowd.x, crowd.y, R).forEach(e => {
+      totalJudg += hitE(u, e, dmg, '#fde047', '🔨', sk);
+      e.stunTimer = Math.max(e.stunTimer, t3 ? 1.6 : 1.35);
+      if (t3 && e.hp > 0 && !e.isBoss && e.hp / e.maxHp <= 0.15) {
+        e.hp = 0;
+        state.effects.push({ x: e.x + 8, y: e.y - 16, text: '⚡ PHÁN QUYẾT!', color: '#fef08a', life: 0.85, big: true });
+        onHeroKillEnemy(u, e);
       }
     });
-    alive.forEach(e => {
-      const rx = e.x + 24 - cx0, ry = e.y + 24 - cy0, pr = rx * dx + ry * dy, pe = Math.abs(-rx * dy + ry * dx);
-      if (pr > 0 && pr < L && pe < (t3 ? 72 : 60)) { e.shield = 0; e.shieldTimer = 0; hitE(u, e, Math.round(st.atk * mult * dm), '#7dd3fc', '⚔️', sk); }
-    });
-    u.armor = Math.max(u.armor || 0, Math.round(u.maxHp * 0.15)); u.armorTimer = Math.max(u.armorTimer || 0, 3);
+    if (t3 && totalJudg > 0) {
+      const low = state.units.filter(a => !a.deadInCombat && a.hp > 0).sort((a, b) => (a.hp / a.maxHp) - (b.hp / b.maxHp))[0];
+      if (low) healUnit(u, low, Math.round(totalJudg * 0.10));
+    }
+    state.units.forEach(a => { if (!a.deadInCombat && a.hp > 0 && Math.hypot(a.x - u.x, a.y - u.y) <= 165) a.dmgReduceTimer = Math.max(a.dmgReduceTimer || 0, 3); });
   } else if (ek === 'cavalry_dash' || ek === 'cavalry_slam' || ek === 'cavalry_slam_t3' || ek === 'blood_charge' || ek === 'blood_charge_t3') {
     const isBlood = ek.startsWith('blood_charge');
     const isSlam = ek.startsWith('cavalry_slam');
     const t3 = ek.endsWith('_t3');
     if (isBlood) {
-      const hpCost = Math.round(u.hp * (t3 ? 0.10 : 0.08));
+      const hpCost = Math.round(u.hp * (t3 ? 0.08 : 0.07));
       u.hp = Math.max(1, u.hp - hpCost);
       state.effects.push({ x: u.x + 4, y: u.y - 10, text: `-${hpCost}🩸`, color: '#fb7185', life: 0.7 });
     }
-    const tgt = nearestEnemy || alive[0]; const ang = Math.atan2(tgt.y - u.y, tgt.x - u.x), L = isBlood ? 185 : 160;
+    const tgt = nearestEnemy || alive[0]; const ang = Math.atan2(tgt.y - u.y, tgt.x - u.x), L = isBlood ? 190 : 165;
     const dx = Math.cos(ang), dy = Math.sin(ang), sx = u.x, sy = u.y;
     u.x = clampX(u.x + dx * L); u.y = Math.max(ARENA.FLOOR_TOP, Math.min(ARENA.FLOOR_BOTTOM, u.y + dy * L));
-    for (let g = 0; g < 3; g++) {
-      const f = (g + 1) / 4;
+    for (let g = 0; g < 4; g++) {
+      const f = (g + 1) / 5;
       addVfx(0.45, (c, p) => {
-        c.save(); c.globalAlpha = (1 - p) * 0.55;
+        c.save(); c.globalAlpha = (1 - p) * 0.5;
         PX.raw(c, sx + (u.x - sx) * f, sy + (u.y - sy) * f + 8, 32, 36, sk.color);
         PX.raw(c, sx + (u.x - sx) * f + 4, sy + (u.y - sy) * f + 12, 24, 28, '#ffffff');
         c.restore();
       });
     }
-    addVfx(0.4, (c, p) => {
+    addVfx(0.42, (c, p) => {
       c.save(); c.globalAlpha = 1 - p;
-      PX.line(c, sx + 24, sy + 24, u.x + 24, u.y + 24, 4, sk.color);
+      PX.line(c, sx + 24, sy + 24, u.x + 24, u.y + 24, isBlood ? 6 : 4, sk.color);
       PX.line(c, sx + 24, sy + 24, u.x + 24, u.y + 24, 2, '#ffffff');
       c.restore();
     });
-    spawnParticles(sx + 24, sy + 44, '#a8a29e', 14, 70);
-    const mult = isBlood ? (t3 ? 2.95 : 2.30) : (isSlam ? (t3 ? 2.15 : 1.70) : 1.85);
+    spawnParticles(sx + 24, sy + 44, isBlood ? '#fb7185' : '#a8a29e', 16, 80);
+    const mult = isBlood ? (t3 ? 2.95 : 2.35) : (isSlam ? (t3 ? 2.25 : 1.75) : 1.85);
     const knockDir = dx >= 0 ? 1 : -1;
     alive.forEach(e => {
       const rx = e.x + 24 - cx0, ry = e.y + 24 - cy0, pr = rx * dx + ry * dy, pe = Math.abs(-rx * dy + ry * dx);
-      if (pr > -20 && pr < L + 45 && pe < 56) {
+      if (pr > -20 && pr < L + 48 && pe < 60) {
         hitE(u, e, Math.round(st.atk * mult * dm), sk.color, isBlood ? '🩸' : '⚔️', sk);
-        knock(e, knockDir * 38);
-        if (isSlam) e.stunTimer = Math.max(e.stunTimer, t3 ? 1.3 : 0.9);
+        knock(e, knockDir * 40);
+        if (isSlam) e.stunTimer = Math.max(e.stunTimer, t3 ? 1.4 : 1.0);
+        if (isBlood) { applyBleed(u, e, 3.5, st.atk * (t3 ? 0.38 : 0.28)); if (t3) e.stunTimer = Math.max(e.stunTimer, 0.6); }
       }
     });
-    if (isSlam) { u.armor = Math.max(u.armor || 0, Math.round(u.maxHp * (t3 ? 0.22 : 0.14))); u.armorTimer = Math.max(u.armorTimer || 0, 3.0); }
+    if (isBlood && t3) {
+      // Giật sét lôi kỵ sang tối đa 2 kẻ địch gần điểm đáp
+      const zapList = near(state.enemies, u.x + 24, u.y + 24, 175).slice(0, 2);
+      zapList.forEach(e => {
+        state.effects.push({ kind: 'beam', x1: u.x + 24, y1: u.y + 20, x2: e.x + 24, y2: e.y + 20, color: '#fde047', life: 0.32, maxLife: 0.32 });
+        hitE(u, e, Math.round(st.atk * 1.15 * dm), '#fde047', '⚡', sk);
+      });
+    }
+    if (isSlam) {
+      u.tauntTimer = Math.max(u.tauntTimer || 0, 2.5);
+      const amt = Math.round(u.maxHp * 0.16);
+      u.armor = Math.max(u.armor || 0, amt); u.armorTimer = Math.max(u.armorTimer || 0, 3.2);
+      if (t3) {
+        state.units.filter(a => !a.deadInCombat && a.hp > 0 && a.id !== u.id && Math.hypot(a.x - u.x, a.y - u.y) <= 150).forEach(a => {
+          a.armor = Math.max(a.armor || 0, Math.round(a.maxHp * 0.16));
+          a.armorTimer = Math.max(a.armorTimer || 0, 3.2);
+          state.effects.push({ x: a.x + 6, y: a.y - 10, text: `🛡️+${Math.round(a.maxHp * 0.16)}`, color: '#fde047', life: 0.75 });
+        });
+      }
+    }
     u.aspdTimer = Math.max(u.aspdTimer || 0, isBlood && t3 ? 3.5 : 3.0);
-    u.aspdBonus = Math.max(u.aspdBonus || 0, isBlood && t3 ? 0.55 : 0.45);
+    u.aspdBonus = Math.max(u.aspdBonus || 0, isBlood ? (t3 ? 0.60 : 0.50) : 0.45);
     u.atkCooldown = 0.18;
+  } else if (ek === 'bolt_volley') {
+    const tgt = nearestEnemy || alive[0]; const ang = Math.atan2(tgt.y - u.y, tgt.x - u.x);
+    for (let bi = 0; bi < 5; bi++) {
+      later(bi * 0.09, () => {
+        if (!state.inCombat) return;
+        const spread = (bi - 2) * 0.12;
+        const a2 = ang + spread, dx = Math.cos(a2), dy = Math.sin(a2), L = 320;
+        addVfx(0.28, (c, p) => {
+          const px = cx0 + dx * L * p, py = cy0 + dy * L * p;
+          PX.line(c, px - dx * 18, py - dy * 18, px, py, 3, '#34d399');
+          PX.raw(c, px - 2, py - 2, 4, 4, '#fef08a');
+        });
+        state.enemies.filter(e => e.hp > 0).forEach(e => {
+          const rx = e.x + 24 - cx0, ry = e.y + 24 - cy0, pr = rx * dx + ry * dy, pe = Math.abs(-rx * dy + ry * dx);
+          if (pr > 0 && pr < L && pe < 36) {
+            applyVuln(e, 3.5, 1.20);
+            hitE(u, e, Math.round(st.atk * 0.62 * dm), '#34d399', '➹', sk);
+          }
+        });
+      });
+    }
   } else if (ek === 'arrow_rain' || ek === 'arrow_rain_t3') {
     const t3 = ek === 'arrow_rain_t3';
-    const R = t3 ? 130 : 112, waves = t3 ? 5 : 4;
-    const dmg = Math.round(st.atk * (t3 ? 0.78 : (u.subClassId === 'crossbow' ? 0.68 : 0.60)) * dm);
-    addVfx(0.4 * waves, (c, p) => {
+    const R = t3 ? 136 : 112, waves = t3 ? 6 : 4;
+    const dmg = Math.round(st.atk * (t3 ? 0.78 : 0.60) * dm);
+    addVfx(0.36 * waves, (c, p) => {
       c.save(); c.globalAlpha = Math.max(0.25, 1 - p * 0.55);
       const pulse = (Math.floor(p * 12) % 2 === 0) ? 1 : 0.92;
       PX.ellipseRing(c, crowd.x, crowd.y + 12, R * pulse, R * 0.42 * pulse, 2, sk.color, 2);
       PX.ellipseRing(c, crowd.x, crowd.y + 12, R * 0.48, R * 0.2, 2, '#a7f3d0', 2);
       c.restore();
     });
-    for (let w = 0; w < waves; w++) later(0.15 + w * 0.34, () => {
+    for (let w = 0; w < waves; w++) later(0.14 + w * 0.30, () => {
       if (!state.inCombat) return;
-      for (let i = 0; i < 9; i++) {
+      for (let i = 0; i < (t3 ? 11 : 9); i++) {
         const ax = Math.round(crowd.x + (Math.random() - 0.5) * R * 1.5);
         const ay = Math.round(crowd.y + (Math.random() - 0.5) * R * 1.0);
-        addVfx(0.32, (c, p) => {
+        addVfx(0.30, (c, p) => {
           const k = Math.min(1, p / 0.55);
           const curY = ay - Math.round((1 - k) * 96);
           const curX = ax - Math.round((1 - k) * 14);
-          PX.line(c, curX - 2, curY - 14, curX, curY, 2, '#d1fae5');
+          PX.line(c, curX - 2, curY - 14, curX, curY, 2, t3 ? '#fde047' : '#d1fae5');
           PX.raw(c, curX - 1, curY - 2, 4, 4, sk.color);
         });
       }
       near(state.enemies, crowd.x, crowd.y, R).forEach(e => { hitE(u, e, dmg, '#6ee7b7', '🏹', sk); e.slowTimer = Math.max(e.slowTimer || 0, 2.5); });
-      addVfx(0.45, (c, p) => {
-        c.save(); c.globalAlpha = 1 - p;
-        PX.ellipseRing(c, crowd.x, crowd.y + 20, Math.max(8, R * p), Math.max(4, R * p * 0.38), 2, '#a5f3fc');
-        c.restore();
-      });
+      if (t3 && w === waves - 1) {
+        addVfx(0.45, (c, p) => { c.save(); c.globalAlpha = 1 - p; PX.raw(c, crowd.x - 10, 0, 20, crowd.y + 24, '#fde047'); PX.raw(c, crowd.x - 4, 0, 8, crowd.y + 24, '#ffffff'); c.restore(); });
+        near(state.enemies, crowd.x, crowd.y, 75).forEach(e => hitE(u, e, Math.round(st.atk * 1.65 * dm), '#fde047', '☄️', sk));
+      }
+      addVfx(0.42, (c, p) => { c.save(); c.globalAlpha = 1 - p; PX.ellipseRing(c, crowd.x, crowd.y + 20, Math.max(8, R * p), Math.max(4, R * p * 0.38), 2, '#a5f3fc'); c.restore(); });
     });
   } else if (ek === 'snipe_shot' || ek === 'deadeye_shot') {
     const t3 = ek === 'deadeye_shot';
     const targetE = alive.reduce((b, e) => e.hp > b.hp ? e : b, alive[0]);
-    const critChance = Math.min(0.95, (t3 ? 0.55 : 0.35) + getEffectiveImprintLv(u, 'crit') * 0.06 + (st.bonusCrit || 0) / 100);
+    const critChance = Math.min(0.95, (t3 ? 0.55 : 0.38) + getEffectiveImprintLv(u, 'crit') * 0.06 + (st.bonusCrit || 0) / 100);
     const isSnipeCrit = Math.random() < critChance;
-    const dmg = Math.round(st.atk * (t3 ? 3.45 : 2.65) * dm * (isSnipeCrit ? 1.35 : 1));
-    addVfx(0.45, (c, p) => {
+    const execMult = (t3 && targetE.hp / targetE.maxHp <= 0.35) ? 1.40 : 1;
+    const dmg = Math.round(st.atk * (t3 ? 3.55 : 2.80) * dm * (isSnipeCrit ? 1.35 : 1) * execMult);
+    if (isSnipeCrit) triggerHitstop(0.045);
+    addVfx(0.50, (c, p) => {
       c.save(); c.globalAlpha = 1 - p;
       PX.line(c, cx0, cy0, targetE.x + 28, targetE.y + 28, t3 ? 6 : 4, sk.color);
       PX.line(c, cx0, cy0, targetE.x + 28, targetE.y + 28, 2, '#ffffff');
+      PX.ellipseRing(c, targetE.x + 28, targetE.y + 28, 24, 24, 2, '#fde047');
       c.restore();
     });
-    spawnParticles(targetE.x + 28, targetE.y + 28, isSnipeCrit ? '#fde047' : sk.color, isSnipeCrit ? 26 : 20, 120);
+    spawnParticles(targetE.x + 28, targetE.y + 28, isSnipeCrit ? '#fde047' : sk.color, 26, 130);
     targetE.shield = 0; targetE.shieldTimer = 0;
-    hitE(u, targetE, dmg, isSnipeCrit ? '#fde047' : '#a7f3d0', isSnipeCrit ? '🎯💥!' : '🎯', sk);
+    applyVuln(targetE, 4.0, 1.25);
+    hitE(u, targetE, dmg, isSnipeCrit ? '#fde047' : '#7dd3fc', isSnipeCrit ? '🎯💥!' : '🎯', sk);
+    // Thiện Xạ 3★: nảy sang kẻ thấp máu nhất!
+    if (t3) {
+      const others = state.enemies.filter(e => e.hp > 0 && e.id !== targetE.id);
+      if (others.length) {
+        const bounce = others.reduce((b, e) => e.hp < b.hp ? e : b, others[0]);
+        later(0.16, () => {
+          if (!state.inCombat || bounce.hp <= 0) return;
+          addVfx(0.4, (c, p) => { c.save(); c.globalAlpha = 1 - p; PX.line(c, targetE.x + 28, targetE.y + 28, bounce.x + 28, bounce.y + 28, 4, '#fde047'); PX.line(c, targetE.x + 28, targetE.y + 28, bounce.x + 28, bounce.y + 28, 2, '#ffffff'); c.restore(); });
+          hitE(u, bounce, Math.round(st.atk * 1.75 * dm), '#fde047', '↩🎯', sk);
+        });
+      }
+    }
+  } else if (ek === 'meteor_shower') {
+    for (let mi = 0; mi < 3; mi++) {
+      later(mi * 0.24, () => {
+        if (!state.inCombat) return;
+        const ae = state.enemies.filter(e => e.hp > 0);
+        if (!ae.length) return;
+        const pick = ae[Math.min(ae.length - 1, mi)];
+        const tx = pick.x + 24, ty = pick.y + 24;
+        addVfx(0.42, (c, p) => {
+          const sx = tx - 70 * (1 - p), sy = Math.max(0, ty - 160 * (1 - p));
+          PX.ellipseFill(c, sx, sy, 14, 14, 2, '#a855f7');
+          PX.ellipseFill(c, sx - 2, sy - 2, 8, 8, 2, '#fde047');
+          if (p > 0.72) PX.ellipseRing(c, tx, ty + 14, 92 * ((p - 0.72) / 0.28), 44 * ((p - 0.72) / 0.28), 4, '#e879f9', 2);
+        });
+        later(0.32, () => {
+          if (!state.inCombat) return;
+          addDecal(tx, ty + 20, 44, '#3b0764', 4.5);
+          spawnParticles(tx, ty, '#e879f9', 18, 110);
+          near(state.enemies, tx, ty, 98).forEach(e => {
+            hitE(u, e, Math.round(st.atk * 1.05 * dm), '#e879f9', '☄️', sk);
+            applyBleed(u, e, 2.5, st.atk * 0.22); // thiêu đốt tinh tú
+          });
+        });
+      });
+    }
   } else if (ek === 'black_hole' || ek === 'black_hole_t3') {
     const t3 = ek === 'black_hole_t3';
-    const R = t3 ? 128 : 104, dmg = Math.round(st.atk * (t3 ? 2.45 : (u.subClassId === 'shaman' ? 1.85 : 1.75)) * dm);
+    const R = t3 ? 136 : 108, dmg = Math.round(st.atk * (t3 ? 2.60 : 1.75) * dm);
     addVfx(1.5, (c, p) => {
-      const coreR = Math.round((t3 ? 26 : 22) + 12 * p);
+      const coreR = Math.round((t3 ? 28 : 22) + 12 * p);
       PX.ellipseFill(c, crowd.x, crowd.y, coreR + 6, Math.round((coreR + 6) * 0.78), 4, '#581c87');
       PX.ellipseFill(c, crowd.x, crowd.y, coreR, Math.round(coreR * 0.75), 4, '#090612');
       PX.ellipseRing(c, crowd.x, crowd.y, coreR + 8, Math.round((coreR + 8) * 0.78), 2, (Math.floor(p * 12) % 2) ? '#e879f9' : '#c084fc');
       for (let i = 0; i < 16; i++) {
         const a = i * 0.39 + p * 12;
         const rr = R * (1 - ((p * 2 + i / 16) % 1));
-        PX.raw(c, crowd.x + Math.cos(a) * rr, crowd.y + Math.sin(a) * rr * 0.68, 4, 4, i % 2 ? '#c084fc' : '#f5d0fe');
+        PX.raw(c, crowd.x + Math.cos(a) * rr, crowd.y + Math.sin(a) * rr * 0.68, 4, 4, i % 2 ? '#c084fc' : '#67e8f9');
       }
     },
     dt => {
       state.enemies.forEach(e => {
         if (e.hp > 0 && Math.hypot(e.x + 24 - crowd.x, e.y + 24 - crowd.y) < R * 1.65) {
-          const pull = Math.min(1, dt * (t3 ? 1.25 : 0.95));
+          const pull = Math.min(1, dt * (t3 ? 1.35 : 0.95));
           e.x = clampX(e.x + (crowd.x - 24 - e.x) * pull);
           e.y = Math.max(ARENA.FLOOR_TOP, Math.min(ARENA.FLOOR_BOTTOM, e.y + (crowd.y - 24 - e.y) * pull));
         }
       });
     });
+    if (t3) {
+      for (let zi = 0; zi < 3; zi++) later(0.35 + zi * 0.35, () => {
+        if (!state.inCombat) return;
+        const hitList = near(state.enemies, crowd.x, crowd.y, R + 30);
+        if (hitList.length) {
+          const pick = hitList[zi % hitList.length];
+          state.effects.push({ kind: 'beam', x1: crowd.x, y1: 0, x2: pick.x + 24, y2: pick.y + 20, color: '#e879f9', life: 0.28, maxLife: 0.28 });
+          hitE(u, pick, Math.round(st.atk * 0.65 * dm), '#e879f9', '⚡', sk);
+        }
+      });
+    }
     later(1.5, () => {
       if (!state.inCombat) return;
-      triggerScreenShake(6, 0.22);
+      triggerScreenShake(7, 0.24);
+      triggerHitstop(0.045);
+      addDecal(crowd.x, crowd.y + 20, R * 0.65, '#3b0764', 5.0);
       near(state.enemies, crowd.x, crowd.y, R).forEach(e => hitE(u, e, dmg, '#e9d5ff', '✦', sk));
-      spawnParticles(crowd.x, crowd.y, '#c084fc', 30, 140);
+      spawnParticles(crowd.x, crowd.y, '#c084fc', 34, 150);
       addVfx(0.55, (c, p) => {
         c.save(); c.globalAlpha = 1 - p;
         PX.ellipseRing(c, crowd.x, crowd.y, R * 1.15 * p, R * 0.85 * p, 4, '#f0abfc');
@@ -7444,23 +8307,35 @@ castClassSkill = function (u, nearestEnemy, alive) {
     });
   } else if (ek === 'frost_nova' || ek === 'frost_nova_t3') {
     const t3 = ek === 'frost_nova_t3';
-    const R = t3 ? 155 : 135, dmg = Math.round(st.atk * (t3 ? 1.85 : 1.40) * dm);
-    addVfx(0.65, (c, p) => {
+    const R = t3 ? 165 : 145, dmg = Math.round(st.atk * (t3 ? 1.95 : 1.45) * dm);
+    addDecal(crowd.x, crowd.y + 20, R * 0.62, '#0e7490', 5.0);
+    addVfx(0.7, (c, p) => {
       c.save(); c.globalAlpha = Math.max(0, 1 - p);
       PX.ellipseRing(c, crowd.x, crowd.y + 12, R * p, R * 0.55 * p, 4, '#67e8f9');
       PX.ellipseRing(c, crowd.x, crowd.y + 12, R * 0.6 * p, R * 0.34 * p, 2, '#ecfeff');
+      if (t3) {
+        for (let i = 0; i < 8; i++) {
+          const a = i * 0.785;
+          PX.raw(c, crowd.x + Math.cos(a) * R * 0.5 * p - 3, crowd.y + Math.sin(a) * R * 0.25 * p - 24 * (1 - p * 0.4), 6, 26, '#a5f3fc');
+        }
+      }
       c.restore();
     });
-    spawnParticles(crowd.x, crowd.y, '#67e8f9', 26, 120);
+    spawnParticles(crowd.x, crowd.y, '#67e8f9', t3 ? 32 : 26, 125);
     near(state.enemies, crowd.x, crowd.y, R).forEach(e => {
+      applyVuln(e, t3 ? 3.8 : 3.2, t3 ? 1.25 : 1.18);
       hitE(u, e, dmg, '#67e8f9', '❄️', sk);
       e.slowTimer = Math.max(e.slowTimer || 0, t3 ? 3.8 : 3.2);
-      if (t3) e.stunTimer = Math.max(e.stunTimer, 0.8);
+      if (t3) e.stunTimer = Math.max(e.stunTimer, 1.1);
     });
-  } else if (ek === 'sanctuary' || ek === 'sanctuary_t3') {
+    if (t3) { u.armor = Math.max(u.armor || 0, Math.round(u.maxHp * 0.14)); u.armorTimer = Math.max(u.armorTimer || 0, 3.0); }
+  } else if (ek === 'sanctuary' || ek === 'holy_blessing' || ek === 'sanctuary_t3') {
     const t3 = ek === 'sanctuary_t3';
-    const al = state.units.filter(a => !a.deadInCombat && a.hp > 0); const R = t3 ? 175 : (u.subClassId === 'healer' ? 145 : 135);
+    const isBless = ek === 'holy_blessing' || t3;
+    const al = state.units.filter(a => !a.deadInCombat && a.hp > 0);
+    const R = t3 ? 185 : (isBless ? 150 : 135);
     const cx = al.reduce((s, a) => s + a.x + 24, 0) / Math.max(1, al.length), cy = al.reduce((s, a) => s + a.y + 24, 0) / Math.max(1, al.length);
+    addDecal(cx, cy + 28, R * 0.55, '#ca8a04', 4.0);
     addVfx(0.9, (c, p) => {
       c.save(); c.globalAlpha = Math.max(0, 1 - p);
       PX.raw(c, cx - R * 0.65, 0, R * 1.3, cy + 36, 'rgba(253, 224, 71, 0.22)');
@@ -7469,81 +8344,127 @@ castClassSkill = function (u, nearestEnemy, alive) {
       PX.ellipseRing(c, cx, cy + 28, R * (0.45 + 0.55 * p), R * 0.28, 4, '#fde047', 2);
       c.restore();
     });
-    const healMult = t3 ? 2.30 : (u.subClassId === 'healer' ? 1.85 : 1.60);
-    const missRatio = t3 ? 0.22 : (u.subClassId === 'healer' ? 0.18 : 0.15);
+    const healMult = t3 ? 2.40 : (isBless ? 1.95 : 1.60);
+    const missRatio = t3 ? 0.24 : (isBless ? 0.20 : 0.15);
     al.forEach(a => {
       if (Math.hypot(a.x + 24 - cx, a.y + 24 - cy) <= R) {
         healUnit(u, a, st.atk * healMult + (a.maxHp - a.hp) * missRatio);
         a.poisonTimer = 0; a.poisonDps = 0; a.slowTimer = 0;
-        if (t3) { a.armor = Math.max(a.armor || 0, Math.round(a.maxHp * 0.10)); a.armorTimer = Math.max(a.armorTimer || 0, 3); }
+        if (isBless) { a.atkBuffTimer = Math.max(a.atkBuffTimer || 0, t3 ? 3.5 : 3.0); a.atkBuffMult = Math.max(a.atkBuffMult || 1, t3 ? 1.28 : 1.20); }
+        if (t3) { a.armor = Math.max(a.armor || 0, Math.round(a.maxHp * 0.14)); a.armorTimer = Math.max(a.armorTimer || 0, 3.2); }
       }
     });
+    if (isBless) state.effects.push({ x: cx - 32, y: cy - 30, text: t3 ? '✨ +28% CÔNG & KHIÊN!' : '✨ +20% CÔNG!', color: '#fde047', life: 0.9 });
     near(state.enemies, cx, cy, R + 40).forEach(e => knock(e, 45));
   } else if (ek === 'elderwood' || ek === 'elderwood_t3') {
     const t3 = ek === 'elderwood_t3';
     const al = state.units.filter(a => !a.deadInCombat && a.hp > 0);
     const healTargets = t3 ? al : [al.slice().sort((a, b) => (a.hp / a.maxHp) - (b.hp / b.maxHp))[0]].filter(Boolean);
-    healTargets.forEach(a => healUnit(u, a, st.atk * (t3 ? 1.65 : 1.20)));
-    const R = t3 ? 150 : 125;
-    addVfx(0.7, (c, p) => {
+    healTargets.forEach(a => healUnit(u, a, st.atk * (t3 ? 1.75 : 1.25)));
+    const R = t3 ? 158 : 130;
+    addDecal(crowd.x, crowd.y + 22, R * 0.58, '#14532d', 5.0);
+    addVfx(0.75, (c, p) => {
       c.save(); c.globalAlpha = Math.max(0, 1 - p);
       PX.ellipseRing(c, crowd.x, crowd.y + 18, R * p, R * 0.45 * p, 4, '#22c55e', 2);
+      for (let i = 0; i < 6; i++) {
+        const a = i * 1.047;
+        PX.raw(c, crowd.x + Math.cos(a) * R * 0.55 * p - 2, crowd.y + 8 - Math.round(p * 26), 4, 24, '#16a34a');
+      }
       c.restore();
     });
     near(state.enemies, crowd.x, crowd.y, R).forEach(e => {
-      hitE(u, e, Math.round(st.atk * (t3 ? 1.80 : 1.35) * dm), '#4ade80', '🌿', sk);
-      e.poisonTimer = Math.max(e.poisonTimer || 0, t3 ? 3.5 : 3.0);
-      e.poisonDps = Math.max(e.poisonDps || 0, Math.round(st.atk * (t3 ? 0.35 : 0.25)));
+      hitE(u, e, Math.round(st.atk * (t3 ? 1.95 : 1.40) * dm), '#4ade80', '🌿', sk);
+      e.poisonTimer = Math.max(e.poisonTimer || 0, t3 ? 4.0 : 3.2);
+      e.poisonDps = Math.max(e.poisonDps || 0, Math.round(st.atk * (t3 ? 0.40 : 0.28)));
       e.poisonOwner = u;
+      e.slowTimer = Math.max(e.slowTimer || 0, t3 ? 3.5 : 2.8);
+      if (t3) e.stunTimer = Math.max(e.stunTimer, 0.7);
     });
-  } else if (ek === 'fate_cards' || ek === 'fate_cards_t3') {
+  } else if (ek === 'fate_cards' || ek === 'trickster_cards' || ek === 'fate_cards_t3') {
     const t3 = ek === 'fate_cards_t3';
-    const count = t3 ? 5 : 4;
-    const dmg = Math.round(st.atk * (t3 ? 1.60 : (u.subClassId === 'trickster' ? 1.35 : 1.15)) * dm);
+    const count = t3 ? 7 : (ek === 'trickster_cards' ? 5 : 4);
+    const dmgBase = Math.round(st.atk * (t3 ? 1.45 : (ek === 'trickster_cards' ? 1.20 : 1.15)) * dm);
     const shuffled = [...alive].sort(() => Math.random() - 0.5);
     for (let i = 0; i < count; i++) {
       const targetE = shuffled[i % shuffled.length];
       if (!targetE) break;
-      const rollFx = i % 3;
+      const rollFx = i % (t3 ? 4 : 3);
       let tag = '🃏';
-      if (rollFx === 0) { targetE.stunTimer = Math.max(targetE.stunTimer, t3 ? 1.2 : 0.9); tag = '🃏💫'; }
-      else if (rollFx === 1) { targetE.poisonTimer = Math.max(targetE.poisonTimer, 3.0); targetE.poisonDps = Math.max(targetE.poisonDps || 0, Math.round(st.atk * 0.28)); targetE.poisonOwner = u; tag = '🃏☠️'; }
-      else { targetE.slowTimer = Math.max(targetE.slowTimer || 0, 2.5); tag = '🃏❄️'; }
+      let cardDmg = dmgBase;
+      if (t3 && Math.random() < 0.35) { cardDmg = Math.round(cardDmg * 1.4); tag = '🃏!'; }
+      if (rollFx === 0) { targetE.stunTimer = Math.max(targetE.stunTimer, t3 ? 1.2 : 0.9); tag += '💫'; }
+      else if (rollFx === 1) { targetE.poisonTimer = Math.max(targetE.poisonTimer, 3.0); targetE.poisonDps = Math.max(targetE.poisonDps || 0, Math.round(st.atk * 0.28)); targetE.poisonOwner = u; tag += '☠️'; }
+      else if (rollFx === 2) { targetE.slowTimer = Math.max(targetE.slowTimer || 0, 2.5); tag += '❄️'; }
+      else { applyVuln(targetE, 3.2, 1.22); tag += '💔'; }
+      addVfx(0.32, (c, p) => { PX.card(c, cx0 + (targetE.x + 24 - cx0) * p, cy0 + (targetE.y + 24 - cy0) * p, p * 6, i % 2 ? '#f472b6' : '#fde047'); });
       spawnParticles(targetE.x + 24, targetE.y + 24, sk.color, 10, 80);
-      hitE(u, targetE, dmg, '#f9a8d4', tag, sk);
+      hitE(u, targetE, cardDmg, i % 2 ? '#f9a8d4' : '#fde047', tag, sk);
     }
+    if (t3 && !u.jesterGoldStolen) {
+      u.jesterGoldStolen = true;
+      state.gold += 15;
+      state.effects.push({ x: u.x, y: u.y - 52, text: '🪙 +15 CƯỚP VÀNG!', color: '#fde047', life: 1.0 });
+    }
+    const aspdVal = t3 ? 0.28 : (ek === 'trickster_cards' ? 0.22 : 0.18);
     state.units.forEach(a => {
       if (!a.deadInCombat && a.hp > 0) {
-        a.aspdTimer = Math.max(a.aspdTimer || 0, t3 ? 3.2 : 2.5);
-        a.aspdBonus = Math.max(a.aspdBonus || 0, t3 ? 0.25 : 0.18);
+        a.aspdTimer = Math.max(a.aspdTimer || 0, t3 ? 3.5 : 2.6);
+        a.aspdBonus = Math.max(a.aspdBonus || 0, aspdVal);
       }
     });
-    state.effects.push({ x: u.x - 4, y: u.y - 36, text: `⚡ Toàn đội +${t3 ? 25 : 18}% Tốc đánh!`, color: '#f472b6', life: 0.95 });
+    state.effects.push({ x: u.x - 4, y: u.y - 38, text: `⚡ Toàn đội +${Math.round(aspdVal * 100)}% Tốc!`, color: '#f472b6', life: 0.95 });
   } else if (ek === 'circus_rally' || ek === 'circus_rally_t3') {
     const t3 = ek === 'circus_rally_t3';
     const al = state.units.filter(a => !a.deadInCombat && a.hp > 0);
     al.forEach(a => {
-      a.aspdTimer = Math.max(a.aspdTimer || 0, t3 ? 3.5 : 3.0);
-      a.aspdBonus = Math.max(a.aspdBonus || 0, t3 ? 0.35 : 0.25);
-      if (t3 || a.hp < a.maxHp) healUnit(u, a, st.atk * (t3 ? 1.30 : 0.95));
-      if (t3) { a.armor = Math.max(a.armor || 0, Math.round(a.maxHp * 0.16)); a.armorTimer = Math.max(a.armorTimer || 0, 3.5); }
+      a.aspdTimer = Math.max(a.aspdTimer || 0, t3 ? 4.0 : 3.2);
+      a.aspdBonus = Math.max(a.aspdBonus || 0, t3 ? 0.38 : 0.28);
+      if (t3) { a.atkBuffTimer = Math.max(a.atkBuffTimer || 0, 4.0); a.atkBuffMult = Math.max(a.atkBuffMult || 1, 1.18); }
+      if (t3 || a.hp < a.maxHp) healUnit(u, a, st.atk * (t3 ? 1.40 : 1.00));
+      if (t3) { a.armor = Math.max(a.armor || 0, Math.round(a.maxHp * 0.18)); a.armorTimer = Math.max(a.armorTimer || 0, 3.8); }
     });
     if (!t3 && al.length) {
       const low = al.slice().sort((a, b) => (a.hp / a.maxHp) - (b.hp / b.maxHp))[0];
-      low.armor = Math.max(low.armor || 0, Math.round(low.maxHp * 0.10)); low.armorTimer = Math.max(low.armorTimer || 0, 3.0);
+      low.armor = Math.max(low.armor || 0, Math.round(low.maxHp * 0.12)); low.armorTimer = Math.max(low.armorTimer || 0, 3.0);
+      // Vòng lửa rạp xiếc ném vào địch gần nhất
+      const tgt = nearestEnemy || alive[0];
+      if (tgt) {
+        addVfx(0.45, (c, p) => {
+          const fx = cx0 + (tgt.x + 24 - cx0) * p, fy = cy0 + (tgt.y + 24 - cy0) * p;
+          PX.ellipseRing(c, fx, fy, 26, 26, 4, '#f97316');
+          PX.ellipseRing(c, fx, fy, 18, 18, 2, '#fde047');
+        });
+        near(state.enemies, tgt.x + 24, tgt.y + 24, 92).forEach(e => hitE(u, e, Math.round(st.atk * 1.35 * dm), '#fb923c', '🔥', sk));
+      }
+    } else if (t3) {
+      // Pháo hoa hoàng kim bắn 3 mục tiêu ngẫu nhiên!
+      const picks = [...alive].sort(() => Math.random() - 0.5).slice(0, 3);
+      picks.forEach((pk, idx) => later(idx * 0.14, () => {
+        if (!state.inCombat || pk.hp <= 0) return;
+        const px = pk.x + 24, py = pk.y + 24;
+        spawnParticles(px, py, idx % 2 ? '#fde047' : '#fb7185', 22, 130);
+        addVfx(0.45, (c, p) => { c.save(); c.globalAlpha = 1 - p; PX.ellipseRing(c, px, py, 74 * p, 74 * p, 4, idx % 2 ? '#fde047' : '#f472b6'); c.restore(); });
+        near(state.enemies, px, py, 82).forEach(e => hitE(u, e, Math.round(st.atk * 1.80 * dm), '#fde047', '🎆', sk));
+      }));
     }
-    state.effects.push({ x: u.x - 4, y: u.y - 36, text: t3 ? '🎪 Màn Diễn Hoàng Kim!' : '🎪 +25% Tốc đánh toàn đội!', color: sk.color, life: 1.0 });
+    state.effects.push({ x: u.x - 4, y: u.y - 36, text: t3 ? '🎪 Màn Diễn Hoàng Kim!' : '🎪 +28% Tốc & Vòng Lửa!', color: sk.color, life: 1.0 });
   } else {
     _cast(u, nearestEnemy, alive);
   }
 };
 
-// ---- Vòng lặp phụ: bùa hộ thể, tốc đánh, làm chậm, hiệu ứng trì hoãn, screen shake ----
+// ---- Vòng lặp phụ: hitstop, decals, liên sát, bùa hộ thể, tốc đánh, làm chậm, hiệu ứng trì hoãn, screen shake ----
 const _upd = updateSimulation;
 updateSimulation = function (raw) {
-  const dt = Math.min(0.05, raw) * state.speedMult;
   if (screenShakeTimer > 0) screenShakeTimer = Math.max(0, screenShakeTimer - raw);
+  if (hitstopTimer > 0) {
+    hitstopTimer = Math.max(0, hitstopTimer - raw);
+    return;
+  }
+  const dt = Math.min(0.05, raw) * state.speedMult;
   if (state.inCombat) {
+    if (KILL_COMBO.timer > 0) { KILL_COMBO.timer = Math.max(0, KILL_COMBO.timer - dt); if (KILL_COMBO.timer <= 0) KILL_COMBO.count = 0; }
+    for (let i = DECALS.length - 1; i >= 0; i--) { DECALS[i].life -= dt; if (DECALS[i].life <= 0) DECALS.splice(i, 1); }
     state.units.forEach(u => {
       if (u.dmgReduceTimer > 0) u.dmgReduceTimer = Math.max(0, u.dmgReduceTimer - dt);
       if (u.armorTimer > 0) { u.armorTimer -= dt; if (u.armorTimer <= 0) u.armor = 0; }
@@ -7559,6 +8480,10 @@ updateSimulation = function (raw) {
   } else if (state.enemies.length === 0) {
     TASKS.length = 0;
     VFX.length = 0;
+    DECALS.length = 0;
+    KILL_COMBO.count = 0;
+    KILL_COMBO.timer = 0;
+    hitstopTimer = 0;
   }
   return _upd(raw);
 };
