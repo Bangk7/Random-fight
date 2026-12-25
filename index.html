@@ -681,6 +681,25 @@
     }
     .slot-cell.popping { transform: scale(0.2); opacity: 0; transition: transform 0.18s steps(4), opacity 0.18s steps(4); }
     .slot-cell.dropping { animation: smoothDropIn 0.24s steps(5); }
+    .slot-cell.blast-selectable {
+      border: 3px solid #ffe66d !important;
+      outline: 2px solid #fb7185;
+      outline-offset: -2px;
+      box-shadow: 0 0 0 2px #000, inset 0 0 10px rgba(251, 113, 133, 0.45) !important;
+      cursor: pointer;
+      z-index: 4;
+      animation: blastPxPulse 0.55s steps(2) infinite !important;
+    }
+    @keyframes blastPxPulse {
+      0%, 49% { border-color: #ffe66d; outline-color: #fb7185; }
+      50%, 100% { border-color: #fb7185; outline-color: #ffe66d; }
+    }
+    .slot-cell.blast-dim {
+      opacity: 0.36;
+      filter: grayscale(0.55);
+      cursor: not-allowed;
+      pointer-events: none;
+    }
     .slot-label { font-size: 16px; font-weight: 700; letter-spacing: 0.4px; text-shadow: 1px 1px 0 #000, -1px 1px 0 #000, 1px -1px 0 #000, -1px -1px 0 #000; }
     .slot-meta-row { font-size: 15px; }
     .core-scroll-banner { font-size: 15px; border: 2px solid #d99b38; box-shadow: inset 0 2px 0 rgba(255,230,109,0.2), 0 2px 0 #000; }
@@ -3282,12 +3301,11 @@ function selectMachineMode(mode) {
   state.machineMode = mode;
   state.blastMode = false;
   closeModal('machinePickModal');
-  addLog(
-    mode === 'blast'
-      ? '💥 Đã chọn máy BLAST: Chọn 1 biểu tượng trùng ≥2 lần trên lưới để phá hủy & rơi ô mới!'
-      : '⇅ Đã chọn máy NUDGE: Mỗi vòng có 1 lượt đẩy miễn phí cho mỗi cột (phím 1, 2, 3)!',
-    '#7dd3fc'
-  );
+  const msg = mode === 'blast'
+    ? '💥 Máy BLAST: Chọn 1 biểu tượng trùng ≥2 để phá hủy & rơi ô mới!'
+    : '⇅ Máy NUDGE: Mỗi vòng 1 lượt đẩy miễn phí mỗi cột (phím 1, 2, 3)!';
+  addLog(msg, '#7dd3fc');
+  setSlotToast(msg);
   updateUI();
 }
 
@@ -3729,31 +3747,42 @@ function getSymbolCountsOnGrid() {
 function toggleBlastMode() {
   if (state.machineMode !== 'blast') return;
   if (state.isSpinning || state.inCombat || state.gameOver || state.activeCoreDraft || state.activePromoPrompt || state.activeAwakenPrompt) return;
-  if (state.blastCharges <= 0) return;
+  if ((state.blastCharges || 0) <= 0) return;
   const counts = getSymbolCountsOnGrid();
   const hasPair = Object.values(counts).some(c => c >= 2);
   if (!hasPair) {
-    addLog('💥 Không có biểu tượng nào xuất hiện ≥ 2 lần để Kích Nổ!', '#fda4af');
+    state.blastMode = false;
+    const msg = '💥 Không có biểu tượng nào xuất hiện ≥ 2 lần để Kích Nổ!';
+    addLog(msg, '#fda4af');
+    setSlotToast(msg);
+    updateUI();
     return;
   }
   state.blastMode = !state.blastMode;
-  setSlotToast(state.blastMode ? '💥 Chọn 1 biểu tượng viền vàng (xuất hiện ≥2 lần) để PHÁ NỔ!' : 'Đã hủy chọn Kích Nổ.');
+  setSlotToast(state.blastMode ? '💥 Chọn 1 biểu tượng viền vàng (trùng ≥2 lần) để PHÁ NỔ!' : 'Đã hủy chọn Kích Nổ.');
   updateUI();
 }
 
 async function executeBlastSymbol(symId) {
-  if (!state.blastMode || state.isSpinning || state.inCombat || state.gameOver) return;
+  if (!state.blastMode || state.isSpinning || state.inCombat || state.gameOver || state.activeCoreDraft || state.activePromoPrompt || state.activeAwakenPrompt) return;
   const counts = getSymbolCountsOnGrid();
   if ((counts[symId] || 0) < 2) return;
 
+  if (!Array.isArray(state.goldenCells) || state.goldenCells.length !== 9) {
+    state.goldenCells = Array.from({ length: 9 }, () => false);
+  }
+
   state.blastMode = false;
   state.isSpinning = true;
-  state.blastCharges = Math.max(0, state.blastCharges - 1);
+  state.blastCharges = Math.max(0, (state.blastCharges || 0) - 1);
+  state.lastWinLines = [];
+  renderPaylineSvg([]);
   AudioFX.match();
 
   const blastSet = new Set();
   state.grid.forEach((s, idx) => { if (s === symId) blastSet.add(idx); });
-  addLog(`💥 KÍCH NỔ! Phá hủy ${blastSet.size} ô [${getSymbolDefById(symId).name}] và rơi ô mới!`, '#fb7185');
+  const blastDef = getSymbolDefById(symId);
+  addLog(`💥 KÍCH NỔ! Phá hủy ${blastSet.size} ô [${blastDef ? blastDef.name : symId}] và rơi ô mới!`, '#fb7185');
 
   try {
     renderSlotGrid(new Set(), blastSet);
@@ -3777,6 +3806,7 @@ async function executeBlastSymbol(symId) {
     if (wins === 0 && hasCore('blast_chili')) {
       state.nextSpinDiscount = (state.nextSpinDiscount || 0) + 50;
       addLog('🌶️ Ớt Bùng Nổ: Blast không tạo line → Giảm 50 🪙 lượt quay kế tiếp!', '#fb923c');
+      setSlotToast('🌶️ Ớt Bùng Nổ: Giảm 50 🪙 lượt quay kế!');
     }
   } finally {
     state.isSpinning = false;
@@ -7000,10 +7030,18 @@ function updateUI() {
     blastRow.style.display = 'grid';
     const blastBtn = document.getElementById('btnBlast');
     const blastCancel = document.getElementById('btnBlastCancel');
-    document.getElementById('blastLeft').textContent = state.blastCharges || 0;
-    blastBtn.disabled = lockActions || (state.blastCharges || 0) <= 0;
-    blastBtn.textContent = state.blastMode ? '💥 ĐANG CHỌN Ô TRÊN LƯỚI...' : `💥 KÍCH NỔ Ô TRÙNG ≥2 (${state.blastCharges || 0})`;
+    const charges = state.blastCharges || 0;
+    const hasPair = Object.values(getSymbolCountsOnGrid()).some(c => c >= 2);
+    if (state.blastMode && !hasPair) state.blastMode = false;
+    blastBtn.disabled = lockActions || charges <= 0 || (!state.blastMode && !hasPair);
+    blastBtn.innerHTML = state.blastMode
+      ? '💥 CHỌN Ô VIỀN VÀNG...'
+      : (!hasPair && charges > 0
+        ? `💥 CHƯA CÓ Ô TRÙNG ≥2 (<span id="blastLeft">${charges}</span>)`
+        : `💥 KÍCH NỔ Ô TRÙNG ≥2 (<span id="blastLeft">${charges}</span>)`);
     blastCancel.style.display = state.blastMode ? 'inline-flex' : 'none';
+    blastCancel.style.alignItems = 'center';
+    blastCancel.style.justifyContent = 'center';
   } else {
     nudgeRow.style.display = 'grid';
     blastRow.style.display = 'none';
@@ -7074,15 +7112,23 @@ document.getElementById('nudge0').addEventListener('click', () => handleNudge(0)
 document.getElementById('nudge1').addEventListener('click', () => handleNudge(1));
 document.getElementById('nudge2').addEventListener('click', () => handleNudge(2));
 document.getElementById('btnBlast').addEventListener('click', toggleBlastMode);
-document.getElementById('btnBlastCancel').addEventListener('click', () => { state.blastMode = false; updateUI(); });
+document.getElementById('btnBlastCancel').addEventListener('click', () => { state.blastMode = false; setSlotToast('Đã hủy chọn Kích Nổ.'); updateUI(); });
 document.getElementById('btnMachineBadge').addEventListener('click', () => {
   if (state.inCombat || state.isSpinning) return;
+  state.blastMode = false;
   document.getElementById('machinePickModal').classList.add('open');
+  updateUI();
 });
 document.getElementById('btnPendingPromo').addEventListener('click', processNextPromotionPrompt);
 
 document.addEventListener('keydown', (e) => {
   if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT')) return;
+  if (e.key === 'Escape' && state.blastMode) {
+    state.blastMode = false;
+    setSlotToast('Đã hủy chọn Kích Nổ.');
+    updateUI();
+    return;
+  }
   if (state.machineMode === 'nudge') {
     if (e.key === '1') handleNudge(0);
     else if (e.key === '2') handleNudge(1);
