@@ -240,19 +240,6 @@
       border-color: #fb7185;
       box-shadow: inset 0 0 10px rgba(225, 29, 72, 0.35);
     }
-    .slot-cell.blast-selectable {
-      border-color: #fde047 !important;
-      box-shadow: 0 0 12px rgba(253, 224, 71, 0.75);
-      cursor: pointer;
-      animation: blastPulse 0.75s ease-in-out infinite alternate;
-    }
-    @keyframes blastPulse {
-      from { transform: scale(1); }
-      to { transform: scale(1.04); }
-    }
-    .slot-cell.blast-dim {
-      opacity: 0.42;
-    }
     .slot-cell.matched {
       border-color: var(--gold-bright);
       box-shadow: 0 0 18px rgba(250, 204, 21, 0.72), inset 0 0 12px rgba(250, 204, 21, 0.35);
@@ -316,7 +303,6 @@
     .slot-controls { display: grid; grid-template-columns: 1fr; gap: 8px; }
     .nudge-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
     .nudge-row .btn { padding: 4px 2px; font-size: 13px; white-space: nowrap; }
-    .blast-row { display: grid; grid-template-columns: 1fr auto; gap: 6px; }
     .cores-strip {
       display: flex;
       flex-wrap: wrap;
@@ -681,25 +667,6 @@
     }
     .slot-cell.popping { transform: scale(0.2); opacity: 0; transition: transform 0.18s steps(4), opacity 0.18s steps(4); }
     .slot-cell.dropping { animation: smoothDropIn 0.24s steps(5); }
-    .slot-cell.blast-selectable {
-      border: 3px solid #ffe66d !important;
-      outline: 2px solid #fb7185;
-      outline-offset: -2px;
-      box-shadow: 0 0 0 2px #000, inset 0 0 10px rgba(251, 113, 133, 0.45) !important;
-      cursor: pointer;
-      z-index: 4;
-      animation: blastPxPulse 0.55s steps(2) infinite !important;
-    }
-    @keyframes blastPxPulse {
-      0%, 49% { border-color: #ffe66d; outline-color: #fb7185; }
-      50%, 100% { border-color: #fb7185; outline-color: #ffe66d; }
-    }
-    .slot-cell.blast-dim {
-      opacity: 0.36;
-      filter: grayscale(0.55);
-      cursor: not-allowed;
-      pointer-events: none;
-    }
     .slot-label { font-size: 16px; font-weight: 700; letter-spacing: 0.4px; text-shadow: 1px 1px 0 #000, -1px 1px 0 #000, 1px -1px 0 #000, -1px -1px 0 #000; }
     .slot-meta-row { font-size: 15px; }
     .core-scroll-banner { font-size: 15px; border: 2px solid #d99b38; box-shadow: inset 0 2px 0 rgba(255,230,109,0.2), 0 2px 0 #000; }
@@ -974,7 +941,7 @@
       #slotCard, #arenaCard { padding: 3px 5px; gap: 2px; border-width: 2px; outline-width: 1px; }
       .card-header { gap: 3px; flex-wrap: nowrap; }
       .card-title { font-size: 12px !important; letter-spacing: 0.2px; white-space: nowrap; }
-      #btnMachineBadge { font-size: 10px !important; padding: 1px 4px !important; }
+      #btnAscBadge { font-size: 10px !important; padding: 1px 4px !important; }
       .core-scroll-banner { padding: 1px 5px; font-size: 10px; border-width: 1px; box-shadow: none; flex-wrap: nowrap; gap: 4px; }
       #coreScrollText { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1 1 0; }
       #guaranteeTag { font-size: 10px !important; padding: 0 3px; white-space: nowrap; flex-shrink: 0; }
@@ -986,7 +953,7 @@
       .slot-meta-row { font-size: 11px !important; gap: 2px; flex-wrap: nowrap; }
       #btnSpin { font-size: 14px !important; padding: 3px !important; letter-spacing: 0.4px; box-shadow: 0 2px 0 #573700; }
       .nudge-row { gap: 3px; }
-      .nudge-row .btn, .blast-row .btn { font-size: 11px !important; padding: 2px 2px !important; box-shadow: 0 2px 0 #05070f; }
+      .nudge-row .btn { font-size: 11px !important; padding: 2px 2px !important; box-shadow: 0 2px 0 #05070f; }
       #slotCard .cores-strip { max-height: 22px; min-height: 20px; padding: 1px 4px; border-width: 1px; white-space: nowrap; overflow-x: auto; overflow-y: hidden; align-items: center; scrollbar-width: none; }
       #slotCard .cores-strip::-webkit-scrollbar { display: none; }
       #slotCard .cores-strip > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: inline-block; max-width: 100%; font-size: 10px; line-height: 16px; }
@@ -1066,7 +1033,7 @@
     <div class="card" id="slotCard">
       <div class="card-header">
         <div class="card-title">🎰 <span class="hide-phone">MÁY XÈNG HOÀNG GIA </span>3x3</div>
-        <button class="btn" id="btnMachineBadge" style="padding:2px 7px;font-size:10px;border-color:#38bdf8;color:#7dd3fc;" title="Đổi chế độ máy (chỉ trước lượt quay đầu tiên hoặc khi Chơi Lại)">⇄ Chế độ: NUDGE</button>
+        <button class="btn" id="btnAscBadge" style="padding:2px 7px;font-size:10px;border-color:#f59e0b;color:#fde047;" title="Chọn Bậc Khó (Lời Nguyền 0→5) &amp; xem Thành Tựu">🔥 Bậc: A0</button>
       </div>
 
       <div class="core-scroll-banner" id="coreScrollBanner">
@@ -1097,11 +1064,6 @@
         <button class="btn btn-blue" id="nudge0">⇅ Cột 1 (<span id="nudgeLeft0">1</span>)</button>
         <button class="btn btn-blue" id="nudge1">⇅ Cột 2 (<span id="nudgeLeft1">1</span>)</button>
         <button class="btn btn-blue" id="nudge2">⇅ Cột 3 (<span id="nudgeLeft2">1</span>)</button>
-      </div>
-
-      <div class="blast-row" id="blastRow" style="display:none;">
-        <button class="btn btn-rose" id="btnBlast" style="padding:8px;">💥 KÍCH NỔ Ô TRÙNG ≥2 (<span id="blastLeft">1</span>)</button>
-        <button class="btn" id="btnBlastCancel" style="display:none;padding:8px;">Hủy</button>
       </div>
 
       <div class="core-header-row" style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
@@ -1385,28 +1347,34 @@
   </div>
 </div>
 
-<!-- MODAL CHỌN LOẠI MÁY XÈNG (NUDGE / BLAST) -->
-<div class="modal-backdrop" id="machinePickModal" style="z-index: 90;">
-  <div class="modal-card" style="max-width: 620px; border-color: #38bdf8;">
+<!-- MODAL BẬC KHÓ (ASCENSION 0→5) & THÀNH TỰU CHUẨN SLOTBOUND -->
+<div class="modal-backdrop" id="ascensionModal" style="z-index: 94;">
+  <div class="modal-card" style="max-width: 780px; border-color: #f59e0b;">
     <div class="card-header">
-      <div class="card-title" style="color: #7dd3fc;">🎰 CHỌN LOẠI MÁY XÈNG</div>
-      <button class="btn btn-rose" onclick="closeModal('machinePickModal')">✕</button>
+      <div class="card-title" style="color: #fde047;">🔥 BẬC KHÓ (LỜI NGUYỀN A0→A5) &amp; 🏆 THÀNH TỰU</div>
+      <button class="btn btn-rose" onclick="closeModal('ascensionModal')">✕</button>
     </div>
-    <div style="font-size:12px; color:var(--muted);">Chọn cơ chế sửa lượt quay trượt cho ván chơi này:</div>
-    <div class="promo-grid">
-      <div class="promo-card" style="border-color:#38bdf8;">
-        <div style="font-size:15px; font-weight:900; color:#7dd3fc;">⇅ MÁY ĐẨY CỘT (NUDGE)</div>
-        <div style="font-size:12px; color:#cbd5e1; line-height:1.5;">Mặc định kiểu Slotbound: mỗi vòng có <b>1 lượt đẩy miễn phí cho mỗi cột</b> (phím <b>1, 2, 3</b>). Kéo cột xuống 1 nấc để ghép nốt line suýt trúng!</div>
-        <button class="btn btn-blue" onclick="selectMachineMode('nudge')">CHỌN NUDGE</button>
-      </div>
-      <div class="promo-card" style="border-color:#fb7185;">
-        <div style="font-size:15px; font-weight:900; color:#fda4af;">💥 MÁY KÍCH NỔ (BLAST)</div>
-        <div style="font-size:12px; color:#cbd5e1; line-height:1.5;">Mỗi vòng có <b>1 lượt Kích Nổ</b>: chọn bất kỳ biểu tượng nào xuất hiện <b>≥ 2 lần</b> trên lưới để phá hủy tất cả bản sao đó, dồn ô còn lại &amp; rơi ô mới!</div>
-        <button class="btn btn-rose" onclick="selectMachineMode('blast')">CHỌN BLAST</button>
-      </div>
+    <div id="ascSummaryLine" style="font-size:12px; color:#cbd5e1;"></div>
+    <div id="ascTierGrid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:8px;"></div>
+    <div style="font-size:13px; font-weight:900; color:#fde047; margin-top:4px;">🏆 THÀNH TỰU VƯƠNG QUỐC (<span id="achUnlockedCount">0</span>/<span id="achTotalCount">12</span>)</div>
+    <div id="achListGrid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:6px; max-height:32dvh; overflow-y:auto;"></div>
+  </div>
+</div>
+
+<!-- MODAL CHIẾN THẮNG VÒNG 30 & CHẾ ĐỘ VÔ TẬN (ENDLESS) -->
+<div class="modal-backdrop" id="victoryModal" style="z-index: 96;">
+  <div class="modal-card" style="max-width: 560px; border-color: #fde047; text-align:center;">
+    <div style="font-size: 40px; line-height:1;">👑</div>
+    <div class="card-title" style="color: #fde047; font-size:24px; justify-content:center;">CHIẾN THẮNG VƯƠNG QUỐC!</div>
+    <div id="victoryModalSub" style="font-size:13px; color:#e2e8f0; line-height:1.55;"></div>
+    <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:6px;">
+      <button class="btn btn-emerald" id="btnContinueEndless" style="padding:10px 18px; font-size:14px;">♾️ TIẾP TỤC VÔ TẬN (VÒNG 31+)</button>
+      <button class="btn btn-gold" id="btnVictoryRestart" style="padding:10px 18px; font-size:14px;">🔥 CHƠI LẠI / TĂNG BẬC KHÓ</button>
     </div>
   </div>
 </div>
+
+<div id="achToast" style="position:fixed; top:56px; right:14px; z-index:999; display:none; align-items:center; gap:8px; background:linear-gradient(180deg,#2c1e05,#140d02); border:2px solid #fde047; box-shadow:0 4px 0 #000; border-radius:8px; padding:8px 12px; color:#fef08a; font-size:14px; max-width:300px;"></div>
 
 <!-- MODAL BÁCH KHOA TIẾN HÓA & BỘ KỸ NĂNG (7 GỐC + 28 HÌNH THÁI) -->
 <div class="modal-backdrop" id="codexModal" style="z-index: 92;">
@@ -1425,6 +1393,32 @@
 const AudioFX = (() => {
   let ctx = null;
   let enabled = true;
+  let bgmTimer = null;
+  let bgmTheme = null;
+  let bgmStep = 0;
+
+  // Bản nhạc chiptune 16-bit (Hz, 0 = nghỉ) cho 3 trạng thái: Thường / Phán Xét / Boss
+  const BGM_TRACKS = {
+    normal: {
+      ms: 210,
+      lead: [330, 0, 392, 440, 392, 0, 330, 294, 262, 0, 294, 330, 392, 0, 330, 0],
+      bass: [131, 0, 131, 0, 147, 0, 147, 0, 110, 0, 110, 0, 131, 0, 165, 0],
+      lType: 'triangle', bType: 'square', lGain: 0.016, bGain: 0.009
+    },
+    judgment: {
+      ms: 155,
+      lead: [294, 330, 349, 0, 349, 392, 440, 0, 466, 440, 392, 349, 330, 0, 294, 0],
+      bass: [147, 147, 0, 147, 175, 175, 0, 175, 117, 117, 0, 117, 131, 0, 110, 0],
+      lType: 'square', bType: 'sawtooth', lGain: 0.013, bGain: 0.008
+    },
+    boss: {
+      ms: 145,
+      lead: [220, 0, 262, 330, 311, 0, 262, 247, 220, 262, 330, 440, 415, 330, 247, 0],
+      bass: [110, 110, 0, 110, 104, 104, 0, 104, 98, 98, 0, 98, 82, 0, 110, 0],
+      lType: 'sawtooth', bType: 'square', lGain: 0.012, bGain: 0.010
+    }
+  };
+
   function ensure() {
     if (!enabled) return null;
     if (!ctx) {
@@ -1434,7 +1428,7 @@ const AudioFX = (() => {
     if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
     return ctx;
   }
-  function tone(freq, dur, type = 'square', gainVal = 0.05, delay = 0) {
+  function tone(freq, dur, type = 'square', gainVal = 0.05, delay = 0, slideTo = 0) {
     const c = ensure();
     if (!c) return;
     const now = c.currentTime + delay;
@@ -1442,6 +1436,7 @@ const AudioFX = (() => {
     const g = c.createGain();
     osc.type = type;
     osc.frequency.setValueAtTime(freq, now);
+    if (slideTo > 0) osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
     g.gain.setValueAtTime(gainVal, now);
     g.gain.exponentialRampToValueAtTime(0.001, now + dur);
     osc.connect(g);
@@ -1449,14 +1444,63 @@ const AudioFX = (() => {
     osc.start(now);
     osc.stop(now + dur);
   }
+  function stopBgm() {
+    if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; }
+  }
+  function startBgm(theme) {
+    const tName = BGM_TRACKS[theme] ? theme : 'normal';
+    if (bgmTheme === tName && bgmTimer) return;
+    bgmTheme = tName;
+    stopBgm();
+    if (!enabled) return;
+    const tr = BGM_TRACKS[tName];
+    bgmStep = 0;
+    bgmTimer = setInterval(() => {
+      if (!enabled || !ctx || ctx.state !== 'running') return;
+      const i = bgmStep % tr.lead.length;
+      const lf = tr.lead[i];
+      const bf = tr.bass[i];
+      if (lf > 0) tone(lf, tr.ms / 1000 * 0.85, tr.lType, tr.lGain);
+      if (bf > 0) tone(bf, tr.ms / 1000 * 0.72, tr.bType, tr.bGain);
+      if ((tName === 'boss' || tName === 'judgment') && i % 4 === 0) {
+        tone(95, 0.06, 'triangle', 0.014, 0, 42);
+      }
+      bgmStep++;
+    }, tr.ms);
+  }
+
   return {
-    toggle() { enabled = !enabled; return enabled; },
+    unlock() { ensure(); if (enabled) startBgm(bgmTheme || 'normal'); },
+    setTheme(theme) { bgmTheme = BGM_TRACKS[theme] ? theme : 'normal'; if (enabled) startBgm(bgmTheme); },
+    toggle() {
+      enabled = !enabled;
+      if (!enabled) stopBgm();
+      else { ensure(); startBgm(bgmTheme || 'normal'); }
+      return enabled;
+    },
     isEnabled() { return enabled; },
-    spin() { tone(240, 0.06, 'square', 0.04); tone(320, 0.06, 'square', 0.04, 0.05); },
+    spin() { tone(240, 0.055, 'square', 0.036); tone(320, 0.055, 'square', 0.036, 0.05); tone(400, 0.06, 'square', 0.032, 0.10); },
+    nudge() { tone(360, 0.045, 'triangle', 0.05, 0, 480); },
     match() { tone(523, 0.08, 'triangle', 0.07); tone(659, 0.08, 'triangle', 0.07, 0.07); tone(784, 0.14, 'triangle', 0.08, 0.14); },
-    hit() { tone(140, 0.07, 'sawtooth', 0.04); },
-    skill() { tone(392, 0.08, 'triangle', 0.06); tone(587, 0.12, 'sawtooth', 0.05, 0.06); },
+    jackpot() { [523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, 0.16, 'triangle', 0.075, i * 0.07)); },
+    hit() { tone(140, 0.06, 'sawtooth', 0.036, 0, 82); },
+    coin() { tone(988, 0.06, 'square', 0.035); tone(1319, 0.12, 'triangle', 0.04, 0.05); },
+    skill() { tone(392, 0.08, 'triangle', 0.055); tone(587, 0.12, 'sawtooth', 0.045, 0.06); },
+    playSkill(ek) {
+      if (!ek) { this.skill(); return; }
+      if (ek.includes('frost')) { tone(880, 0.09, 'sine', 0.05, 0, 520); tone(1174, 0.12, 'triangle', 0.04, 0.05); }
+      else if (ek.includes('sanctuary') || ek.includes('blessing') || ek.includes('elderwood')) { tone(523, 0.1, 'sine', 0.055); tone(659, 0.12, 'sine', 0.055, 0.06); tone(784, 0.18, 'triangle', 0.05, 0.12); }
+      else if (ek.includes('snipe') || ek.includes('deadeye') || ek.includes('bolt')) { tone(920, 0.06, 'sawtooth', 0.045, 0, 260); }
+      else if (ek.includes('hammer') || ek.includes('guard') || ek.includes('counter') || ek.includes('guardian') || ek.includes('slam')) { tone(180, 0.14, 'sawtooth', 0.06, 0, 72); tone(260, 0.12, 'triangle', 0.045, 0.04); }
+      else if (ek.includes('cannon') || ek.includes('meteor') || ek.includes('black_hole')) { tone(160, 0.22, 'sawtooth', 0.06, 0, 48); }
+      else if (ek.includes('card') || ek.includes('circus')) { tone(660, 0.06, 'triangle', 0.05); tone(880, 0.06, 'triangle', 0.05, 0.05); tone(1100, 0.09, 'triangle', 0.045, 0.10); }
+      else { tone(420, 0.07, 'sawtooth', 0.048, 0, 620); }
+    },
     absorb() { tone(220, 0.1, 'sawtooth', 0.06); tone(440, 0.14, 'triangle', 0.06, 0.09); },
+    promote() { [440, 554, 659, 880].forEach((f, i) => tone(f, 0.16, 'triangle', 0.07, i * 0.08)); },
+    victory() { [523, 659, 784, 1046, 784, 1046].forEach((f, i) => tone(f, i === 5 ? 0.35 : 0.12, 'triangle', 0.08, i * 0.09)); },
+    achievement() { [659, 784, 1046, 1318].forEach((f, i) => tone(f, 0.18, 'triangle', 0.065, i * 0.06)); },
+    bossWarn() { tone(130, 0.22, 'sawtooth', 0.065, 0, 88); tone(110, 0.28, 'sawtooth', 0.065, 0.20, 72); },
     lose() { tone(260, 0.18, 'sawtooth', 0.07); tone(180, 0.25, 'sawtooth', 0.07, 0.16); },
     place() { tone(420, 0.05, 'triangle', 0.04); }
   };
@@ -2505,7 +2549,7 @@ const CORE_DEFS = [
   { id: 'joker_seed',     icon: '🃏', name: 'Hạt Giống Joker',  tag: 'Joker',     interactive: false, desc: 'Mở khóa Joker & cộng thêm +4% tỉ lệ Joker mỗi ô trên lưới.' },
   { id: 'wildcard',       icon: '🎭', name: 'Ngoại Lệ',         tag: 'Joker',     interactive: false, desc: 'Mở khóa Joker (+5%/ô). Mỗi line thắng có Joker triệu hồi thêm +1 tướng cùng hệ (+35 🪙 nếu đầy).' },
   { id: 'double_ledger',  icon: '📒', name: 'Sổ Kép',           tag: 'Kinh tế',   interactive: false, desc: 'Tăng +2 lượt quay tối đa mỗi vòng (8/8) và giảm 25 🪙 giá mỗi lượt quay.' },
-  { id: 'blast_chili',    icon: '🌶️', name: 'Ớt Bùng Nổ',       tag: 'Sửa lưới',  interactive: false, desc: 'Mỗi vòng thêm +1 lượt Nudge (mỗi cột) / +1 lượt Blast. Nếu sửa lưới trượt, giảm 50 🪙 lượt quay kế.' },
+  { id: 'blast_chili',    icon: '🌶️', name: 'Ớt Bùng Nổ',       tag: 'Nudge',     interactive: false, desc: 'Mỗi vòng thêm +1 lượt Nudge (mỗi cột). Nếu Nudge trượt không tạo line, giảm 50 🪙 lượt quay kế.' },
   { id: 'twisted_bell',   icon: '🔔', name: 'Chuông Xoắn',      tag: 'Reroll',    interactive: false, desc: 'Nếu lượt quay đầu tiên mỗi vòng trượt, tự động quay lại MIỄN PHÍ 1 lần.' },
   { id: 'twin_cherries',  icon: '🍒', name: 'Anh Đào Đôi',      tag: 'Lưới',      interactive: false, desc: 'Nếu lượt quay đầu tiên mỗi vòng trượt, cột 3 tự sao chép toàn bộ biểu tượng của cột 1.' },
   { id: 'echo_lantern',   icon: '🏮', name: 'Đèn Vang Vọng',    tag: 'Triệu hồi', interactive: false, desc: 'Thắng liên tiếp cùng 1 hệ tướng với lượt thắng trước sẽ triệu hồi thêm +1 tướng!' },
@@ -2667,7 +2711,9 @@ const state = {
   essence: 0,
   cap: 5,
   wave: 1,
-  machineMode: 'nudge', // 'nudge' | 'blast'
+  ascension: 0, // 0..5 Lời Nguyền Vương Quốc
+  victoryShown: false,
+  endlessMode: false,
   maxSpinsPerWave: 6,
   spinCountInWave: 0,
   totalSpins: 0,
@@ -2703,8 +2749,6 @@ const state = {
   activePromoPrompt: null,
   unlockedReplaceSlots: {},
   nudges: [1, 1, 1],
-  blastCharges: 1,
-  blastMode: false,
   grid: [],
   goldenCells: [false, false, false, false, false, false, false, false, false],
   lastWinLines: [], // [{line, color}]
@@ -2835,9 +2879,81 @@ function getBaseJokerChancePct() {
   return pct;
 }
 
+// ================= BẬC KHÓ (ASCENSION A0→A5) & 12 THÀNH TỰU =================
+const ASCENSION_DEFS = [
+  { id: 0, name: 'A0 • Tiêu Chuẩn',   hpMult: 1.00, atkMult: 1.00, life: 3, spinFee: 0,  bossSpd: 1.00, bossEss: 0, judgEss: 0, desc: 'Chuẩn Slotbound: 3 Mạng, 250 🪙, độ khó cân bằng.' },
+  { id: 1, name: 'A1 • Khởi Nguyên',  hpMult: 1.12, atkMult: 1.08, life: 3, spinFee: 0,  bossSpd: 1.00, bossEss: 1, judgEss: 0, desc: '+12% HP & +8% ATK địch • Thưởng +1 ✦ mỗi Boss.' },
+  { id: 2, name: 'A2 • Áp Lực',       hpMult: 1.22, atkMult: 1.15, life: 2, spinFee: 0,  bossSpd: 1.00, bossEss: 1, judgEss: 1, desc: '+22% HP & +15% ATK địch • Còn 2 Mạng cổng • +1 ✦ Phán Xét & Boss.' },
+  { id: 3, name: 'A3 • Tham Lam',     hpMult: 1.32, atkMult: 1.22, life: 2, spinFee: 10, bossSpd: 1.05, bossEss: 2, judgEss: 1, desc: '+32% HP & +22% ATK địch • Quay +10 🪙 • +2 ✦ Boss.' },
+  { id: 4, name: 'A4 • Bóng Tối',     hpMult: 1.45, atkMult: 1.30, life: 2, spinFee: 10, bossSpd: 1.15, bossEss: 2, judgEss: 1, desc: '+45% HP & +30% ATK địch • Boss nhanh hơn +15% • +2 ✦ Boss.' },
+  { id: 5, name: 'A5 • Địa Ngục',     hpMult: 1.60, atkMult: 1.40, life: 2, spinFee: 15, bossSpd: 1.20, bossEss: 3, judgEss: 2, desc: '+60% HP & +40% ATK địch • Quay +15 🪙 • Boss +20% tốc • +3 ✦ Boss.' }
+];
+function getAscCfg(lv = state.ascension) {
+  return ASCENSION_DEFS[Math.max(0, Math.min(ASCENSION_DEFS.length - 1, Number(lv) || 0))];
+}
+
+const ACHIEVEMENT_DEFS = [
+  { id: 'first_win',    icon: '⚔️', name: 'Chiến Công Đầu',    desc: 'Vượt qua Vòng 1.' },
+  { id: 'judg_5',       icon: '🚨', name: 'Vượt Phán Xét',     desc: 'Sống sót qua Đợt Phán Xét Vòng 5.' },
+  { id: 'boss_10',      icon: '👑', name: 'Đồ Long Giả',       desc: 'Hạ gục Boss Vòng 10.' },
+  { id: 'boss_20',      icon: '🔥', name: 'Ác Mộng Đêm Đen',   desc: 'Hạ gục Boss Vòng 20.' },
+  { id: 'win_30',       icon: '🏆', name: 'Vua Của Slotbound', desc: 'Chinh phục Boss Vòng 30!' },
+  { id: 'endless_35',   icon: '♾️', name: 'Bất Tận Vĩnh Cửu',  desc: 'Đạt Vòng 35 ở chế độ Vô Tận.' },
+  { id: 'promo_2',      icon: '🌟', name: 'Phân Nhánh Nghề',   desc: 'Thăng hạng 1 tướng lên 2★.' },
+  { id: 'promo_3',      icon: '💎', name: 'Đỉnh Cao Huyền Thoại', desc: 'Tiến hóa 1 tướng lên 3★.' },
+  { id: 'jackpot_9',    icon: '🎰', name: 'JACKPOT 9/9!',      desc: 'Quay trúng 9/9 ô giống nhau.' },
+  { id: 'jester_pull',  icon: '🃏', name: 'Kẻ Đùa Số Phận',    desc: 'Triệu hồi Hề Vương (3 Joker).' },
+  { id: 'streak_5',     icon: '⚡', name: 'Liên Sát Cuồng Nộ', desc: 'Đạt chuỗi Liên Sát ×5 trong trận.' },
+  { id: 'asc_win_1',    icon: '☠️', name: 'Thách Thức Lời Nguyền', desc: 'Thắng Vòng 30 từ Bậc A1 trở lên.' }
+];
+
+function getMetaData() {
+  try {
+    const raw = localStorage.getItem('rf_meta');
+    if (raw) {
+      const m = JSON.parse(raw);
+      return {
+        bestWave: m.bestWave || 0,
+        bestAsc: m.bestAsc || 0,
+        wins: m.wins || 0,
+        achievements: Array.isArray(m.achievements) ? m.achievements : []
+      };
+    }
+  } catch (e) {}
+  return { bestWave: 0, bestAsc: 0, wins: 0, achievements: [] };
+}
+function saveMetaData(m) {
+  try { localStorage.setItem('rf_meta', JSON.stringify(m)); } catch (e) {}
+}
+let _achHideTimer = null;
+function showAchToast(ach) {
+  const el = document.getElementById('achToast');
+  if (!el) return;
+  el.innerHTML = `<span style="font-size:22px;">${ach.icon}</span><div><div style="font-size:11px;color:#fbbf24;font-weight:900;">🏆 THÀNH TỰU MỞ KHÓA!</div><div style="font-size:14px;font-weight:800;">${ach.name}</div></div>`;
+  el.style.display = 'flex';
+  if (_achHideTimer) clearTimeout(_achHideTimer);
+  _achHideTimer = setTimeout(() => { el.style.display = 'none'; }, 3400);
+}
+function unlockAch(id) {
+  const def = ACHIEVEMENT_DEFS.find(a => a.id === id);
+  if (!def) return false;
+  const m = getMetaData();
+  if (m.achievements.includes(id)) return false;
+  m.achievements.push(id);
+  saveMetaData(m);
+  AudioFX.achievement();
+  addLog(`🏆 Mở khóa Thành Tựu: [${def.name}] — ${def.desc}`, '#fde047');
+  showAchToast(def);
+  return true;
+}
+function updateMetaBestWave(w) {
+  const m = getMetaData();
+  if (w > m.bestWave) { m.bestWave = w; saveMetaData(m); }
+}
+
 function getSpinCost() {
   if (state.nextSpinFree) return 0;
-  let cost = 100 + state.spinCountInWave * 50;
+  let cost = 100 + state.spinCountInWave * 50 + (getAscCfg().spinFee || 0);
   if (hasCore('double_ledger')) cost -= 25;
   cost -= (state.nextSpinDiscount || 0);
   return Math.max(0, cost);
@@ -3561,7 +3677,9 @@ function confirmPromotionChoice(unitId, targetStar, opt) {
     u.maxHp = st.maxHp;
     u.hp = st.maxHp;
     spawnParticles(u.x + 24, u.y + 24, '#facc15', 26, 120);
-    AudioFX.skill();
+    AudioFX.promote();
+    if (targetStar >= 2) unlockAch('promo_2');
+    if (targetStar >= 3) unlockAch('promo_3');
     addLog(`🌟 THĂNG HẠNG! ${u.name} đạt ${targetStar}★ [${opt.role} • ${opt.faction}] — ${opt.traitName}: ${opt.traitDesc}!`, '#fde047');
     setSlotToast(`🌟 Thăng hạng ${u.name} ${targetStar}★!`, 'win');
     enqueuePromotionIfReady(u);
@@ -3626,7 +3744,6 @@ function pickCore(coreId) {
     }
     if (coreId === 'blast_chili') {
       state.nudges = state.nudges.map(n => n + 1);
-      state.blastCharges = (state.blastCharges || 0) + 1;
     }
     AudioFX.skill();
     addLog(`⚙️ Đã chọn Lõi Máy Xèng: ${cd.icon} [${cd.name}] — ${cd.desc}`, '#e9d5ff');
@@ -3688,19 +3805,6 @@ function openCoreActionModal(coreId) {
     document.getElementById('coreActionSub').textContent = cd.desc;
     document.getElementById('coreActionModal').classList.add('open');
   }
-}
-
-function selectMachineMode(mode) {
-  if (mode !== 'nudge' && mode !== 'blast') return;
-  state.machineMode = mode;
-  state.blastMode = false;
-  closeModal('machinePickModal');
-  const msg = mode === 'blast'
-    ? '💥 Máy BLAST: Chọn 1 biểu tượng trùng ≥2 để phá hủy & rơi ô mới!'
-    : '⇅ Máy NUDGE: Mỗi vòng 1 lượt đẩy miễn phí mỗi cột (phím 1, 2, 3)!';
-  addLog(msg, '#7dd3fc');
-  setSlotToast(msg);
-  updateUI();
 }
 
 function summonHero(defId, opts = {}) {
@@ -3864,7 +3968,8 @@ async function resolveMatchesAndCascade(fromSpin = false) {
     if (isJackpot) {
       state.essence += 4;
       state.gold += 150;
-      AudioFX.skill();
+      AudioFX.jackpot();
+      unlockAch('jackpot_9');
       addLog('🎉🎉🎉 JACKPOT 9/9 Ô GIỐNG NHAU! +4 Tinh Tú, +150 🪙 & Tướng HUYỀN THOẠI!', '#fde047');
       setSlotToast('🎉 JACKPOT 9/9! +4 Tinh Tú • +150 🪙 • Tướng HUYỀN THOẠI!', 'jackpot');
     } else if (wins.length >= 5) {
@@ -3880,6 +3985,7 @@ async function resolveMatchesAndCascade(fromSpin = false) {
       if (!def) continue;
 
       if (w.allJoker) {
+        unlockAch('jester_pull');
         addLog('🃏🃏🃏 BA LÁ JOKER! Triệu hồi tướng đặc biệt [HỀ VƯƠNG (JESTER)]!', '#f472b6');
       } else if (w.usedJoker) {
         addLog(`🃏 Lá bài JOKER kích hoạt thay thế thành [${def.name}]!`, '#f472b6');
@@ -3909,6 +4015,7 @@ async function resolveMatchesAndCascade(fromSpin = false) {
         }
       } else if (def.kind === 'gear') {
         const bonusGold = (w.goldenCount || 0) * 20;
+        if (bonusGold > 0) AudioFX.coin();
         const gd = grantRandomGear(bonusGold);
         if (gd) lastSummary.push(`🎁 ${gd.name}${bonusGold ? ` +${bonusGold}🪙` : ''}`);
       }
@@ -3989,7 +4096,7 @@ async function resolveMatchesAndCascade(fromSpin = false) {
       state.nextSpinFree = true;
       addLog('🔔 Chuông Xoắn: Lượt đầu trượt → Tặng ngay 1 lượt quay lại MIỄN PHÍ!', '#fde047');
     }
-    setSlotToast(`😢 Trượt rồi! Bảo hiểm xui: ${state.missStreak}/3 (dùng ${state.machineMode === 'blast' ? 'BLAST' : 'NUDGE'} để cứu!)`);
+    setSlotToast(`😢 Trượt rồi! Bảo hiểm xui: ${state.missStreak}/3 (dùng NUDGE cột 1/2/3 để cứu!)`);
   }
 
   return totalWins;
@@ -3997,7 +4104,7 @@ async function resolveMatchesAndCascade(fromSpin = false) {
 
 async function handleSpin() {
   if (state.isSpinning || state.inCombat || state.gameOver || state.activeCoreDraft || state.activePromoPrompt || state.activeAwakenPrompt) return;
-  state.blastMode = false;
+  AudioFX.unlock();
 
   const maxSpins = getMaxSpinsPerWave();
   const isFreeSpin = !!state.nextSpinFree;
@@ -4100,12 +4207,12 @@ async function handleSpin() {
 }
 
 async function handleNudge(col) {
-  if (state.machineMode !== 'nudge') return;
   if (state.isSpinning || state.inCombat || state.gameOver || state.activeCoreDraft || state.activePromoPrompt || state.activeAwakenPrompt) return;
   if (state.nudges[col] <= 0) return;
+  AudioFX.unlock();
   state.isSpinning = true;
   state.nudges[col] -= 1;
-  AudioFX.spin();
+  AudioFX.nudge();
   try {
     const a = state.grid[col], b = state.grid[col + 3], c = state.grid[col + 6];
     state.grid[col] = c; state.grid[col + 3] = a; state.grid[col + 6] = b;
@@ -4123,84 +4230,6 @@ async function handleNudge(col) {
     } else if (wins === 0 && hasCore('blast_chili')) {
       state.nextSpinDiscount = (state.nextSpinDiscount || 0) + 50;
       addLog('🌶️ Ớt Bùng Nổ: Nudge không tạo line → Giảm 50 🪙 lượt quay kế tiếp!', '#fb923c');
-    }
-  } finally {
-    state.isSpinning = false;
-    updateUI();
-  }
-}
-
-function getSymbolCountsOnGrid() {
-  const counts = {};
-  state.grid.forEach(sym => {
-    if (sym) counts[sym] = (counts[sym] || 0) + 1;
-  });
-  return counts;
-}
-
-function toggleBlastMode() {
-  if (state.machineMode !== 'blast') return;
-  if (state.isSpinning || state.inCombat || state.gameOver || state.activeCoreDraft || state.activePromoPrompt || state.activeAwakenPrompt) return;
-  if ((state.blastCharges || 0) <= 0) return;
-  const counts = getSymbolCountsOnGrid();
-  const hasPair = Object.values(counts).some(c => c >= 2);
-  if (!hasPair) {
-    state.blastMode = false;
-    const msg = '💥 Không có biểu tượng nào xuất hiện ≥ 2 lần để Kích Nổ!';
-    addLog(msg, '#fda4af');
-    setSlotToast(msg);
-    updateUI();
-    return;
-  }
-  state.blastMode = !state.blastMode;
-  setSlotToast(state.blastMode ? '💥 Chọn 1 biểu tượng viền vàng (trùng ≥2 lần) để PHÁ NỔ!' : 'Đã hủy chọn Kích Nổ.');
-  updateUI();
-}
-
-async function executeBlastSymbol(symId) {
-  if (!state.blastMode || state.isSpinning || state.inCombat || state.gameOver || state.activeCoreDraft || state.activePromoPrompt || state.activeAwakenPrompt) return;
-  const counts = getSymbolCountsOnGrid();
-  if ((counts[symId] || 0) < 2) return;
-
-  if (!Array.isArray(state.goldenCells) || state.goldenCells.length !== 9) {
-    state.goldenCells = Array.from({ length: 9 }, () => false);
-  }
-
-  state.blastMode = false;
-  state.isSpinning = true;
-  state.blastCharges = Math.max(0, (state.blastCharges || 0) - 1);
-  state.lastWinLines = [];
-  renderPaylineSvg([]);
-  AudioFX.match();
-
-  const blastSet = new Set();
-  state.grid.forEach((s, idx) => { if (s === symId) blastSet.add(idx); });
-  const blastDef = getSymbolDefById(symId);
-  addLog(`💥 KÍCH NỔ! Phá hủy ${blastSet.size} ô [${blastDef ? blastDef.name : symId}] và rơi ô mới!`, '#fb7185');
-
-  try {
-    renderSlotGrid(new Set(), blastSet);
-    await sleep(240);
-    for (let col = 0; col < 3; col++) {
-      const colIndices = [col, col + 3, col + 6];
-      const survivors = colIndices
-        .filter(idx => !blastSet.has(idx))
-        .map(idx => ({ sym: state.grid[idx], gold: !!(state.goldenCells && state.goldenCells[idx]) }));
-      const needed = 3 - survivors.length;
-      const fresh = Array.from({ length: needed }, () => ({ sym: pickWeightedSymbol(false), gold: rollGoldenCell() }));
-      const nextCol = [...fresh, ...survivors];
-      for (let r = 0; r < 3; r++) {
-        state.grid[r * 3 + col] = nextCol[r].sym;
-        state.goldenCells[r * 3 + col] = nextCol[r].gold;
-      }
-    }
-    renderSlotGrid(new Set(), new Set(), new Set([0,1,2,3,4,5,6,7,8]));
-    await sleep(220);
-    const wins = await resolveMatchesAndCascade(false);
-    if (wins === 0 && hasCore('blast_chili')) {
-      state.nextSpinDiscount = (state.nextSpinDiscount || 0) + 50;
-      addLog('🌶️ Ớt Bùng Nổ: Blast không tạo line → Giảm 50 🪙 lượt quay kế tiếp!', '#fb923c');
-      setSlotToast('🌶️ Ớt Bùng Nổ: Giảm 50 🪙 lượt quay kế!');
     }
   } finally {
     state.isSpinning = false;
@@ -4690,16 +4719,18 @@ const ENEMY_TYPES = {
 function makeEnemy(type, waveNum, x, y, label) {
   const d = ENEMY_TYPES[type];
   const sc = getWaveScaling(waveNum);
+  const ac = getAscCfg();
   const isBoss = type === 'boss' || type === 'mythic_boss';
-  const hp = Math.round(92 * d.hp * sc.hpMult);
+  const hp = Math.round(92 * d.hp * sc.hpMult * (ac.hpMult || 1));
   const cdMax = d.skillCd || 5.0;
+  const bossSpdMult = isBoss ? (ac.bossSpd || 1) : 1;
   const e = {
     id: uid('en'), name: label || d.name, spriteKey: type,
     isBoss, isMythicBoss: type === 'mythic_boss',
     isRanged: !!d.ranged, range: d.range, x, y, hp, maxHp: hp,
-    atk: Math.round(11 * d.atk * sc.atkMult),
-    spd: Number((d.spd * sc.spdMult).toFixed(1)),
-    atkCd: type === 'shadow_assassin' ? 0.4 : 1.05, atkInt: d.atkInt || 1.05, bossCd: cdMax,
+    atk: Math.round(11 * d.atk * sc.atkMult * (ac.atkMult || 1)),
+    spd: Number((d.spd * sc.spdMult * bossSpdMult).toFixed(1)),
+    atkCd: type === 'shadow_assassin' ? 0.4 : 1.05, atkInt: Number(((d.atkInt || 1.05) / bossSpdMult).toFixed(2)), bossCd: cdMax,
     weaponAnimTimer: 0, weaponAnimMax: 0.3,
     stunTimer: 0, poisonTimer: 0, poisonDps: 0, flashTimer: 0,
     skillCd: type === 'shadow_assassin' ? 1.2 : Number((cdMax * 0.65).toFixed(2)),
@@ -4787,7 +4818,7 @@ function startWave() {
     addLog('⚠️ Chiến trường còn trống! Hãy triệu hồi anh hùng từ Máy Xèng trước khi khai chiến.', '#fb7185');
     return;
   }
-  state.blastMode = false;
+  AudioFX.unlock();
   state.inCombat = true;
   state.lastWaveSummary = null;
   state.combatStats = { dmgDealt: 0, healed: 0, kills: 0, bossesSlain: 0 }; if (typeof STATS_RESET === 'function') STATS_RESET();
@@ -4802,11 +4833,16 @@ function startWave() {
   if (typeof VFX !== 'undefined') VFX.length = 0;
   reviveAllUnitsToStartPos();
   if (isJudgmentWave(state.wave)) {
+    AudioFX.setTheme('judgment');
+    AudioFX.bossWarn();
     addLog(`🚨 ĐỢT PHÁN XÉT VÒNG ${state.wave}! (${state.enemies.length} quái tràn vào — THUA LÀ GAME OVER NGAY!)`, '#fb7185');
   } else if (isBossWave(state.wave)) {
+    AudioFX.setTheme('boss');
+    AudioFX.bossWarn();
     const bossObj = state.enemies.find(e => e.isBoss);
     addLog(`👑 ĐỢT BOSS VÒNG ${state.wave}: ${bossObj ? bossObj.name : 'Boss'} xuất hiện! (THUA LÀ GAME OVER NGAY!)`, '#fde047');
   } else {
+    AudioFX.setTheme('normal');
     addLog(`⚔️ Xuất trận Vòng ${state.wave} (${state.enemies.length} kẻ địch)!`, '#38bdf8');
   }
   updateUI();
@@ -4849,8 +4885,11 @@ function triggerGameOver(reason) {
 function resetGame() {
   if (typeof TASKS !== 'undefined') TASKS.length = 0;
   if (typeof VFX !== 'undefined') VFX.length = 0;
-  state.life = 3;
-  state.maxLife = 3;
+  const ac = getAscCfg();
+  state.life = ac.life;
+  state.maxLife = ac.life;
+  state.victoryShown = false;
+  state.endlessMode = false;
   state.gold = 250;
   state.essence = 0;
   state.cap = 5;
@@ -4886,8 +4925,6 @@ function resetGame() {
   state.activePromoPrompt = null;
   state.unlockedReplaceSlots = {};
   state.nudges = [1, 1, 1];
-  state.blastCharges = 1;
-  state.blastMode = false;
   state.cores = [];
   state.coreCountdown = 4;
   state.coreChoicesPicked = 0;
@@ -4905,9 +4942,10 @@ function resetGame() {
   state.logs = [];
   initGrid();
   rollShopOffers();
+  AudioFX.setTheme('normal');
   setSlotToast('Kéo cần gạt để triệu hồi anh hùng! (3 Joker = Hề Vương • 9/9 = JACKPOT)');
   renderPaylineSvg([]);
-  addLog('🔄 Đã khởi tạo ván mới (Slotbound Edition): 3 Mạng, Lõi Máy Xèng sau 4 lượt quay, Thăng Hạng Phân Nhánh (LV 5/12), Phán Xét 5/15/25 & Boss 10/20/30!', '#fde047');
+  addLog(`🔄 Đã khởi tạo ván mới [${ac.name}]: ${ac.life} Mạng, Máy Nudge thuần Slotbound (1/2/3), Lõi sau 4 lượt quay, Phán Xét 5/15/25 & Boss 10/20/30!`, '#fde047');
   updateUI();
 }
 
@@ -5017,6 +5055,7 @@ function onHeroKillEnemy(u, target) {
     KILL_COMBO.timer = 4.2;
     if (KILL_COMBO.count >= 2) {
       state.effects.push({ x: target.x - 6, y: target.y - 26, text: `🔥 LIÊN SÁT ×${KILL_COMBO.count}!`, color: KILL_COMBO.count >= 5 ? '#fde047' : '#fb923c', life: 0.95, big: true });
+      if (KILL_COMBO.count >= 5) unlockAch('streak_5');
     }
   }
   const odLv = getEffectiveImprintLv(u, 'overdrive');
@@ -5727,12 +5766,14 @@ function updateSimulation(rawDt) {
     if (typeof TASKS !== 'undefined') TASKS.length = 0;
     if (typeof VFX !== 'undefined') VFX.length = 0;
     const clearedWave = state.wave;
+    const ac = getAscCfg();
     const interest = getInterestGold();
     const judgClear = isJudgmentWave(clearedWave);
     const bossClear = isBossWave(clearedWave);
     const bonusGold = bossClear ? 130 : (judgClear ? 75 : 0);
     const rewardGold = 90 + clearedWave * 12 + interest + bonusGold;
-    const waveClearEss = bossClear ? 3 : (judgClear ? 2 : 1);
+    const ascEssBonus = bossClear ? (ac.bossEss || 0) : (judgClear ? (ac.judgEss || 0) : 0);
+    const waveClearEss = (bossClear ? 3 : (judgClear ? 2 : 1)) + ascEssBonus;
     state.gold += rewardGold;
     state.essence += waveClearEss;
     if (bossClear && state.life < state.maxLife) {
@@ -5761,18 +5802,48 @@ function updateSimulation(rawDt) {
     state.twinCherriesUsed = false;
     state.nextSpinFree = false;
     state.nextSpinDiscount = 0;
-    state.blastMode = false;
     state.coreState.bloodlineClass = null;
     const extraCharge = hasCore('blast_chili') ? 1 : 0;
     state.nudges = [1 + extraCharge, 1 + extraCharge, 1 + extraCharge];
-    state.blastCharges = 1 + extraCharge;
     reviveAllUnitsToStartPos();
+
+    updateMetaBestWave(clearedWave);
+    if (clearedWave >= 1) unlockAch('first_win');
+    if (clearedWave >= 5) unlockAch('judg_5');
+    if (clearedWave >= 10) unlockAch('boss_10');
+    if (clearedWave >= 20) unlockAch('boss_20');
+    if (clearedWave >= 30) {
+      unlockAch('win_30');
+      if ((state.ascension || 0) >= 1) unlockAch('asc_win_1');
+    }
+    if (clearedWave >= 35) unlockAch('endless_35');
+
     const clearTitle = bossClear
       ? `👑 VƯỢT QUA BOSS VÒNG ${clearedWave}! (+${totalEssEarned} Tinh Tú, +130 🪙, +1 Mạng${capBonusText}!)`
       : (judgClear
         ? `⚔️ VƯỢT QUA ĐỢT PHÁN XÉT VÒNG ${clearedWave}! (+${waveClearEss} Tinh Tú, +75 🪙!)`
         : `🏆 Qua màn Vòng ${clearedWave}!`);
     addLog(`${clearTitle} Thưởng qua vòng: +${totalEssEarned} Tinh Tú & +${rewardGold} 🪙 (lãi +${interest} 🪙).`, bossClear ? '#fde047' : '#34d399');
+
+    if (clearedWave === 30 && !state.victoryShown) {
+      state.victoryShown = true;
+      const m = getMetaData();
+      m.wins = (m.wins || 0) + 1;
+      m.bestAsc = Math.max(m.bestAsc || 0, state.ascension || 0);
+      saveMetaData(m);
+      AudioFX.victory();
+      const subEl = document.getElementById('victoryModalSub');
+      if (subEl) {
+        subEl.innerHTML =
+          `Ngài đã chinh phục <b>Boss Huyền Thoại Vòng 30</b> ở bậc <b>${ac.name}</b>!<br/>` +
+          `Thành tích: <b>${m.wins}</b> lần thắng • Kỷ lục: <b>Vòng ${m.bestWave}</b> • Thành tựu: <b>${m.achievements.length}/${ACHIEVEMENT_DEFS.length}</b>.<br/>` +
+          `<span style="color:#fde047;">Có muốn tiếp tục chinh phục <b>Chế Độ Vô Tận (Vòng 31+)</b> hay chơi lại ở bậc khó cao hơn?</span>`;
+      }
+      const vm = document.getElementById('victoryModal');
+      if (vm) vm.classList.add('open');
+    } else {
+      AudioFX.setTheme(isBossWave(state.wave) ? 'boss' : (isJudgmentWave(state.wave) ? 'judgment' : 'normal'));
+    }
     updateUI();
   }
 }
@@ -7011,7 +7082,6 @@ function renderSlotGrid(matchedSet = new Set(), poppingSet = new Set(), dropping
   const gridEl = document.getElementById('slotGrid');
   gridEl.innerHTML = '';
   gridEl.classList.toggle('full-army', state.units.length >= state.cap);
-  const counts = state.blastMode ? getSymbolCountsOnGrid() : {};
 
   state.grid.forEach((symId, idx) => {
     const def = getSymbolDefById(symId);
@@ -7025,15 +7095,6 @@ function renderSlotGrid(matchedSet = new Set(), poppingSet = new Set(), dropping
     if (matchedSet.has(idx)) cell.classList.add('matched');
     if (poppingSet.has(idx)) cell.classList.add('popping');
     if (droppingSet.has(idx)) cell.classList.add('dropping');
-
-    if (state.blastMode) {
-      if ((counts[symId] || 0) >= 2) {
-        cell.classList.add('blast-selectable');
-        cell.onclick = () => executeBlastSymbol(symId);
-      } else {
-        cell.classList.add('blast-dim');
-      }
-    }
 
     const offY = state.slotAnimOffsets[idx] || 0;
     if (offY !== 0) {
@@ -7528,10 +7589,10 @@ function updateUI() {
     spinBtn.innerHTML = `🎰 QUAY XÈNG <span id="spinCost" style="background:#0b0f1d;color:#ffe66d;border:1px solid #facc15;padding:1px 8px;font-size:16px;">${cost} 🪙</span>`;
   }
 
-  const modeBtn = document.getElementById('btnMachineBadge');
-  if (modeBtn) {
-    modeBtn.textContent = state.machineMode === 'blast' ? '⇄ Máy: 💥 BLAST' : '⇄ Máy: ⇅ NUDGE';
-    modeBtn.disabled = state.inCombat || state.isSpinning;
+  const ascBtn = document.getElementById('btnAscBadge');
+  if (ascBtn) {
+    ascBtn.textContent = `🔥 Bậc: A${state.ascension || 0}`;
+    ascBtn.disabled = state.inCombat || state.isSpinning;
   }
 
   const coreScrollEl = document.getElementById('coreScrollText');
@@ -7572,31 +7633,13 @@ function updateUI() {
   }
 
   const nudgeRow = document.getElementById('nudgeRow');
-  const blastRow = document.getElementById('blastRow');
-  if (state.machineMode === 'blast') {
-    nudgeRow.style.display = 'none';
-    blastRow.style.display = 'grid';
-    const blastBtn = document.getElementById('btnBlast');
-    const blastCancel = document.getElementById('btnBlastCancel');
-    const charges = state.blastCharges || 0;
-    const hasPair = Object.values(getSymbolCountsOnGrid()).some(c => c >= 2);
-    if (state.blastMode && !hasPair) state.blastMode = false;
-    blastBtn.disabled = lockActions || charges <= 0 || (!state.blastMode && !hasPair);
-    blastBtn.innerHTML = state.blastMode
-      ? '💥 CHỌN Ô VIỀN VÀNG...'
-      : (!hasPair && charges > 0
-        ? `💥 CHƯA CÓ Ô TRÙNG ≥2 (<span id="blastLeft">${charges}</span>)`
-        : `💥 KÍCH NỔ Ô TRÙNG ≥2 (<span id="blastLeft">${charges}</span>)`);
-    blastCancel.style.display = state.blastMode ? 'inline-flex' : 'none';
-    blastCancel.style.alignItems = 'center';
-    blastCancel.style.justifyContent = 'center';
-  } else {
+  if (nudgeRow) {
     nudgeRow.style.display = 'grid';
-    blastRow.style.display = 'none';
     for (let c = 0; c < 3; c++) {
       const nb = document.getElementById(`nudge${c}`);
-      document.getElementById(`nudgeLeft${c}`).textContent = state.nudges[c];
-      nb.disabled = lockActions || state.nudges[c] <= 0;
+      const leftEl = document.getElementById(`nudgeLeft${c}`);
+      if (leftEl) leftEl.textContent = state.nudges[c];
+      if (nb) nb.disabled = lockActions || state.nudges[c] <= 0;
     }
   }
 
@@ -7652,6 +7695,68 @@ function updateUI() {
   renderSynergies();
   renderWaveSummary();
   renderLogs();
+  AudioFX.setTheme(isBossWave(state.wave) ? 'boss' : (isJudgmentWave(state.wave) ? 'judgment' : 'normal'));
+}
+
+// ================= ASCENSION & ACHIEVEMENTS MODAL =================
+function selectAscension(lv) {
+  const nextLv = Math.max(0, Math.min(ASCENSION_DEFS.length - 1, Number(lv) || 0));
+  state.ascension = nextLv;
+  closeModal('ascensionModal');
+  resetGame();
+  const ac = getAscCfg(nextLv);
+  setSlotToast(`🔥 Bắt đầu ván mới ở ${ac.name} (${ac.life} Mạng)!`);
+}
+
+function openAscensionModal() {
+  const m = getMetaData();
+  const sumEl = document.getElementById('ascSummaryLine');
+  if (sumEl) {
+    sumEl.innerHTML =
+      `Kỷ lục cao nhất: <b style="color:#fde047;">Vòng ${m.bestWave}</b> · Thắng Vòng 30: <b style="color:#34d399;">${m.wins}</b> lần · Bậc cao nhất đã thắng: <b style="color:#fb923c;">A${m.bestAsc}</b> · ` +
+      `<span style="color:#94a3b8;">Chọn bậc khó sẽ bắt đầu ván mới ngay ở bậc đó.</span>`;
+  }
+  const tierGrid = document.getElementById('ascTierGrid');
+  if (tierGrid) {
+    tierGrid.innerHTML = '';
+    ASCENSION_DEFS.forEach(a => {
+      const isActive = (state.ascension || 0) === a.id;
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'promo-card';
+      card.style.cssText = `text-align:left;cursor:pointer;border:2px solid ${isActive ? '#fde047' : '#475569'};background:${isActive ? 'linear-gradient(180deg,#2c1e05,#140d02)' : '#0b1222'};padding:9px;gap:4px;`;
+      card.innerHTML =
+        `<div style="display:flex;justify-content:space-between;align-items:center;gap:4px;width:100%;">` +
+        `<span style="font-size:13px;font-weight:900;color:${isActive ? '#fde047' : '#f8fafc'};">${a.name}</span>` +
+        `<span style="font-size:10px;font-weight:800;color:${isActive ? '#34d399' : '#94a3b8'};">${isActive ? '● ĐANG CHỌN' : 'CHỌN'}</span>` +
+        `</div>` +
+        `<div style="font-size:11px;color:#cbd5e1;line-height:1.4;">${a.desc}</div>`;
+      card.onclick = () => selectAscension(a.id);
+      tierGrid.appendChild(card);
+    });
+  }
+  const unlockedEl = document.getElementById('achUnlockedCount');
+  const totalEl = document.getElementById('achTotalCount');
+  if (unlockedEl) unlockedEl.textContent = m.achievements.length;
+  if (totalEl) totalEl.textContent = ACHIEVEMENT_DEFS.length;
+  const achGrid = document.getElementById('achListGrid');
+  if (achGrid) {
+    achGrid.innerHTML = '';
+    ACHIEVEMENT_DEFS.forEach(ach => {
+      const done = m.achievements.includes(ach.id);
+      const item = document.createElement('div');
+      item.style.cssText = `display:flex;align-items:center;gap:7px;padding:7px 8px;border-radius:8px;border:1.5px solid ${done ? '#fde047' : '#334155'};background:${done ? 'rgba(250,204,21,0.1)' : '#0b1222'};opacity:${done ? '1' : '0.68'};`;
+      item.innerHTML =
+        `<span style="font-size:19px;filter:${done ? 'none' : 'grayscale(1)'};">${ach.icon}</span>` +
+        `<div style="min-width:0;">` +
+        `<div style="font-size:11px;font-weight:900;color:${done ? '#fde047' : '#cbd5e1'};">${ach.name} ${done ? '✓' : '🔒'}</div>` +
+        `<div style="font-size:10px;color:#94a3b8;line-height:1.25;">${ach.desc}</div>` +
+        `</div>`;
+      achGrid.appendChild(item);
+    });
+  }
+  const modal = document.getElementById('ascensionModal');
+  if (modal) modal.classList.add('open');
 }
 
 // ================= EVENTS =================
@@ -7659,14 +7764,32 @@ document.getElementById('btnSpin').addEventListener('click', handleSpin);
 document.getElementById('nudge0').addEventListener('click', () => handleNudge(0));
 document.getElementById('nudge1').addEventListener('click', () => handleNudge(1));
 document.getElementById('nudge2').addEventListener('click', () => handleNudge(2));
-document.getElementById('btnBlast').addEventListener('click', toggleBlastMode);
-document.getElementById('btnBlastCancel').addEventListener('click', () => { state.blastMode = false; setSlotToast('Đã hủy chọn Kích Nổ.'); updateUI(); });
-document.getElementById('btnMachineBadge').addEventListener('click', () => {
-  if (state.inCombat || state.isSpinning) return;
-  state.blastMode = false;
-  document.getElementById('machinePickModal').classList.add('open');
-  updateUI();
-});
+const _btnAscBadge = document.getElementById('btnAscBadge');
+if (_btnAscBadge) {
+  _btnAscBadge.addEventListener('click', () => {
+    if (state.inCombat || state.isSpinning) return;
+    openAscensionModal();
+  });
+}
+const _btnContinueEndless = document.getElementById('btnContinueEndless');
+if (_btnContinueEndless) {
+  _btnContinueEndless.addEventListener('click', () => {
+    state.endlessMode = true;
+    closeModal('victoryModal');
+    addLog(`♾️ Bước vào CHẾ ĐỘ VÔ TẬN (Vòng ${state.wave}+)! Hãy xem đội hình của ngài trụ được tới đâu!`, '#fde047');
+    setSlotToast(`♾️ Vô Tận: Vòng ${state.wave}!`);
+    AudioFX.setTheme('normal');
+    updateUI();
+  });
+}
+const _btnVictoryRestart = document.getElementById('btnVictoryRestart');
+if (_btnVictoryRestart) {
+  _btnVictoryRestart.addEventListener('click', () => {
+    closeModal('victoryModal');
+    resetGame();
+    openAscensionModal();
+  });
+}
 function autoFormSquad() {
   if (state.inCombat || state.isSpinning || state.gameOver || !state.units.length) return;
   const tanks = [], bruisers = [], back = [];
@@ -7757,17 +7880,9 @@ if (_btnCodex) _btnCodex.addEventListener('click', openCodexModal);
 
 document.addEventListener('keydown', (e) => {
   if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT')) return;
-  if (e.key === 'Escape' && state.blastMode) {
-    state.blastMode = false;
-    setSlotToast('Đã hủy chọn Kích Nổ.');
-    updateUI();
-    return;
-  }
-  if (state.machineMode === 'nudge') {
-    if (e.key === '1') handleNudge(0);
-    else if (e.key === '2') handleNudge(1);
-    else if (e.key === '3') handleNudge(2);
-  }
+  if (e.key === '1') handleNudge(0);
+  else if (e.key === '2') handleNudge(1);
+  else if (e.key === '3') handleNudge(2);
   if (e.key === ' ' && !state.inCombat && !state.isSpinning && !state.gameOver && !document.querySelector('.modal-backdrop.open')) {
     e.preventDefault();
     handleSpin();
@@ -7781,7 +7896,7 @@ document.getElementById('btnSpeed').addEventListener('click', () => {
 });
 document.getElementById('btnRestart').addEventListener('click', () => {
   resetGame();
-  document.getElementById('machinePickModal').classList.add('open');
+  openAscensionModal();
 });
 document.getElementById('btnRates').addEventListener('click', openRatesModal);
 document.getElementById('btnBackpack').addEventListener('click', openBackpackModal);
@@ -7898,7 +8013,7 @@ castClassSkill = function (u, nearestEnemy, alive) {
   u.skillCdMax = sk.effCd;
   u.skillCd = sk.effCd;
   u.skillRefundUsed = false;
-  triggerHeroWeaponAnim(u, id === 'archer'); AudioFX.skill();
+  triggerHeroWeaponAnim(u, id === 'archer'); AudioFX.playSkill(ek);
   const isTier3 = u.star >= 3;
   triggerScreenShake(isTier3 ? 6 : 4, isTier3 ? 0.2 : 0.15);
   if (isTier3) triggerHitstop(0.032);
@@ -8554,11 +8669,11 @@ renderBattleCanvas = function () {
 // ---- Hồ sơ, Lưu / Tải ----
 const SAVE_KEYS = [
   'life', 'maxLife', 'gold', 'essence', 'cap', 'wave',
-  'machineMode', 'maxSpinsPerWave', 'spinCountInWave', 'totalSpins', 'missStreak',
+  'ascension', 'victoryShown', 'endlessMode', 'maxSpinsPerWave', 'spinCountInWave', 'totalSpins', 'missStreak',
   'comeBackGuarantee', 'nextSpinFree', 'nextSpinDiscount',
   'firstSpinDone', 'firstWinInWaveDone', 'firstAbsorbInWaveDone',
   'lastWinSym', 'twistedBellUsed', 'twinCherriesUsed',
-  'unlockedReplaceSlots', 'nudges', 'blastCharges',
+  'unlockedReplaceSlots', 'nudges',
   'grid', 'goldenCells', 'slotAnimOffsets',
   'cores', 'coreCountdown', 'coreChoicesPicked', 'coreState',
   'pendingPromotions', 'units', 'wallGears', 'shopOffers', 'swapWallSlotIdx', 'inventory', 'nextId'
@@ -8576,19 +8691,19 @@ function doSave(silent) {
 function doLoad() {
   const s = LS.get('rf_save_' + PROFILE, null); if (!s) return false;
   SAVE_KEYS.forEach(k => { if (s.data[k] !== undefined) state[k] = s.data[k]; });
-  // Tương thích bản lưu cũ chưa có thuộc tính Slotbound
-  if (!state.maxLife) state.maxLife = 3;
-  if (!state.machineMode) state.machineMode = 'nudge';
+  // Tương thích bản lưu cũ chưa có thuộc tính Slotbound 2.0
+  if (typeof state.ascension !== 'number') state.ascension = 0;
+  if (typeof state.victoryShown !== 'boolean') state.victoryShown = false;
+  if (typeof state.endlessMode !== 'boolean') state.endlessMode = false;
+  if (!state.maxLife) state.maxLife = getAscCfg().life;
   if (!Array.isArray(state.goldenCells) || state.goldenCells.length !== 9) state.goldenCells = Array(9).fill(false);
   if (!Array.isArray(state.cores)) state.cores = [];
   if (typeof state.coreCountdown !== 'number') state.coreCountdown = 4;
   if (!state.coreState) state.coreState = { crownClass: null, bannedSymbol: null, bloodlineClass: null, tornNoteCounter: 0 };
   if (!Array.isArray(state.pendingPromotions)) state.pendingPromotions = [];
-  if (typeof state.blastCharges !== 'number') state.blastCharges = 1;
-  state.blastMode = false;
   state.inCombat = false; state.gameOver = false; state.enemies = []; state.projectiles = []; state.effects = []; state.particles = [];
   reviveAllUnitsToStartPos(); renderSlotGrid(); renderWallGearStrip(); renderSynergies(); renderBackpackItems(); updateUI();
-  addLog(`📂 Lãnh Chúa ${PROFILE} trở lại, quân đoàn đã sẵn sàng ở Vòng ${state.wave}.`, '#7dd3fc');
+  addLog(`📂 Lãnh Chúa ${PROFILE} trở lại, quân đoàn đã sẵn sàng ở Vòng ${state.wave} [${getAscCfg().name}].`, '#7dd3fc');
   return true;
 }
 function mkModal(html) {
@@ -8618,19 +8733,24 @@ function showWelcome() {
   mkModal(`<div style="text-align:center;font-size:21px;font-weight:900;color:#fde047">⚔️ RANDOM FIGHT • SLOTBOUND ⚔️</div>
   <p style="color:#cbd5e1;font-size:13px;">Phiên bản nâng cấp đậm chất <b>Slotbound</b>: bẻ cong máy xèng 3x3 bằng Lõi, Nuốt tướng để Thăng Hạng Phân Nhánh và sống sót qua Đợt Phán Xét!</p>
   <div style="background:#0b1220;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:12px;line-height:1.6;">
-    <b>1. Máy Xèng 3x3 (Nudge / Blast):</b> 6 lượt quay/vòng • Ô Vàng nâng Tư chất • 3 Joker = <b>Hề Vương</b> • 9/9 = <b>JACKPOT</b>!<br>
+    <b>1. Máy Xèng 3x3 (Nudge):</b> 6 lượt quay/vòng • Nudge cột <b>1/2/3</b> • Ô Vàng nâng Tư chất • 3 Joker = <b>Hề Vương</b> • 9/9 = <b>JACKPOT</b>!<br>
     <b>2. Lõi Máy Xèng (Cores):</b> Sau mỗi vài lượt quay sẽ mở Cuộn Lõi để chọn miễn phí (Vương Miện Cũ, Ấn Cấm, Nốt Đen, Đuốc Phù Thủy...).<br>
     <b>3. Nuốt → Thăng Hạng Phân Nhánh:</b> Kéo thả tướng để Nuốt; đạt <b>LV 5 → 2★</b> (chọn 1/2 nhánh nghề), <b>LV 12 → 3★</b>!<br>
-    <b>4. Đợt Phán Xét &amp; Boss:</b> Wave thường có <b>3 Mạng</b>; Wave <b>5/15/25</b> &amp; Boss <b>10/20/30</b> thua là Game Over ngay!
+    <b>4. Bậc Khó A0→A5 &amp; Vô Tận:</b> Wave <b>5/15/25</b> &amp; Boss <b>10/20/30</b> thua là Game Over ngay! Qua Vòng 30 mở <b>Vô Tận 31+</b>.
   </div>
   <input id="rfName" maxlength="20" placeholder="Tên Lãnh Chúa" style="${inpCss}"><input id="rfPin" maxlength="4" inputmode="numeric" placeholder="Mã PIN 4 số (tùy chọn)" style="${inpCss}">
   <div id="rfErr" style="color:#fda4af;min-height:18px"></div><button class="btn btn-gold" style="width:100%;padding:10px" onclick="rfLogin()">🏰 Bước Vào Vương Quốc</button>`);
 }
 function showProfile() {
   const sv = PROFILE ? LS.get('rf_save_' + PROFILE, null) : null, names = Object.keys(LS.get('rf_profiles', {}));
+  const m = getMetaData();
   mkModal(`<div style="font-size:18px;font-weight:800;color:#fde047">👤 Hồ Sơ Lãnh Chúa</div>
   <p>Đang chơi: <b>${PROFILE || 'Chưa đăng nhập'}</b></p>
-  <div style="background:#0b1220;border-radius:8px;padding:8px 12px">${sv ? `🏰 Vòng ${sv.wave} · 🪙 ${sv.gold} · ✦ ${sv.essence}<br><small>Lưu lần cuối: ${fmtT(sv.t)}</small>` : 'Chưa có bản lưu nào.'}</div>
+  <div style="background:#0b1220;border-radius:8px;padding:8px 12px;margin-bottom:6px">${sv ? `🏰 Vòng ${sv.wave} (${getAscCfg().name}) · 🪙 ${sv.gold} · ✦ ${sv.essence}<br><small>Lưu lần cuối: ${fmtT(sv.t)}</small>` : 'Chưa có bản lưu nào.'}</div>
+  <div style="background:#12172a;border:1px solid #f59e0b;border-radius:8px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;">
+    <div>🏆 Kỷ lục: <b>Vòng ${m.bestWave}</b> · Thắng: <b>${m.wins}</b> · A<b>${m.bestAsc}</b><br/>📜 Thành tựu: <b>${m.achievements.length}/${ACHIEVEMENT_DEFS.length}</b></div>
+    <button class="btn btn-gold" onclick="closeRf();openAscensionModal()">🔥 Bậc Khó</button>
+  </div>
   <div style="display:flex;gap:6px;margin:10px 0"><button class="btn btn-emerald" style="flex:1" onclick="doSave();showProfile()">💾 Lưu Ngay</button><button class="btn btn-blue" style="flex:1" onclick="if(doLoad())closeRf();else alert('Chưa có bản lưu.')">📂 Tải Dữ Liệu</button></div>
   <div style="color:#94a3b8">Tạo mới / chuyển hồ sơ${names.length ? ' (đã có: ' + names.join(', ') + ')' : ''}</div>
   <input id="rfName" maxlength="20" placeholder="Tên Lãnh Chúa" style="${inpCss}"><input id="rfPin" maxlength="4" inputmode="numeric" placeholder="Mã PIN 4 số (tùy chọn)" style="${inpCss}"><div id="rfErr" style="color:#fda4af;min-height:18px"></div>
@@ -8677,6 +8797,7 @@ function openMobileLogModal() {
   if (btnForce) btnForce.addEventListener('click', () => enterLandscapeFullscreen(true));
   const btnLog = document.getElementById('btnLogToggle');
   if (btnLog) btnLog.addEventListener('click', openMobileLogModal);
+  window.addEventListener('pointerdown', () => AudioFX.unlock(), { once: true, passive: true });
   // Khi người dùng chạm lần đầu trên thiết bị di động/cảm ứng → tự kích hoạt fullscreen & khóa ngang
   const isTouchDevice = () => window.matchMedia && (window.matchMedia('(pointer: coarse)').matches || Math.min(window.innerWidth, window.innerHeight) <= 900);
   if (isTouchDevice()) {
@@ -8686,7 +8807,7 @@ function openMobileLogModal() {
   enterLandscapeFullscreen(false);
 
   let last = '';
-  setInterval(() => { if (!PROFILE || state.inCombat) return; const sig = [state.wave, state.life, state.gold, state.essence, state.spinCountInWave, state.machineMode, state.cores.length, state.units.length, state.inventory.length, JSON.stringify(state.units.map(u => [u.absorbLv, u.star, u.subClassId]))].join('|'); if (sig !== last) { last = sig; doSave(true); } }, 2500);
+  setInterval(() => { if (!PROFILE || state.inCombat) return; const sig = [state.wave, state.life, state.gold, state.essence, state.spinCountInWave, state.ascension, state.victoryShown, state.endlessMode, state.cores.length, state.units.length, state.inventory.length, JSON.stringify(state.units.map(u => [u.absorbLv, u.star, u.subClassId]))].join('|'); if (sig !== last) { last = sig; doSave(true); } }, 2500);
   if (!PROFILE || !LS.get('rf_save_' + PROFILE, null) && !LS.get('rf_profiles', {})[PROFILE]) { PROFILE = null; showWelcome(); }
   else setTimeout(() => { if (LS.get('rf_save_' + PROFILE, null)) doLoad(); }, 300);
 }
